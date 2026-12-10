@@ -75,6 +75,23 @@ version follows Semantic Versioning.
   README names is committed.
 - The `reviewer` agent's description named `/spekko:close` as a caller;
   only `/spekko:build` runs it.
+- `/spekko:init` in a repository with no commits: it makes an empty first
+  commit on the main branch before writing anything, so the setup has a main
+  branch to merge into; the local hand-off creates the main branch when it
+  still has no commit (`git branch main <branch>`).
+- `/spekko:init` copies `spekko-lint.sh` with LF line endings and adds
+  `*.sh text eol=lf` to `.gitattributes`, so the script runs on Windows with
+  `core.autocrlf=true`.
+- `/spekko:init` writes `enabledPlugins` and the marketplace, with
+  `autoUpdate`, into `.claude/settings.json` instead of asking for
+  `claude plugin install --scope project` after the commit, which left the
+  tree dirty and blocked `/spekko:shape`. The README explains how to update
+  the plugin.
+- `/spekko:shape` stops when the setup is not merged into the main branch yet.
+- The `areas` format (name, `paths`, `agent`) is shown as a commented example
+  in the config template and in the customization guide.
+- The init tour says how to start: merge the setup, keep the tree clean, and
+  shape the first item of "Next"; tasks are written by `/spekko:shape`.
 
 ### Changed
 

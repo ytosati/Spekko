@@ -14,7 +14,10 @@ the first "Next" item of `spekko/roadmap.md`.
 ## 1. Pre-flight
 
 1. `git status`: clean tree. If a slice is in "Now" and not closed, stop and
-   say so (offer `/spekko:build` or `/spekko:close`).
+   say so (offer `/spekko:build` or `/spekko:close`). If the main branch has
+   no `spekko/config.yaml` yet (the setup is not merged), stop and give the
+   step that merges it: its pull request, or the hand-off of the git
+   reference.
 2. Built is not done. For each slice with status `closed`, check whether its
    branch is merged into the main branch (`git branch --merged <main>`, after a
    fetch when there is a remote, or the pull request state). Merged: set it to `done` and move it to

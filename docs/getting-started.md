@@ -49,7 +49,10 @@ personal and can be changed at any time.
    areas, the product goal) and whether to turn on the tutorial. It writes
    `spekko/`, the `CLAUDE.md` block, the permissions and, depending on the
    preset, a CI workflow, and commits them on `chore/setup-spekko`.
-2. **Merge the setup** pull request.
+2. **Merge the setup** pull request (without a remote, run the two commands
+   it gives you). In an empty folder, the init first makes an empty commit so
+   the main branch exists. `git status` must show nothing to commit:
+   `/spekko:shape` starts only from a clean tree.
 3. **First slice: the walking skeleton.** Run `/spekko:shape`. The first slice
    is the thinnest end-to-end path through the real stack (for example: one
    screen calls one endpoint that reads one table), with the test command and

@@ -299,8 +299,24 @@ claude plugin marketplace add ytosati/Spekko
 claude plugin install spekko@spekko
 ```
 
-Depois, no projeto: `/spekko:init`. Para compartilhar com todo mundo que
-trabalha no projeto, instale com `--scope project`.
+Depois, no projeto: `/spekko:init`. Ele liga o plugin para o projeto no
+`.claude/settings.json`, com atualização automática. Cada pessoa que trabalha
+no projeto instala o plugin uma vez, com os dois comandos acima.
+
+**Atualizar.** O Claude Code instala um Spekko novo quando a versão em
+`.claude-plugin/plugin.json` muda. Projetos configurados pelo `/spekko:init`
+ligam a atualização automática do marketplace: a sessão procura uma versão
+nova depois da primeira mensagem. À mão, num terminal:
+
+```
+claude plugin marketplace update spekko
+claude plugin update spekko@spekko
+```
+
+ou, numa sessão, `/plugin` → Marketplaces → spekko → Update marketplace.
+Rode `/reload-plugins` (ou abra uma sessão nova) para carregar, e depois
+`/spekko:init upgrade` em cada projeto, para atualizar a cópia do
+`spekko-lint.sh` e acrescentar as chaves novas do config.
 
 **GitHub é opcional.** Sem um remote, o Spekko trabalha localmente: faz os
 commits, pula push e pull request e, quando uma fatia fecha, te dá os dois
@@ -326,8 +342,11 @@ Um passo a passo completo, com o que aparece em cada comando, está nos
    opção em palavras simples antes de perguntar, pergunta o que não conseguiu
    detectar e se você quer o tutorial, depois cria `spekko/`, o bloco no
    `CLAUDE.md`, as permissões e, conforme o preset, o CI, e faz commit em
-   `chore/setup-spekko`.
-2. Faça o merge do PR de setup.
+   `chore/setup-spekko`. Numa pasta vazia, ele antes cria o repositório com
+   um primeiro commit vazio, para a branch principal existir.
+2. Faça o merge do PR de setup (sem GitHub, rode os dois comandos que ele
+   te dá). O `git status` deve ficar limpo: o `/spekko:shape` só começa
+   assim.
 3. `/spekko:shape`: a primeira fatia é o *walking skeleton*, o caminho de ponta
    a ponta mais fino possível pela stack real, com testes e CI rodando.
    Aprove (G1).
@@ -410,6 +429,23 @@ spekko/
   specs/               uma spec por capability
   slices/              um arquivo por fatia
 ```
+
+Em `areas:` do `config.yaml`, cada área tem um nome, as pastas que ela cuida
+e o agente que mexe nelas. Áreas com pastas que não se sobrepõem são
+construídas em paralelo:
+
+```yaml
+areas:
+  web:
+    paths: [src/web/, public/]
+    agent: web-dev               # um agente do projeto em .claude/agents/
+  api:
+    paths: [src/api/, db/migrations/]
+    agent: spekko:implementer    # o agente genérico
+```
+
+O init também acrescenta `*.sh text eol=lf` ao `.gitattributes`, para o
+`spekko-lint.sh` não quebrar no Windows.
 
 ## Identificadores
 

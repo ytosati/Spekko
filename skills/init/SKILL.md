@@ -23,6 +23,14 @@ the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
    missing, ask for them and set them for this repository only. Note whether
    there is a remote (`git remote`); without one, Spekko works locally (the
    git reference, "Without a remote").
+   A repository with no commits (new, or `git init` just run) gets an empty
+   first commit on its main branch now, before any file is written, so the
+   main branch exists for the setup to merge into:
+   `git commit --allow-empty -m "chore: start the repository"`. The main
+   branch is the one HEAD names (`git symbolic-ref --short HEAD`). With a
+   remote, push it (`git push -u origin <main>`) at `push` autonomy, since an
+   empty commit has nothing to review; otherwise give the maintainer the
+   command.
 3. Detect the kind: **brownfield** when the repository has source files beyond
    documentation and configuration, otherwise **greenfield**. An argument wins.
 4. Detect what you can without asking: languages and frameworks (manifest
@@ -97,7 +105,7 @@ unknown, write a short `[DECIDE]` line instead.
 
 | Template | Destination |
 |---|---|
-| `config.yaml` | `spekko/config.yaml` |
+| `config.yaml` | `spekko/config.yaml` (`areas` in the shape of the template's commented example) |
 | `config.local.yaml` | `spekko/config.local.yaml` (conversation language, `experience` and `tutorial` set) |
 | `constitution.md` | `spekko/constitution.md` (stack and rules detected or answered; existing project rules moved here, not duplicated) |
 | `product.md` | `spekko/product.md` (greenfield: from the interview; brownfield: goal and a first capability list, status `planned` or `as-is`) |
@@ -107,9 +115,11 @@ unknown, write a short `[DECIDE]` line instead.
 
 Also create the empty folders `spekko/specs/` and `spekko/slices/` (with a
 `.gitkeep`), and copy `${CLAUDE_PLUGIN_ROOT}/bin/spekko-lint.sh` to
-`spekko/bin/spekko-lint.sh` unchanged (its `spekko-lint-version` line tells
-`upgrade` which version the project has). The project keeps its own copy so
-CI needs neither the plugin nor the network.
+`spekko/bin/spekko-lint.sh` unchanged but with LF line endings
+(`tr -d '\r' < <plugin copy> > spekko/bin/spekko-lint.sh`): bash fails on
+CRLF. Its `spekko-lint-version` line tells `upgrade` which version the
+project has. The project keeps its own copy so CI needs neither the plugin
+nor the network.
 
 Roadmap seed:
 - greenfield: Milestones = `M1 <first usable version> — active`, with an exit
@@ -125,8 +135,14 @@ Roadmap seed:
    `spekko:start` and `spekko:end` markers), or replace an existing block. Move
    rules already in CLAUDE.md that belong in the constitution only with the
    maintainer's agreement.
-2. **Permissions**: merge `settings.json` into `.claude/settings.json` (keep
-   existing entries; never remove a deny). Then add, by `git.autonomy`:
+2. **Permissions and plugin**: merge `settings.json` into
+   `.claude/settings.json` (keep existing entries; never remove a deny). Its
+   `enabledPlugins` and `extraKnownMarketplaces` (with `autoUpdate`) turn
+   Spekko on for the project and keep it updated; each collaborator still
+   installs the plugin once on their machine (the README). Run no install
+   command after the commit: `--scope project` rewrites this file and leaves
+   the tree dirty. When Spekko was installed from another marketplace, use
+   that name in both keys. Then add, by `git.autonomy`:
    - `push`: allow `Bash(git add *)`, `Bash(git commit *)`,
      `Bash(git push *)`, `Bash(git switch *)`, `Bash(git checkout -b *)`,
      `Bash(git pull --ff-only*)`;
@@ -135,7 +151,10 @@ Roadmap seed:
    Add allow entries for the gate commands (for example `Bash(npm run test*)`)
    and deny `Read` and `Edit` entries for each protected path. When
    `git.ai_attribution` is true, remove the `attribution` key.
-3. **.gitignore**: add `spekko/config.local.yaml` and `CLAUDE.local.md`.
+3. **.gitignore and .gitattributes**: add `spekko/config.local.yaml` and
+   `CLAUDE.local.md` to `.gitignore`, and `*.sh text eol=lf` to
+   `.gitattributes` (create it when missing), so scripts keep LF line endings
+   on Windows checkouts (`core.autocrlf=true`).
 4. **Agents per area** (not for the `personal` preset; offer, default yes when there are two or more areas
    with different stacks): for each area, write `.claude/agents/<area>-dev.md`
    from `agent-area.md`, with the stack conventions detected, and set the
@@ -146,8 +165,7 @@ Roadmap seed:
    equivalent for the hosting the remote uses.
 
 The guard hook ships with the plugin; it acts only in projects that have
-`spekko/config.yaml`. Tell the maintainer to enable the plugin for the project
-(`claude plugin install spekko@spekko --scope project`) so collaborators get it.
+`spekko/config.yaml`.
 
 ## 5. Finish
 
@@ -163,5 +181,8 @@ The guard hook ships with the plugin; it acts only in projects that have
    spec-driven workflow`), push it per autonomy, and propose the pull request.
    Without a remote: the merge hand-off of the git reference, and the note
    that the work lives only on this computer.
+4. Check that `git status` is clean after the commit, and say that the
+   setup must be merged into the main branch before `/spekko:shape`: the
+   slice branch starts from the main branch, and shape needs a clean tree.
 
 Report in the conversation language.

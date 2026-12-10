@@ -69,6 +69,26 @@ example "Review per task in every area" on a `standard` project.
 templates and are adapted by `/spekko:init` to the stack and to conventions
 already in the project. Edit them freely: the agents read the project's copy.
 
+## Areas
+
+An area is a part of the code that one agent changes. Each has the paths it
+owns and its agent; the build runs the lanes of areas whose paths do not
+overlap in parallel:
+
+```yaml
+areas:
+  web:
+    paths: [src/web/, public/]
+    agent: web-dev               # a project agent in .claude/agents/
+  api:
+    paths: [src/api/, db/migrations/]
+    agent: spekko:implementer    # the generic agent
+```
+
+A small project can have a single area. `critical_areas` is separate: it
+names the kinds of work that get tests first and their own review
+(authentication, payments, personal data...), wherever they are in the code.
+
 ## Project agents
 
 The generic `implementer` works in any stack. For stacks with strong

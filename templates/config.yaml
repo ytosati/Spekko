@@ -62,7 +62,16 @@ demo:
     - 375
 
 # Who changes what. Lanes whose paths do not overlap run in parallel.
-# "agent" is a Spekko agent (implementer) or a project agent in .claude/agents/.
+# Each area has a name, the paths it owns (folders or globs) and the agent that
+# changes them: spekko:implementer, or a project agent in .claude/agents/.
+# For example:
+#
+#   web:
+#     paths: [src/web/, public/]
+#     agent: web-dev
+#   api:
+#     paths: [src/api/, db/migrations/]
+#     agent: spekko:implementer
 areas:
 {{AREAS}}
 
