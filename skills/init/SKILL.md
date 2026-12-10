@@ -13,9 +13,14 @@ the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
 
 1. If `spekko/config.yaml` exists, stop: offer `/spekko:status`, or a re-run of
    a single step (the CLAUDE.md block, permissions, agents, CI) on request. Never overwrite spekko
-   files. With `upgrade` as argument, refresh only `spekko/bin/spekko-lint.sh`
-   from the plugin, add config keys the project lacks (as comments with their
-   defaults, never changing existing values), list what changed, and commit on
+   files. With `upgrade` as argument: read `spekko_version` from the config
+   (missing: a project set up before it was recorded), refresh only
+   `spekko/bin/spekko-lint.sh` from the plugin, add config keys the project
+   lacks (as comments with their defaults, never changing existing values),
+   set `spekko_version` to the plugin's version (`version` in
+   `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`), list what changed,
+   with the entries of `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md` after the
+   project's version that affect a project, and commit on
    `chore/upgrade-spekko`.
 2. `git status`: a repository is required and the working tree must be clean.
    If there is no repository, offer `git init`. Commits need a name and an
@@ -24,9 +29,12 @@ the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
    there is a remote (`git remote`); without one, Spekko works locally (the
    git reference, "Without a remote").
    A repository with no commits (new, or `git init` just run) gets an empty
-   first commit on its main branch now, before any file is written, so the
-   main branch exists for the setup to merge into:
-   `git commit --allow-empty -m "chore: start the repository"`. The main
+   first commit on its main branch at the start of step 3, once the artifact
+   language is known and before any file is written, so the main branch
+   exists for the setup to merge into:
+   `git commit --allow-empty -m "chore: <start the repository>"`, the
+   description in `language.artifacts` (for example
+   `chore: iniciar o repositório`). The main
    branch is the one HEAD names (`git symbolic-ref --short HEAD`). With a
    remote, push it (`git push -u origin <main>`) at `push` autonomy, since an
    empty commit has nothing to review; otherwise give the maintainer the
@@ -101,11 +109,12 @@ The questions:
 ## 3. Write the files
 
 Fill the templates; leave nothing as a `{{placeholder}}`. Where a value is
-unknown, write a short `[DECIDE]` line instead.
+unknown, write a short `[DECIDE]` line instead. First, in a repository with
+no commits, make the empty first commit of step 1.2.
 
 | Template | Destination |
 |---|---|
-| `config.yaml` | `spekko/config.yaml` (`areas` in the shape of the template's commented example) |
+| `config.yaml` | `spekko/config.yaml` (`spekko_version` from the plugin's `.claude-plugin/plugin.json`; `areas` in the shape of the template's commented example) |
 | `config.local.yaml` | `spekko/config.local.yaml` (conversation language, `experience` and `tutorial` set) |
 | `constitution.md` | `spekko/constitution.md` (stack and rules detected or answered; existing project rules moved here, not duplicated) |
 | `product.md` | `spekko/product.md` (greenfield: from the interview; brownfield: goal and a first capability list, status `planned` or `as-is`) |
@@ -117,9 +126,9 @@ Also create the empty folders `spekko/specs/` and `spekko/slices/` (with a
 `.gitkeep`), and copy `${CLAUDE_PLUGIN_ROOT}/bin/spekko-lint.sh` to
 `spekko/bin/spekko-lint.sh` unchanged but with LF line endings
 (`tr -d '\r' < <plugin copy> > spekko/bin/spekko-lint.sh`): bash fails on
-CRLF. Its `spekko-lint-version` line tells `upgrade` which version the
-project has. The project keeps its own copy so CI needs neither the plugin
-nor the network.
+CRLF. The project keeps its own copy so CI needs neither the plugin nor the
+network; `spekko_version` in the config tells `upgrade` which plugin version
+the project came from.
 
 Roadmap seed:
 - greenfield: Milestones = `M1 <first usable version> — active`, with an exit
@@ -181,7 +190,8 @@ The guard hook ships with the plugin; it acts only in projects that have
    `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.
 3. Commit the setup on a branch `chore/setup-spekko` following
    `${CLAUDE_PLUGIN_ROOT}/reference/git.md` (`chore(spekko): set up the
-   spec-driven workflow`), push it per autonomy, and propose the pull request.
+   spec-driven workflow`, the description in `language.artifacts`), push it
+   per autonomy, and propose the pull request.
    Without a remote: the merge hand-off of the git reference, and the note
    that the work lives only on this computer.
 4. Check that `git status` is clean after the commit, and say that the

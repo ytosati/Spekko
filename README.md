@@ -58,8 +58,9 @@ claude plugin update spekko@spekko
 
 or, in a session, `/plugin` → Marketplaces → spekko → Update marketplace. Run
 `/reload-plugins` (or open a new session) to load it, then
-`/spekko:init upgrade` in each project to refresh its copy of
-`spekko-lint.sh` and add new config keys.
+`/spekko:init upgrade` in each project: it lists what changed since the
+version in the project's `spekko_version`, refreshes its copy of
+`spekko-lint.sh`, adds new config keys and records the new version.
 
 **2. Set up a project.** Run this inside a Git repository, new or existing
 (GitHub is optional: without it, Spekko works locally):

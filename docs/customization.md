@@ -11,6 +11,7 @@ personal and not committed; any key set there wins.
 | Key | Purpose |
 |---|---|
 | `profile` | `lite`, `standard` or `strict` ([reference](../reference/profiles.md)) |
+| `spekko_version` | the plugin version that set up or last upgraded the project; `/spekko:init upgrade` reads it to list what changed since, and updates it |
 | `project.preset` | the starting point `/spekko:init` used: `personal`, `product` or `commercial` ([reference](../reference/presets.md)); the values below rule |
 | `packs` | optional modules: `ai`, `security`, `data`, `delivery` ([reference](../reference/packs/)) |
 | `control.level` | `guided`, `recommended` or `auto` ([reference](../reference/control.md)) |
