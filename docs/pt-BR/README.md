@@ -86,9 +86,55 @@ em `spekko/decisions.md`. O resto é decidido quando for preciso.
 | Fatias que só crescem | Orçamento de tamanho (`limits.slice_max_changed_lines`): passou dele, o resto vai para a próxima fatia |
 | Referência quebrada achada por gente | `spekko-lint` acha ID duplicado, inexistente ou removido em segundos, no Close e no CI |
 
+## Setup claro e modo tutorial
+
+O `/spekko:init` foi feito para quem nunca usou o Spekko:
+
+- abre com uma orientação curta: o que o setup vai escrever, que cada
+  pergunta tem uma resposta recomendada, e que tudo pode ser mudado depois;
+- **explica cada opção antes de perguntar**: o que muda no dia a dia e
+  quando escolher. A recomendação vem primeiro, com o motivo tirado do que
+  ele detectou ("recomendado: product, porque o repositório tem testes e CI
+  mas nenhum arquivo de deploy");
+- antes do preset, mostra uma tabela comparando `study`, `product` e
+  `commercial`. A opção **custom** pergunta perfil, controle e autonomia do
+  Git um por um, cada um com sua própria tabela;
+- os textos vêm das tabelas "Choosing" de [`presets.md`](../../reference/presets.md),
+  [`profiles.md`](../../reference/profiles.md),
+  [`control.md`](../../reference/control.md) e
+  [`git.md`](../../reference/git.md).
+
+**Modo tutorial (opcional).** O init pergunta se você quer o tutorial. Com
+`tutorial: true` em `spekko/config.local.yaml`, toda skill:
+
+1. começa mostrando onde você está no ciclo (`Shape ▸ G1 · Build · Prove · G2 · Close`)
+   e o que vai fazer agora;
+2. explica cada termo (ID, lane, portão, `[ASSUMED]`…) na primeira vez que ele
+   aparece;
+3. em cada pergunta, diz por que está perguntando e aonde cada resposta leva;
+4. termina com um bloco "Tutorial": o que aconteceu, quais arquivos abrir, o
+   próximo comando e uma dica.
+
+O tutorial só acrescenta explicações: não muda o que as skills fazem e não
+escreve nada no repositório. É pessoal (cada pessoa liga para si). Quando a
+sua primeira fatia fecha, o Spekko oferece desligar. Detalhes em
+[`reference/tutorial.md`](../../reference/tutorial.md).
+
 ## Os três ajustes
 
 Em `spekko/config.yaml`. São independentes, e qualquer combinação funciona.
+
+| Opção | Em palavras simples | Escolha quando |
+|---|---|---|
+| `lite` | o mínimo de processo: autorrevisão, sem revisão de spec nem de arquitetura | protótipo, estudo, spike |
+| `standard` | checagens onde há risco: testes antes e revisão própria em áreas críticas, uma revisão por fatia | a maioria dos produtos |
+| `strict` | todas as proteções: revisão de spec sempre, regra sem teste bloqueia o close, sweep sempre, CI antes do merge | pagamentos, saúde, sistemas regulados ou sensíveis |
+| `guided` | você vê e decide cada escolha, e a IA pausa entre as lanes | primeiras fatias, aprender, mudança arriscada |
+| `recommended` | a IA decide o pequeno (marca `[ASSUMED]`) e para no G1 e no G2 | quase sempre (padrão) |
+| `auto` | a IA roda shape, build e close de uma vez, e a demo chega no PR | fatias de rotina, projetos de estudo |
+| `push` | a IA faz commit e push da branch da fatia; você só faz o merge | quase sempre (padrão) |
+| `commit` | a IA faz commit e pergunta antes de cada push | push dispara CI pago ou deploy de preview |
+| `ask` | a IA pergunta antes de cada commit e de cada push | aprendendo Git, repositório com regras rígidas |
 
 | Ajuste | Decide | Valores |
 |---|---|---|
@@ -202,9 +248,11 @@ Um passo a passo completo, com o que aparece em cada comando, está nos
 
 ## Projeto novo (greenfield)
 
-1. `/spekko:init`: propõe um preset e os packs detectados, pergunta o que não
-   conseguiu detectar, depois cria `spekko/`, o bloco no `CLAUDE.md`, as
-   permissões e, conforme o preset, o CI, e faz commit em `chore/setup-spekko`.
+1. `/spekko:init`: propõe um preset e os packs detectados, explicando cada
+   opção em palavras simples antes de perguntar, pergunta o que não conseguiu
+   detectar e se você quer o tutorial, depois cria `spekko/`, o bloco no
+   `CLAUDE.md`, as permissões e, conforme o preset, o CI, e faz commit em
+   `chore/setup-spekko`.
 2. Faça o merge do PR de setup.
 3. `/spekko:shape`: a primeira fatia é o *walking skeleton*, o caminho de ponta
    a ponta mais fino possível pela stack real, com testes e CI rodando.

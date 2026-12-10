@@ -13,6 +13,8 @@ repeating them.
 4. For each pack under `packs:`, `${CLAUDE_PLUGIN_ROOT}/reference/packs/<pack>.md`,
    and apply its "Steps by skill" entry for the current skill. Pass the
    relevant pack checks to subagents in their briefs.
+5. When `tutorial: true` is set, [`tutorial.md`](tutorial.md): explain the
+   step as it says. Subagents never get tutorial instructions.
 
 If `spekko/config.yaml` does not exist, stop and suggest `/spekko:init`.
 

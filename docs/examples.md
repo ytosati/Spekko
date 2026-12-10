@@ -27,18 +27,45 @@ and get a short one.
 /spekko:init
 ```
 
-Spekko finds an empty repository and proposes the `product` preset. It asks
-one round of questions, each with a proposed answer:
+Spekko finds an empty repository and opens with a short orientation: what
+the setup writes, that each question has a recommended answer, and that
+everything can be changed later. Before the first question it shows what
+each preset means:
 
 ```
-1. Preset: product (standard process, recommended control, push on slice branches). OK?
+Preset      In plain words                                           Choose it when
+study       little process; the agent runs whole slices alone,      learning, experiments
+            and each demo explains the code
+product     the agent follows its recommendations and stops for     a product under development
+            your approval of each plan and each demo
+commercial  strict checks, security, data and delivery rules, CI;   users, payments, personal data,
+            the agent asks before each push                         deploys
+```
+
+Then one round of questions:
+
+```
+1. Preset: product (recommended: the repository is new, with no deploy files or users yet).
+   Or study, commercial, or custom (choose profile, control and Git autonomy one by one).
 2. Stack: none detected. Which languages and frameworks?        → TypeScript, Fastify, SQLite
-3. Critical areas?                                              → none for now
+3. Tutorial: explain each step as you work, until your first slice is done? → yes
 4. The goal in two sentences, the users, and what is out of scope.
 ```
 
 It writes `spekko/`, adds a block to `CLAUDE.md`, sets the permissions,
 commits everything on `chore/setup-spekko` and proposes the pull request.
+Because the tutorial is on, it ends with a short tour:
+
+```
+Tutorial
+- Created: spekko/product.md (goal and scope), constitution.md (rules that never bend),
+  roadmap.md (Now / Next / Later / Done), config.yaml (how Spekko works here) …
+- Read first: product.md and constitution.md. Correct anything that is off.
+- The loop: Shape ▸ G1 · Build · Prove · G2 · Close
+- Next: merge the setup pull request, then run /spekko:shape. The first slice is a
+  walking skeleton: POST /links returns a code, GET /<code> redirects.
+```
+
 Merge it. The roadmap now has one item in "Next": `S1 Walking skeleton`.
 
 ### 2. Shape the first slice

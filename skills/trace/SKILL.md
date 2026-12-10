@@ -29,3 +29,6 @@ Read-only: edit nothing. Traceability is derived, never kept by hand.
    important gaps and the next action for each.
 
 Mark what you could not verify as "not verified".
+
+When `tutorial: true` is set in `spekko/config.local.yaml` or
+`spekko/config.yaml`, also follow `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.

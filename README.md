@@ -51,10 +51,15 @@ install: the choice is saved in the project's `.claude/settings.json`.
 /spekko:init
 ```
 
-Spekko looks at the repository first, then asks a few questions with proposed
-answers: the preset (study, product or commercial), the critical areas and,
-for a new project, the goal in two sentences. It writes a `spekko/` folder and
-commits it on its own branch.
+Spekko looks at the repository first, then asks a few questions, each with a
+recommended answer and a plain explanation of every option: the preset
+(study, product or commercial), the critical areas and, for a new project,
+the goal in two sentences. It writes a `spekko/` folder and commits it on its
+own branch.
+
+> **New to Spekko?** Say yes to the **tutorial** during setup. Every command
+> then explains where you are in the loop, what just happened, what to look
+> at, and the next command, until your first slice is done.
 
 **3. Ship your first slice**
 

@@ -1,0 +1,68 @@
+# Tutorial mode
+
+An optional, personal mode for people new to Spekko: every skill explains
+what it is doing while it works, and leads to the next step. It is on when
+`tutorial: true` is set, usually in `spekko/config.local.yaml`, which is not
+committed, so each person chooses for themselves. `/spekko:init` offers it.
+
+## What it changes
+
+- It adds explanations to the conversation, in the conversation language.
+- It never changes what a skill does, asks, decides or writes, and nothing
+  from it goes into the repository.
+- The skill's own report comes first; the tutorial adds to it.
+- To turn it off, set `tutorial: false`, or ask any skill to turn it off: it
+  edits only that key.
+
+## In every skill
+
+1. **Start.** One line with the loop and the current step marked, for
+   example `Shape ▸ G1 · Build · Prove · G2 · Close`, then at most two lines:
+   what this skill does now, and when it will stop for the maintainer.
+2. **Terms.** The first time a run uses a Spekko term (a rule or criterion
+   ID, a lane, a gate, the fast or slow gate, `[DECIDE]`, `[ASSUMED]`,
+   `[AS-IS]`, `closed`, `done`), explain it in a few words in parentheses,
+   once per run.
+3. **Questions and gates.** With each question, one line on why it is asked
+   and what each answer leads to.
+4. **End.** A "Tutorial" block of at most eight lines:
+   - what happened, in two or three points;
+   - where to look: the files to open and what to read in them;
+   - next: the command to run and what it will do;
+   - one tip from the list below that fits the moment, not repeated in the
+     same session.
+
+## By skill
+
+| Skill | What the tutorial adds |
+|---|---|
+| `init` | A tour after the summary: each file created in one line; the two to read first (`product.md`, `constitution.md`); the loop as a small diagram; and the next command: `/spekko:shape` with an idea for the walking skeleton (greenfield), or `/spekko:map` (brownfield). |
+| `map` | How to read `context.md`; what as-is means and why no full spec is written; how to pick the first change. |
+| `shape` | How to read the slice file section by section; what to check at G1 (the demo, the spec delta, the `[DECIDE]` and `[ASSUMED]` lines, the tasks); how to correct the plan in plain words. |
+| `build` | What happens while lanes run; how to follow the demo guide; how to answer an `[ASSUMED]` (keep or change); how to send notes in one batch with `/spekko:adjust`. |
+| `adjust` | How the notes were classified, and why some went to the roadmap instead. |
+| `close` | What reconciling the specs means; where the decisions went; what to check in the pull request; that only the merge makes the slice done, and what the next `/spekko:shape` will do. |
+| `quick` | Why this change did not need a slice, and when one would. |
+| `status` | What each line of the report means. |
+| `spec`, `trace`, `explain`, `sweep`, `commit` | When this skill is the right tool, and what to do with its result. |
+
+At control level `auto`, also explain that the skills chain (shape into build
+into close) and that the demo guide arrives in the pull request.
+
+## Tips
+
+Pick one when it fits the moment:
+
+- `/spekko:status` says where things stand and the next command.
+- `--guided` or `--auto` changes the control level for one run.
+- `/spekko:quick` handles small fixes without a slice.
+- `/spekko:explain S<n>` walks through what a slice changed.
+- `/spekko:trace` shows which rules have tests.
+- `spekko/config.local.yaml` holds personal preferences.
+- `control.ask_on` makes the agent always ask about some kinds of decision.
+
+## Ending
+
+When the maintainer's first slice reaches `closed`, say once that they have
+seen the whole loop, and offer to turn the tutorial off. Keep it on unless
+they agree.

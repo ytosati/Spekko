@@ -14,6 +14,14 @@ Whatever the autonomy, these always need the maintainer: merging into the main
 branch, force-pushing, deleting branches, rewriting history, tags and releases.
 The guard hook blocks commits, merges and pushes on the main branch.
 
+## Choosing the autonomy
+
+| Autonomy | In plain words | Choose it when |
+|---|---|---|
+| `push` | The agent commits and pushes the slice branch; you only merge. The guard hook keeps the main branch out of reach. | most projects; the default |
+| `commit` | The agent commits, and asks before each push. | a push starts paid CI runs or preview deploys, or you want to read the commits before others see them |
+| `ask` | The agent asks before each commit and each push, showing the message and the files. | learning Git, or a repository with strict rules about what is committed |
+
 ## Start a slice branch
 
 1. `git status`: the working tree must be clean. If it is not, stop and ask;

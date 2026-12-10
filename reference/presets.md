@@ -25,3 +25,18 @@ section: the path a request or an input takes through the code, the concepts
 the slice used (for example a retrieval step, an evaluation metric, a
 migration), and where to read more in the code. It costs a few lines per
 slice and is meant for projects whose goal includes learning.
+
+## Choosing a preset
+
+`/spekko:init` shows this table before it asks, so the choice is clear to
+someone new to Spekko.
+
+| Preset | In plain words | Choose it when | Not when |
+|---|---|---|---|
+| `study` | Spekko stays out of the way: little process, the agent runs whole slices on its own, and each demo explains how the code works. | learning, a course, an experiment, a personal tool, a hackathon | other people depend on it, or it holds real users' data |
+| `product` | Balanced: the agent follows its own recommendations, stops for your approval of each plan and each demo, and writes tests first in critical areas. | a product under development, alone or in a team | you only want to learn (it is more than you need), or it handles payments or personal data in production |
+| `commercial` | Strict: more checks per slice, security, data and delivery rules, CI required, and the agent commits but asks before each push. | software with users, payments, personal data, deploys or contracts | an early prototype (it slows you down) |
+
+A fourth answer, "custom", asks the profile, the control level and the Git
+autonomy one by one, with the "Choosing" tables of
+[`profiles.md`](profiles.md), [`control.md`](control.md) and [`git.md`](git.md).

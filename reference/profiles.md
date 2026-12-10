@@ -24,3 +24,11 @@ the maintainer is asked is a separate setting, the control level
 Limits (`limits:` in the config) apply to every profile: fix rounds per failing
 gate, adjustment rounds after the demo, tasks per slice, and lines per
 capability spec.
+
+## Choosing a profile
+
+| Profile | In plain words | Choose it when |
+|---|---|---|
+| `lite` | The least process: a self-review instead of a review agent, no spec review and no architecture step. | prototypes, study projects, spikes |
+| `standard` | Checks where the risk is: tests first and their own review in critical areas, one review of every slice. | most products |
+| `strict` | Every safeguard: a spec review on every slice, a rule with no test blocks the close, a security sweep on every slice, CI before merge. | payments, health, regulated or security-sensitive software |

@@ -29,19 +29,46 @@ recebe um curto.
 /spekko:init
 ```
 
-O Spekko encontra um repositório vazio e propõe o preset `product`. Faz uma
-rodada de perguntas, cada uma com resposta proposta:
+O Spekko encontra um repositório vazio e abre com uma orientação curta: o
+que o setup vai escrever, que cada pergunta tem uma resposta recomendada, e
+que tudo pode ser mudado depois. Antes da primeira pergunta, mostra o que
+cada preset significa:
 
 ```
-1. Preset: product (processo standard, controle recommended, push nas branches de fatia). OK?
+Preset      Em palavras simples                                   Escolha quando
+study       pouco processo; a IA roda fatias inteiras sozinha,    estudo, experimentos
+            e cada demo explica o código
+product     a IA segue as próprias recomendações e para para      produto em desenvolvimento
+            você aprovar cada plano e cada demo
+commercial  checagens rígidas, regras de segurança, dados e       usuários, pagamentos, dados
+            entrega, CI; a IA pergunta antes de cada push         pessoais, deploy
+```
+
+Depois, uma rodada de perguntas:
+
+```
+1. Preset: product (recomendado: o repositório é novo, sem deploy nem usuários ainda).
+   Ou study, commercial, ou custom (perfil, controle e Git um por um).
 2. Stack: nada detectado. Linguagens e frameworks?        → TypeScript, Fastify, SQLite
-3. Áreas críticas?                                        → nenhuma por enquanto
+3. Tutorial: explicar cada passo enquanto você trabalha, até a primeira fatia fechar? → sim
 4. O objetivo em duas frases, os usuários e o que fica fora do escopo.
 ```
 
 Ele escreve `spekko/`, adiciona um bloco ao `CLAUDE.md`, configura as
-permissões, faz commit de tudo em `chore/setup-spekko` e propõe o PR. Faça o
-merge. O roadmap agora tem um item em "Next": `S1 Walking skeleton`.
+permissões, faz commit de tudo em `chore/setup-spekko` e propõe o PR. Como o
+tutorial está ligado, termina com um tour curto:
+
+```
+Tutorial
+- Criados: spekko/product.md (objetivo e escopo), constitution.md (regras que não se
+  dobram), roadmap.md (Now / Next / Later / Done), config.yaml (como o Spekko funciona aqui) …
+- Leia primeiro: product.md e constitution.md. Corrija o que estiver errado.
+- O ciclo: Shape ▸ G1 · Build · Prove · G2 · Close
+- Próximo: faça o merge do PR de setup e rode /spekko:shape. A primeira fatia é um
+  walking skeleton: POST /links devolve um código, GET /<código> redireciona.
+```
+
+Faça o merge. O roadmap agora tem um item em "Next": `S1 Walking skeleton`.
 
 ### 2. Shape da primeira fatia
 

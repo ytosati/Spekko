@@ -9,13 +9,24 @@ Full walkthroughs for different kinds of project are in
 - A Git repository with a clean working tree. On a new project, an empty
   repository is enough.
 
+## Tutorial mode
+
+New to Spekko? Turn on the tutorial when `/spekko:init` offers it, or set
+`tutorial: true` in `spekko/config.local.yaml`. Every skill then says where
+you are in the loop, explains the terms the first time they appear, and ends
+with what happened, which files to look at, and the next command. It changes
+nothing in what the skills do, and it is personal: each person turns it on
+for themselves. After your first slice is closed, Spekko offers to turn it
+off. Details: [`reference/tutorial.md`](../reference/tutorial.md).
+
 ## Greenfield: a new project
 
 1. **Set up.** Run `/spekko:init`. It proposes a preset (`study`, `product`
-   or `commercial`) and the packs it detected, asks what it could not detect
-   (languages, critical areas, the product goal), then writes `spekko/`, the
-   `CLAUDE.md` block, the permissions and, depending on the preset, a CI
-   workflow, and commits them on `chore/setup-spekko`.
+   or `commercial`) and the packs it detected, explaining each option in
+   plain words before it asks, then asks what it could not detect (critical
+   areas, the product goal) and whether to turn on the tutorial. It writes
+   `spekko/`, the `CLAUDE.md` block, the permissions and, depending on the
+   preset, a CI workflow, and commits them on `chore/setup-spekko`.
 2. **Merge the setup** pull request.
 3. **First slice: the walking skeleton.** Run `/spekko:shape`. The first slice
    is the thinnest end-to-end path through the real stack (for example: one
