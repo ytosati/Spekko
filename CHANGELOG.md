@@ -5,6 +5,8 @@ version follows Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Added
 
 - Control level `pilot` (`--pilot`): shape, build and close run in one
