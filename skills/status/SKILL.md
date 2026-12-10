@@ -20,3 +20,6 @@ Report the state of the project. Read-only: change nothing.
    `/spekko:adjust`, `/spekko:close`, or the maintainer's gate (G1 or G2).
 
 Reply in the conversation language, in at most fifteen lines.
+
+When `tutorial: true` is set in `spekko/config.local.yaml` or
+`spekko/config.yaml`, also follow `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.

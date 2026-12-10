@@ -27,11 +27,18 @@ personal and not committed; any key set there wins.
 | `limits.*` | fix rounds, evaluation rounds, adjustment rounds, tasks and changed lines per slice, lines per spec |
 | `prove.extra_checks` | extra commands or skills run at the Prove step |
 | `prove.explain` | the demo guide explains how each slice works, for learning |
+| `tutorial` | set in `config.local.yaml`: every skill explains what it does and leads to the next step ([reference](../reference/tutorial.md)) |
 
 Keep lists in the `- item` form: the guard hook reads `protected_paths` line by
 line.
 
 ## Choosing the settings
+
+Each setting's options are explained in plain words, with when to choose
+them, in the "Choosing" tables of [presets](../reference/presets.md),
+[profiles](../reference/profiles.md), [control levels](../reference/control.md)
+and [Git autonomy](../reference/git.md). `/spekko:init` shows them before it
+asks.
 
 Presets give these as a starting point; the table adds the common cases.
 
@@ -80,5 +87,5 @@ ones in `config.local.yaml` so they do not apply to the whole team.
 Keep them out of the repository:
 
 - `spekko/config.local.yaml`: conversation language, control level, extra
-  checks;
+  checks, tutorial mode;
 - `CLAUDE.local.md`: anything else Claude should know about how you work.

@@ -35,23 +35,48 @@ the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
 
 ## 2. Interview (one round of up to four questions, a second only if needed)
 
-Ask only what detection could not settle, with proposed answers to confirm;
-combine related items into one question:
-- the preset (`study`, `product`, `commercial`), proposed from detection by
-  the rules in `${CLAUDE_PLUGIN_ROOT}/reference/presets.md`; it sets the
-  defaults of the next three items, so ask about those only when the
-  maintainer wants to change them;
-- conversation language and artifact language;
-- profile (lite, standard, strict) with one line on each;
-- control level (guided, recommended, auto) and git autonomy (push, commit,
-  ask), from `${CLAUDE_PLUGIN_ROOT}/reference/control.md` and
-  `${CLAUDE_PLUGIN_ROOT}/reference/git.md`, as one question with combined
-  options;
-- critical areas (secrets, accounts, payments, personal data, ownership...);
-- the packs detected, to confirm, each with the options its "init" step
-  proposes (for `ai`: the evaluation command and whether it is paid,
-  `demo.kind: model`, protected raw data);
-- for greenfield: the goal in two sentences, the users, and what is out of scope.
+The maintainer may be new to Spekko: every choice must be clear without
+looking anything up.
+
+1. Open with an orientation of at most five lines, in the conversation
+   language: what the setup writes, that it asks one short round of
+   questions, that each question has a recommended answer based on what was
+   detected, and that every answer can be changed later in
+   `spekko/config.yaml`.
+2. Ask only what detection could not settle; combine related items into one
+   question. Use the structured question tool when available.
+3. Explain before asking. Each option says, in one line, what changes in
+   daily work and when to choose it, worded from the "Choosing" tables of
+   the references, not from memory. The recommended option comes first, with
+   the reason from detection (for example "recommended: product, because the
+   repository has tests and CI but no deploy files").
+
+The questions:
+- **Preset.** Show the "Choosing a preset" table of
+  `${CLAUDE_PLUGIN_ROOT}/reference/presets.md` first, then ask, proposing a
+  preset by the rules in that file. A fourth option, "custom", asks the
+  profile, the control level and the Git autonomy one by one in the second
+  round, each with the "Choosing" table of `profiles.md`, `control.md` and
+  `git.md`.
+- **Critical areas.** Say in one line what marking an area does (tests
+  written before the code, its own review, a security sweep at close), then
+  propose the areas detected (secrets, accounts, payments, personal data,
+  ownership...).
+- **Packs detected.** One line per pack on what it adds (the first paragraph
+  of its file), each with the options its "init" step proposes (for `ai`:
+  the evaluation command and whether it is paid, `demo.kind: model`,
+  protected raw data).
+- **Tutorial mode.** One line on what it is: Spekko explains each step as
+  the maintainer works (where they are in the loop, what happened, what to
+  look at, the next command), following
+  `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`. Options: on (recommended
+  unless the maintainer says they know Spekko) or off. It is saved in
+  `spekko/config.local.yaml`, so each person chooses for themselves.
+- **Languages**, only when the maintainer's messages and the existing code
+  do not settle them: the conversation language (replies and reports) and
+  the artifact language (everything written into the repository).
+- **Greenfield:** the goal in two sentences, the users, what is out of
+  scope, and the stack when none was detected.
 
 ## 3. Write the files
 
@@ -61,7 +86,7 @@ unknown, write a short `[DECIDE]` line instead.
 | Template | Destination |
 |---|---|
 | `config.yaml` | `spekko/config.yaml` |
-| `config.local.yaml` | `spekko/config.local.yaml` (conversation language set) |
+| `config.local.yaml` | `spekko/config.local.yaml` (conversation language and `tutorial` set) |
 | `constitution.md` | `spekko/constitution.md` (stack and rules detected or answered; existing project rules moved here, not duplicated) |
 | `product.md` | `spekko/product.md` (greenfield: from the interview; brownfield: goal and a first capability list, status `planned` or `as-is`) |
 | `roadmap.md` | `spekko/roadmap.md` |
@@ -112,9 +137,13 @@ The guard hook ships with the plugin; it acts only in projects that have
 
 ## 5. Finish
 
-1. Show the files created and changed, the open `[DECIDE]` lines, and the next
-   step: `/spekko:shape` (greenfield) or `/spekko:map` (brownfield).
-2. Commit the setup on a branch `chore/setup-spekko` following
+1. Show the files created and changed, the choices made (preset, profile,
+   control level, Git autonomy, packs, critical areas, tutorial) with one
+   line each on what they mean, the open `[DECIDE]` lines, and the next step:
+   `/spekko:shape` (greenfield) or `/spekko:map` (brownfield).
+2. With the tutorial on, add the tour from the "init" entry of
+   `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.
+3. Commit the setup on a branch `chore/setup-spekko` following
    `${CLAUDE_PLUGIN_ROOT}/reference/git.md` (`chore(spekko): set up the
    spec-driven workflow`), push it per autonomy, and propose the pull request.
 

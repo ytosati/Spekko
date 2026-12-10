@@ -4,6 +4,10 @@
 language:
   conversation: en
 
+# true: every skill explains what it does, where you are in the loop and the
+# next step. For your first slices; turn it off at any time.
+tutorial: false
+
 # control:
 #   level: guided           # guided | recommended | auto
 

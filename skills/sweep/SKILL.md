@@ -28,3 +28,6 @@ only the file, the line and the kind of finding.
 8. Report by severity, in the conversation language: file and line, why it
    matters, the fix. If all is clean, say what was checked and what could not
    be.
+
+When `tutorial: true` is set in `spekko/config.local.yaml` or
+`spekko/config.yaml`, also follow `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.

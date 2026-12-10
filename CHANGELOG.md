@@ -37,6 +37,13 @@ version follows Semantic Versioning.
   remaining tasks to the next slice.
 - The method's related work: what Spekko takes from OpenSpec, GitHub Spec Kit,
   the BMad Method and GAAI.
+- A clearer `init`: a short orientation, then every option explained in plain
+  words, with when to choose it, before the question; "Choosing" tables in
+  the presets, profiles, control and git references; a "custom" preset that
+  asks the three settings one by one.
+- Tutorial mode (`tutorial: true` in `spekko/config.local.yaml`, offered by
+  `init`): every skill says where the maintainer is in the loop, explains the
+  terms, and ends with what happened, what to look at and the next command.
 
 ### Fixed
 

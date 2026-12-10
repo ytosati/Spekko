@@ -29,6 +29,17 @@ In order of precedence, the first one found wins:
 In every level, questions are batched: one round with up to four questions,
 never one question per message.
 
+## Choosing a level
+
+| Level | In plain words | Choose it when |
+|---|---|---|
+| `guided` | You see and decide every choice, and the agent pauses between lanes to show what it did. | your first slices, learning how the agent works, a risky change |
+| `recommended` | The agent decides small things by its own recommendation and marks them `[ASSUMED]`; it stops for your approval of the plan (G1) and of the demo (G2). | most work; the default |
+| `auto` | The agent runs shape, build and close in one go; the demo guide arrives in the pull request, and your notes come afterwards. | routine slices, study projects, an area you trust the agent with |
+
+Any level can be used for a single run with a flag, so the project default
+can stay `recommended`.
+
 ## Always asked
 
 Whatever the level, the agent stops and asks for the hard stops of the
