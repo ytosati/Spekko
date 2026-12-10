@@ -1,16 +1,106 @@
-# Spekko
+<p align="center">
+  <img src="assets/logo.png" alt="Spekko logo: a gecko built from cubes" width="160">
+</p>
 
-Spec-driven development without the waterfall, for Claude Code.
+<h1 align="center">Spekko</h1>
 
-Spekko keeps the specification as the source of truth while delivering in
-short vertical slices. Each slice shapes only the behavior it needs, builds it
-across every layer, proves it in the running system and feeds what it learned
-back into the specs. It works on new projects and on existing code bases, and
-adapts its process, the AI's autonomy and its Git permissions to each project.
+<p align="center">
+  <strong>Spec-driven development without the waterfall, for Claude Code.</strong><br>
+  Small vertical slices, living specs, and an AI that works fast where it is safe and asks where it matters.
+</p>
 
-> Documentação em português: [docs/pt-BR/README.md](docs/pt-BR/README.md)
+<p align="center">
+  <a href="https://github.com/ytosati/Spekko/actions/workflows/checks.yml"><img src="https://github.com/ytosati/Spekko/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+  <a href="docs/pt-BR/README.md"><img src="https://img.shields.io/badge/docs-português-green.svg" alt="Documentação em português"></a>
+</p>
 
-## The loop
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="docs/examples.md">Examples</a> ·
+  <a href="docs/methodology.md">The method</a> ·
+  <a href="docs/customization.md">Customization</a> ·
+  <a href="docs/pt-BR/README.md">Português</a>
+</p>
+
+---
+
+## Why Spekko
+
+Asking an AI to "build the app" gives fast code that drifts from what was
+meant. Writing every spec up front brings back the waterfall. Spekko sits in
+between:
+
+- **One slice at a time.** Each slice is the smallest change a person can see
+  working: a screen, an endpoint, a better model. It is specified, built,
+  demonstrated and merged before the next one starts.
+- **Specs that stay true.** Rules and acceptance criteria have stable IDs
+  (`AUTH-R3`, `AUTH-AC7`). Tests cite them, and every slice reconciles the specs
+  with what was really built.
+- **Two decisions per slice are yours.** You approve the plan (G1) and you
+  accept the demo (G2). Tests, type checks, a structural check, an automatic
+  review and a guard hook cover the rest.
+- **It fits the project.** Use it for a weekend experiment or for commercial
+  software, on a new repository or on years of existing code, and decide how
+  much the AI may do on its own.
+
+## Quick start
+
+You need [Claude Code](https://code.claude.com) and Git.
+
+**1. Install the plugin**
+
+```
+claude plugin marketplace add ytosati/Spekko
+claude plugin install spekko@spekko
+```
+
+To share it with everyone who works on a project, add `--scope project` to the
+install: the choice is saved in the project's `.claude/settings.json`.
+
+**2. Set up a project.** Run this inside a Git repository, new or existing:
+
+```
+/spekko:init
+```
+
+Spekko looks at the repository first, then asks a few questions with proposed
+answers: the preset (study, product or commercial), the critical areas and,
+for a new project, the goal in two sentences. It writes a `spekko/` folder and
+commits it on its own branch.
+
+**3. Ship your first slice**
+
+```
+/spekko:shape a user can sign up and sign in
+```
+
+You get a one-page plan: the goal, the demo, the rules it adds, the risks and
+a short task list. Approve it, or correct it, and then:
+
+```
+/spekko:build
+```
+
+The agent builds the tasks (with a commit and the tests for each), reviews the
+slice, runs the demo itself, and hands you a demo guide. Try it. Send notes
+with `/spekko:adjust <notes>`, or accept it, and then:
+
+```
+/spekko:close
+```
+
+The specs and the roadmap are updated, the pull request is opened, and the
+next slice is proposed. Merge it, and run `/spekko:shape` again.
+
+> Not sure what to do next? `/spekko:status` says where things stand and
+> gives the next command.
+
+**See it in real projects:** [Examples](docs/examples.md) walks through a
+study project with RAG, a commercial SaaS, a legacy API, and an ML feature
+added to an existing app.
+
+## How it works
 
 ```
           Shape ──G1──▶ Build ──▶ Prove ──G2──▶ Close
@@ -18,109 +108,100 @@ adapts its process, the AI's autonomy and its Git permissions to each project.
             └──────── learnings, spec, roadmap ◀──┘
 ```
 
-| Step | What happens | Skill |
+| Step | What happens | You |
 |---|---|---|
-| Shape | goal, demo, spec delta, risks and a short task list for the next slice | `/spekko:shape` |
-| **G1** | the maintainer approves the shape | |
-| Build | lanes in parallel, tests first in critical areas, automatic gate and a commit per task, one automatic review | `/spekko:build` |
-| Prove | the agent runs the demo itself and hands over a demo guide | `/spekko:build` |
-| **G2** | the maintainer accepts the demo or sends notes | `/spekko:adjust` |
-| Close | traceability, specs reconciled, decisions recorded, roadmap updated, pull request | `/spekko:close` |
+| **Shape** | goal, demo, spec changes, risks and tasks for the next slice | approve the plan (G1) |
+| **Build** | tasks in parallel lanes, tests first in critical areas, a commit per task, one automatic review | nothing, unless the agent asks |
+| **Prove** | the agent starts the system, walks the demo, and writes you a guide | try it and accept, or send notes (G2) |
+| **Close** | specs reconciled, decisions recorded, roadmap updated, pull request opened | merge it |
 
-Why it is fast and still reliable: reliability comes from automatic gates
-(tests, type checks, a structural check, a guard hook, an automatic review,
-CI), not from asking a person at every step. Read [the method](docs/methodology.md),
-which also says what Spekko takes from OpenSpec, GitHub Spec Kit, the BMad
-Method and GAAI.
+Small fixes skip the loop: `/spekko:quick <the fix>` checks the spec, adds a
+failing test, fixes it, and opens a pull request.
 
-## Install
+The reasons behind each choice, and what Spekko takes from OpenSpec, GitHub
+Spec Kit, the BMad Method and GAAI, are in [the method](docs/methodology.md).
 
-Requires [Claude Code](https://code.claude.com) and Git (on Windows, Git for
-Windows, which Claude Code already needs).
+## Made for your kind of project
 
-```
-claude plugin marketplace add ytosati/Spekko
-claude plugin install spekko@spekko
-```
+`/spekko:init` proposes a **preset** from what it finds in the repository:
 
-Then, in a project:
+| Preset | For | In short |
+|---|---|---|
+| `study` | courses, experiments, personal projects | light process, the AI runs whole slices, and each demo guide explains how the code works |
+| `product` | products under active development | balanced process, the AI follows its recommendations and asks about the important choices, CI offered |
+| `commercial` | software with users, data and deploys | strict checks, commits without pushing, security, data and delivery packs, CI written |
 
-```
-/spekko:init
-```
+**Packs** add what only some projects need, and cost nothing when left out:
 
-To make the plugin available to everyone who works on the project, install it
-with `--scope project` instead; the choice is recorded in the project's
-`.claude/settings.json`.
-
-## Skills
-
-| Skill | Use |
+| Pack | Adds |
 |---|---|
-| `/spekko:init` | set up Spekko in a project (greenfield or brownfield) |
-| `/spekko:map` | map an existing code base, or write an as-is spec of one area |
-| `/spekko:shape` | shape the next slice and stop at G1 |
-| `/spekko:build` | build, review and prove the slice, and stop at G2 |
-| `/spekko:adjust` | apply the notes from the demo as one batch |
-| `/spekko:close` | close the slice, learn, and open the pull request |
-| `/spekko:quick` | fast lane for small fixes and changes outside slices |
-| `/spekko:spec` | write or change a spec outside the slice loop |
-| `/spekko:status` | where things stand and the next action |
-| `/spekko:trace` | rules → tests → code coverage, derived from the code |
-| `/spekko:explain` | walk through a diff, a task or a slice |
-| `/spekko:sweep` | security sweep for secrets and critical areas |
-| `/spekko:commit` | a commit by hand, following the git standards |
+| `ai` | metric acceptance criteria (`metric recall >= 0.85 on eval "val-2025"`), an evaluation gate, a demo with metrics before and after, versioned datasets and prompts |
+| `security` | threats as acceptance criteria, dependency and secret audits, a security review checklist |
+| `data` | a migration with every model change, expand and contract, upgrade tests |
+| `delivery` | CI with fast and slow gates, build and smoke tests, rollback notes |
 
-## Agents
+## You decide how much the AI does
+
+Three independent settings in `spekko/config.yaml`:
+
+| Setting | Question it answers | Values |
+|---|---|---|
+| `profile` | How much process and checking per slice? | `lite`, `standard`, `strict` |
+| `control.level` | How much does the AI decide on its own? | `guided`, `recommended`, `auto` |
+| `git.autonomy` | What may it do in Git without asking? | `push`, `commit`, `ask` |
+
+Change the control level for a single run with a flag:
+
+```
+/spekko:shape --guided     # ask about every choice this time
+/spekko:shape --auto       # approve the plan and go straight into the build
+```
+
+Personal preferences go in `spekko/config.local.yaml`, which is not committed.
+Every key is in [Customization](docs/customization.md).
+
+## Commands
+
+| Command | Use it to |
+|---|---|
+| `/spekko:init` | set up Spekko in a project, or `upgrade` it to a new version |
+| `/spekko:map` | map an existing code base, or one area of it |
+| `/spekko:shape` | plan the next slice |
+| `/spekko:build` | build, review and demonstrate the slice |
+| `/spekko:adjust` | apply your notes on the demo in one batch |
+| `/spekko:close` | finish the slice and open the pull request |
+| `/spekko:quick` | make a small fix or change outside the loop |
+| `/spekko:status` | see where things stand and the next step |
+| `/spekko:spec` | change a rule across capabilities, or split a large spec |
+| `/spekko:trace` | see which rules have tests, and which tests have no rule |
+| `/spekko:explain` | have a diff, a task or a slice explained |
+| `/spekko:sweep` | look for leaked secrets and weak spots in critical areas |
+| `/spekko:commit` | make a commit by hand, following the project's standards |
+
+<details>
+<summary><strong>The agents behind the commands</strong></summary>
 
 | Agent | Role |
 |---|---|
 | `implementer` | builds the tasks of one lane, code and tests together |
-| `qa` | tests from the spec before the code, and characterization tests of legacy behavior |
-| `reviewer` | risk-based review of a task or a slice; points out, does not fix |
-| `spec-reviewer` | finds ambiguity, contradictions and untestable rules in a spec delta |
+| `qa` | writes tests from the spec before the code, and characterization tests of legacy behavior |
+| `reviewer` | reviews a task or a slice by risk; points out, does not fix |
+| `spec-reviewer` | finds ambiguity, contradictions and untestable rules in a spec change |
 | `architect` | designs the expensive decisions of a slice, with alternatives |
 | `mapper` | reads existing code and reports how it works today |
-| `docs-writer` | user and contributor documentation, every claim verified |
+| `docs-writer` | writes user and contributor documentation, every claim checked |
 
-`/spekko:init` can also generate one agent per code area (for example
+`/spekko:init` can also create one agent per code area (for example
 `backend-dev`, `frontend-dev`) with the project's stack conventions.
 
-## Adapting it
+</details>
 
-Three independent settings in `spekko/config.yaml`:
-
-| Setting | Decides | Values |
-|---|---|---|
-| `profile` | process and verification per slice | `lite`, `standard`, `strict` |
-| `control.level` | how much the AI decides on its own | `guided`, `recommended`, `auto` |
-| `git.autonomy` | what the AI does in Git without asking | `push`, `commit`, `ask` |
-
-The control level can also be changed for one run with a flag:
-`/spekko:build --guided`, `/spekko:shape --auto`. Personal preferences go in
-`spekko/config.local.yaml`, which is not committed.
-
-What only some projects need comes in **packs**, enabled under `packs:`:
-
-| Pack | For |
-|---|---|
-| `ai` | machine learning, LLM apps, RAG, agents: metric acceptance criteria (`metric recall >= 0.85 on eval "val-2025"`), a slow evaluation gate, a model demo with metrics before and after, traceable datasets and prompts |
-| `security` | users, accounts, payments, personal data: threats as acceptance criteria, dependency and secret audits, a review checklist |
-| `data` | databases: migrations with every model change, expand and contract, upgrade tests |
-| `delivery` | services and containers: CI with fast and slow gates, build and smoke tests, releases and rollback |
-
-`/spekko:init` proposes a preset as the starting point: `study` (learning and
-experiments, with a demo guide that explains how each slice works), `product`,
-or `commercial` (strict, with the security, data and delivery packs and CI).
-
-More in [Getting started](docs/getting-started.md) and
-[Customization](docs/customization.md).
-
-## What it adds to a project
+<details>
+<summary><strong>What Spekko adds to a project</strong></summary>
 
 ```
 spekko/
-  config.yaml        profile, control, commands, areas, git, limits
+  config.yaml        profile, packs, control, commands, areas, git, limits
   constitution.md    non-negotiable rules and the stack
   product.md         goal, scope and capabilities
   context.md         the existing system (brownfield)
@@ -129,27 +210,38 @@ spekko/
   standards/         code and git standards
   specs/             one spec per capability
   slices/            one file per slice
+  bin/               spekko-lint.sh, the structural check
 ```
 
 Plus a short block in `CLAUDE.md`, permissions in `.claude/settings.json`, and,
-optionally, area agents and a CI workflow.
+depending on the preset, area agents and a CI workflow.
 
-## Safety
+</details>
 
-The plugin's guard hook runs before shell and file tools in projects that use
-Spekko. It blocks commits, merges and pushes on the main branch, force-pushes,
-destructive Git and shell commands, and any access to the protected paths
-listed in the config. Two kinds of command may name a protected path because
-they never show its content: a single hash-only command, and an exact
-evaluation command from the config. Merging into the main branch is always a
-person's action, and only the merge makes a slice done.
+## Safe by default
 
-`spekko-lint` (copied into each project as `spekko/bin/spekko-lint.sh`) checks
-the spec structure in seconds, at Close and in CI: duplicate or misplaced IDs,
-citations of IDs that do not exist or were removed, malformed metric criteria,
-and open decisions in slices already approved.
+- **Guard hook.** In projects that use Spekko, a hook checks every shell and
+  file tool call. It blocks commits, merges and pushes on the main branch,
+  force-pushes, destructive Git and shell commands, and any access to the
+  protected paths in the config (`.env`, keys, raw data).
+- **Merging is yours.** The agent finishes a slice with a pull request. Only
+  your merge makes it done.
+- **Structural check.** `spekko-lint` finds duplicate, undefined or removed
+  spec IDs, malformed metric criteria and open decisions in approved slices,
+  in seconds, at Close and in CI.
 
-## Repository layout
+## Learn more
+
+| Guide | What is in it |
+|---|---|
+| [Examples](docs/examples.md) | quick start and full walkthroughs for new and existing projects |
+| [Getting started](docs/getting-started.md) | the first slices step by step, and daily use |
+| [The method](docs/methodology.md) | principles, the loop, gates, lanes, and why it is not a waterfall |
+| [Customization](docs/customization.md) | every setting, and suggested combinations per kind of project |
+| [Guia em português](docs/pt-BR/README.md) | the method and the guides in Portuguese |
+
+<details>
+<summary><strong>Contributing and repository layout</strong></summary>
 
 | Path | Contents |
 |---|---|
@@ -158,10 +250,17 @@ and open decisions in slices already approved.
 | `agents/` | the agents |
 | `hooks/` | the guard hook |
 | `bin/` | `spekko-lint.sh`, the structural check |
-| `reference/` | rules the skills follow: profiles, control levels, formats, git, operating rules, packs |
+| `reference/` | rules the skills follow: profiles, control levels, formats, git, operating rules, packs, presets |
 | `templates/` | files `/spekko:init` writes into a project |
 | `docs/` | the method and guides |
 | `tests/` | tests of the guard hook and of the lint script |
+| `assets/` | the logo |
+
+Contributor rules are in [CLAUDE.md](CLAUDE.md). Before a commit, run
+`bash tests/guard_test.sh`, `bash tests/lint_test.sh` and
+`claude plugin validate .`.
+
+</details>
 
 ## License
 
