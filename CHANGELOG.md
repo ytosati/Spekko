@@ -5,6 +5,8 @@ version follows Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Added
 
 - Packs: optional modules enabled under `packs:`; each adds steps and checks
