@@ -1,4 +1,4 @@
-# <img src="assets/logo.png" alt="" width="32" align="center"> Spekko
+# <img src="assets/logo-title.png" alt="" width="32" align="top"> Spekko
 
 [![Checks](https://github.com/ytosati/Spekko/actions/workflows/checks.yml/badge.svg)](https://github.com/ytosati/Spekko/actions/workflows/checks.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
