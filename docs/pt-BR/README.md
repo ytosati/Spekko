@@ -86,6 +86,24 @@ em `spekko/decisions.md`. O resto é decidido quando for preciso.
 | Fatias que só crescem | Orçamento de tamanho (`limits.slice_max_changed_lines`): passou dele, o resto vai para a próxima fatia |
 | Referência quebrada achada por gente | `spekko-lint` acha ID duplicado, inexistente ou removido em segundos, no Close e no CI |
 
+## Para quem não programa
+
+O Spekko também serve para quem nunca escreveu código e quer fazer um projeto
+pequeno: um site, um jogo, uma ferramenta para si. No `/spekko:init`, diga
+que não programa: ele propõe o preset `personal`, liga o tutorial e ativa
+`language.plain: true`. A partir daí:
+
+- as respostas vêm em palavras do dia a dia, sem código (a não ser que você
+  peça), e as regras aparecem pelo que dizem, com o ID entre parênteses;
+- todo comando que você precisa rodar vem inteiro, pronto para copiar;
+- a demo vira passos que você faz na tela, e, quando a vez é sua (aprovar o
+  plano, testar a demo, fazer o merge), ele diz onde clicar.
+
+O processo continua o mais leve possível, mas mantém o que torna isso muito
+melhor do que pedir código à IA e torcer: um plano curto que você aprova,
+testes que conferem o resultado, uma demo para você experimentar e um
+histórico no Git para voltar atrás.
+
 ## Setup claro e modo tutorial
 
 O `/spekko:init` foi feito para quem nunca usou o Spekko:
@@ -119,24 +137,6 @@ O tutorial só acrescenta explicações: não muda o que as skills fazem e não
 escreve nada no repositório. É pessoal (cada pessoa liga para si). Quando a
 sua primeira fatia fecha, o Spekko oferece desligar. Detalhes em
 [`reference/tutorial.md`](../../reference/tutorial.md).
-
-## Para quem não programa
-
-O Spekko também serve para quem nunca escreveu código e quer fazer um projeto
-pequeno: um site, um jogo, uma ferramenta para si. No `/spekko:init`, diga
-que não programa: ele propõe o preset `personal`, liga o tutorial e ativa
-`language.plain: true`. A partir daí:
-
-- as respostas vêm em palavras do dia a dia, sem código (a não ser que você
-  peça), e as regras aparecem pelo que dizem, com o ID entre parênteses;
-- todo comando que você precisa rodar vem inteiro, pronto para copiar;
-- a demo vira passos que você faz na tela, e, quando a vez é sua (aprovar o
-  plano, testar a demo, fazer o merge), ele diz onde clicar.
-
-O processo continua o mais leve possível, mas mantém o que torna isso muito
-melhor do que pedir código à IA e torcer: um plano curto que você aprova,
-testes que conferem o resultado, uma demo para você experimentar e um
-histórico no Git para voltar atrás.
 
 ## Os três ajustes
 
