@@ -1,0 +1,58 @@
+# Git procedure
+
+The project's own rules are in `spekko/standards/git.md`; this file is the
+procedure the skills follow. `git.autonomy` in the config decides what runs
+without asking:
+
+| `git.autonomy` | Commit on a slice branch | Push the slice branch |
+|---|---|---|
+| `push` (default) | automatic | automatic |
+| `commit` | automatic | asks |
+| `ask` | asks (shows message and files) | asks |
+
+Whatever the autonomy, these always need the maintainer: merging into the main
+branch, force-pushing, deleting branches, rewriting history, tags and releases.
+The guard hook blocks commits, merges and pushes on the main branch.
+
+## Start a slice branch
+
+1. `git status`: the working tree must be clean. If it is not, stop and ask;
+   never discard work.
+2. Switch to the main branch, `git pull --ff-only`, then create
+   `slice/s<n>-<kebab-name>` (pattern `git.slice_branch`).
+3. Work outside slices uses `<type>/<kebab-description>` from the updated main
+   branch (`/spekko:quick`).
+
+## Commit
+
+1. `git status` and `git diff`. The branch must not be the main branch.
+2. One logical change per commit. Stage the files by name; never `git add .`,
+   `git add -A` or `git add --all`.
+3. Check the staged diff for secrets and for files under protected paths. Stop
+   if any is found.
+4. Message (Conventional Commits, in `language.artifacts`):
+
+   ```
+   type(scope): imperative description up to 72 characters
+
+   Optional body: why, not what.
+
+   Refs: S4-T2
+   ```
+
+   Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `ci`, `perf`.
+   Breaking changes use `!` and a `BREAKING CHANGE:` footer. No generic
+   messages ("update", "wip").
+5. With autonomy `ask`, show the message and the file list and wait.
+
+## Push
+
+1. `git fetch origin`. If the slice branch is behind its remote, stop and
+   report; never merge or rebase automatically.
+2. `git push -u origin <slice branch>`. Never force.
+
+## Pull request
+
+Title in the commit format. Body: what and why, the slice and its capability
+IDs, how to run the demo, the decisions taken (`[ASSUMED]`), and the risks.
+Use `gh pr create` when available; otherwise give the compare URL.

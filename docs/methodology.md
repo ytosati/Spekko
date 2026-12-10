@@ -1,0 +1,188 @@
+# The Spekko method
+
+Spekko is spec-driven development without the waterfall. The specification is
+the source of truth, but it is never "finished" before code starts: it grows one
+vertical slice at a time, and every slice feeds what it learned back into it.
+
+This document explains the method and the reasons behind it. The rules the
+skills follow live in [`reference/`](../reference/).
+
+## Principles
+
+1. **The spec is the contract, not a phase.** Behavior is written down before it
+   is built, but only the behavior the next slice needs. Nothing is specified
+   "for later" in detail.
+2. **Every slice ends in working software.** A slice is a vertical increment that
+   crosses every layer it needs and ends with a demo in the running system.
+3. **Reliability comes from automatic gates, not from approvals.** Tests, type
+   checks, a guard hook, an automatic review and CI stop defects. People are
+   asked only for what needs judgment.
+4. **Two human gates per slice, by default.** The maintainer approves the
+   *shape* of a slice and accepts its *demo*. Everything between runs without
+   stopping. The control level moves this up (more questions) or down (fully
+   automatic), per project, per person or per run.
+5. **Decide, log, continue.** An ambiguity that is not a rule of the constitution
+   is resolved by the simplest reading, recorded in the slice file, and shown at
+   the demo. The agent stops only for what it must not decide alone.
+6. **Spec what you touch.** In an existing code base, behavior is specified area
+   by area, when a slice first changes it. There is no "document everything"
+   phase.
+7. **Write once.** A rule lives in one place (its capability spec). Tests cite
+   its ID; traceability is derived from those citations, never kept by hand in
+   a second table.
+8. **Small and short-lived.** Slices are small, branches live for days, not
+   weeks, and an adjustment that grows becomes the next slice.
+
+## Why it is not a cascade
+
+A cascade (waterfall) runs each phase over the whole product: all requirements,
+then all design, then all code, then all tests. Feedback arrives at the end,
+when change is most expensive.
+
+Spekko runs every activity inside every slice, over a small part of the product:
+
+```
+          Shape ──G1──▶ Build ──▶ Prove ──G2──▶ Close
+            ▲                                     │
+            └──────── learnings, spec, roadmap ◀──┘
+```
+
+Planning uses three horizons (rolling wave):
+
+| Horizon | Detail | Where |
+|---|---|---|
+| Now | the current slice: spec delta, tasks, demo | `spekko/slices/<id>.md` |
+| Next | one or two slices: goal and demo in one or two lines | `spekko/roadmap.md` |
+| Later | a list of ideas, one line each, freely reordered | `spekko/roadmap.md` |
+
+Architecture is decided the same way: the decisions that are expensive to
+change later (data model, stored formats, public contracts, protocols) are made
+in the first slice that exercises them, and recorded in `spekko/decisions.md`.
+Everything else is decided when it is needed.
+
+## The slice loop
+
+### Shape (ends at gate G1)
+
+Turn the next roadmap item into a slice file:
+
+- **Goal** in one sentence and **Demo**: the steps a person runs in the system to
+  see the capability working.
+- **Spec delta**: the rules (R) and acceptance criteria (AC) added or changed in
+  the capability specs. Acceptance criteria are concrete examples
+  (Given / When / Then) that become tests.
+- **Tasks**: a short checklist grouped into *lanes*, one per area of the code
+  base, so independent lanes can be built in parallel.
+- **Risks** and the **expensive decisions** the slice exercises.
+
+The shape is small enough to read in about five minutes. If it has more tasks
+than the limit (`limits.slice_max_tasks`), it is split.
+
+**G1:** the maintainer approves the shape, or corrects it. Open `[DECIDE]` items
+that block the demo are answered here. (At control level `auto`, the shape is
+shown and the build starts.)
+
+### Build
+
+- Lanes whose areas do not overlap run in parallel, each with one implementing
+  agent; small lanes are done directly.
+- Work in a *critical area* (secrets, accounts, money, ownership, anything the
+  constitution names) starts with tests written from the spec.
+- Each task ends at the **automatic gate**: the configured test, type-check and
+  lint commands pass. Then it is committed on the slice branch and the branch
+  is pushed (per `git.autonomy`). Failures get at most `limits.fix_rounds`
+  attempts; a test is never weakened to pass.
+- At the end of the build, one **automatic review** of the slice diff runs.
+  Small findings are fixed at once; others are listed for the maintainer.
+
+### Prove (ends at gate G2)
+
+- The system is started and the demo is walked by the agent itself (browser,
+  API calls or CLI, per `demo.kind`), with any extra checks the project
+  configured.
+- The maintainer receives a **demo guide**: how to start, numbered steps with
+  what to see, what is new, and the decisions the agent took on their behalf.
+
+**G2:** the maintainer accepts the demo or sends notes. Notes are applied as one
+batch (`/spekko:adjust`), at most `limits.adjust_rounds` times. Anything beyond
+that, or anything that is new scope, becomes an item in the roadmap. (At
+control level `auto`, the slice closes and the pull request carries the demo
+guide; notes arrive on the pull request.)
+
+### Close
+
+- The full gate runs, traceability is derived from the tests, and in the strict
+  profile a security sweep runs.
+- **Learn:** the specs are reconciled with what was built, decisions are recorded,
+  the roadmap is reordered, and the next slice is proposed.
+- A pull request is opened (or the merge is proposed). Merging into the main
+  branch is always the maintainer's action.
+
+## Speed without losing reliability
+
+| Bottleneck in heavy spec-driven setups | Spekko's answer |
+|---|---|
+| Approval of every commit and push | Commits and pushes are automatic on the slice branch; the main branch is blocked by the guard hook; the maintainer reviews the slice as a whole. |
+| One huge spec, plan and task list | One spec per capability with a size budget; tasks live inside the slice file; agents read only what a slice cites. |
+| The same rule repeated in spec, plan, tasks and a coverage table | A rule has one home; tests cite its ID; `/spekko:trace` derives coverage. |
+| Tasks written in full detail months ahead | Only the current slice is detailed; the next ones are one line. |
+| Work done strictly in sequence | Lanes by area run in parallel when their files do not overlap. |
+| Agents stop at every doubt | Decide, log, continue; doubts are reviewed at the demo. |
+| Endless adjustment loops | At most two adjustment rounds; the rest is the next slice. |
+| Review only by reading | Review is automatic and risk-based: critical areas get tests first and their own review, the rest one pass per slice. |
+
+## Greenfield and brownfield
+
+**Greenfield.** `/spekko:init` sets up the project; the first slice is a
+*walking skeleton*: the thinnest end-to-end path through the real stack, with
+the automatic gate and CI working. The product description stays short; the
+specs grow with the slices.
+
+**Brownfield.** `/spekko:init` detects existing code and `/spekko:map` writes a
+short map of the system as it is (stack, layout, commands, conventions,
+hotspots) and an inventory of capabilities. Detailed `as-is` specs are written
+only for areas a slice is about to change. Before changing legacy behavior in a
+critical area, characterization tests pin down what it does today.
+
+## Three independent settings
+
+Spekko adapts along three axes, each set in `spekko/config.yaml`:
+
+| Setting | Decides | Values |
+|---|---|---|
+| `profile` | how much process and verification a slice gets | lite, standard, strict |
+| `control.level` | how much the agent decides on its own | guided, recommended, auto |
+| `git.autonomy` | what the agent does in Git without asking | push, commit, ask |
+
+A prototype can run `lite` + `auto`; a payment system `strict` + `guided`; most
+work `standard` + `recommended`. The settings are independent, so any
+combination works.
+
+### Control levels
+
+- **guided**: the maintainer decides. Every design choice is asked, with the
+  recommendation first; both gates wait; the build pauses after each lane.
+- **recommended** (default): the agent takes its recommendation, logs it as an
+  assumption, and continues; it stops at the two gates.
+- **auto**: the agent runs shape, build and close in one go and opens the pull
+  request with the demo guide and every assumption. The pull request is where
+  the maintainer reviews.
+
+Whatever the level, the hard stops hold: a constitution rule at stake, a
+blocking open decision, an irreversible action, a gate that keeps failing. The
+main branch is never merged by the agent. `control.ask_on` names kinds of
+decision that are always asked (new dependencies, rule changes, expensive
+decisions...), and a flag in any skill (`/spekko:build --guided`) changes the
+level for one run. Details: [`reference/control.md`](../reference/control.md).
+
+### Profiles
+
+- **lite**, for prototypes and spikes: acceptance criteria may live in the
+  slice file, self-review only.
+- **standard**, the default: capability specs, tests first only in critical
+  areas, one automatic review per slice.
+- **strict**, for systems where defects are expensive: an architecture check on
+  critical slices, traceability that blocks the close, a security sweep, and a
+  required CI.
+
+The exact differences are in [`reference/profiles.md`](../reference/profiles.md).
