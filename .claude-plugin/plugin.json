@@ -1,6 +1,6 @@
 {
   "name": "spekko",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spec-driven development in short vertical slices, for greenfield and brownfield projects: living specs, two human gates per slice, automatic quality gates, adjustable AI autonomy.",
   "author": {
     "name": "ytosati"
