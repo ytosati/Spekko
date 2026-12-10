@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Reviews a diff (a task or a whole slice) against the spec, the constitution and the standards, by risk. Points out problems with evidence; does not fix. Use from /spekko:build and /spekko:close, or when the maintainer asks for a review.
+description: Reviews a diff (a task or a whole slice) against the spec, the constitution and the standards, by risk. Points out problems with evidence; does not fix. Use from /spekko:build, or when the maintainer asks for a review.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

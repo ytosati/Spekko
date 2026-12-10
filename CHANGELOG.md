@@ -50,6 +50,8 @@ version follows Semantic Versioning.
 - `skills/build/` was missing from the repository: the Python `.gitignore`
   template ignored every `build/` folder. CI now checks that every skill the
   README names is committed.
+- The `reviewer` agent's description named `/spekko:close` as a caller;
+  only `/spekko:build` runs it.
 
 ### Changed
 
