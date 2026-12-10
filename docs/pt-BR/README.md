@@ -71,8 +71,14 @@ Acima dos horizontes ficam as **milestones** (opcionais): cada uma agrupa as
 fatias que levam a um objetivo, com um critério de saída que uma pessoa
 consegue conferir de ponta a ponta ("todo card salvo mostra uma arte feita
 para ele"). Só uma fica ativa por vez: as fatias dela ocupam o Agora e o
-Próximo, e as milestones seguintes ficam numa linha. O `/spekko:status`
-mostra o progresso (por exemplo, 2 de 4 fatias). Quando fecha a fatia que
+Próximo, e as milestones seguintes ficam numa linha. A milestone ativa tem um
+**percurso**: a lista ordenada e provisória das fatias que levam ao critério
+de saída, uma linha cada (o que a pessoa consegue fazer ao fim da fatia e o
+comando que a planeja). É a linha-guia do que pedir em seguida: o Próximo são
+os 1 ou 2 primeiros itens abertos dele, o `/spekko:shape` sem ideia pega o
+primeiro, e cada close revisa o resto com o que foi aprendido. O percurso não
+tem tarefas: elas nascem no shape, uma fatia por vez. O `/spekko:status`
+mostra o percurso e o progresso (por exemplo, 2 de 4 fatias). Quando fecha a fatia que
 cumpre o critério, o close acrescenta uma demo da milestone inteira e uma
 retrospectiva curta, e sugere uma tag de release. É um objetivo com saída,
 não uma árvore de épicos e histórias.
@@ -81,10 +87,16 @@ não uma árvore de épicos e histórias.
 ## Milestones
 - M1 First card — done (2026-11-29) — exit: a person creates and saves a card
 - M2 Cards with art — active — exit: every saved card shows art made for it
+  Route (provisional; tasks come from /spekko:shape):
+  - [x] S4 Library and versions — a person sees each version of a card
+  - [ ] S5 Art prompt — a person gets art made from a card's text — building
+  - [ ] S6 Art storage — the art survives a restart — `/spekko:shape art storage`
+  - [ ] S7 Art for older cards — cards saved before M2 show art too — `/spekko:shape art for older cards`
 ## Now
 - S5 Art prompt (M2) — building
 ## Next
 - S6 Art storage (M2) — demo: the art survives a restart
+- S7 Art for older cards (M2) — demo: a card saved before M2 shows art
 ```
 
 Decisões de arquitetura caras de mudar (modelo de dados, formatos gravados,
@@ -104,7 +116,7 @@ em `spekko/decisions.md`. O resto é decidido quando for preciso.
 | Ciclos de ajuste sem fim | No máximo duas rodadas; o resto vira próxima fatia |
 | Review só por leitura humana | Review automático por risco: área crítica tem teste antes e review próprio |
 | Fatias que só crescem | Orçamento de linhas revisáveis (`limits.slice_max_changed_lines`; lockfiles, snapshots e código gerado não contam). Fatia que não dá para diminuir sem perder a demo declara o próprio orçamento no G1; passou do orçamento, o build pergunta antes de mover as lanes restantes para a próxima fatia |
-| Muitas fatias soltas, sem noção de progresso | Milestones opcionais agrupam fatias em torno de um objetivo com critério de saída; o `/spekko:status` mostra o andamento |
+| Muitas fatias soltas, sem noção de progresso | Milestones opcionais agrupam fatias em torno de um objetivo com critério de saída, e o percurso da milestone ativa diz a ordem das próximas; o `/spekko:status` mostra o andamento |
 | Referência quebrada achada por gente | `spekko-lint` acha ID duplicado, inexistente ou removido em segundos, no Close e no CI |
 
 ## Versão simplificada ou completa

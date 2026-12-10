@@ -67,9 +67,23 @@ Tutorial
   walking skeleton: POST /links returns a code, GET /<code> redirects.
 ```
 
-Merge it. The roadmap now has its first milestone, `M1 Short links — active —
-exit: a person shortens a link and the short link redirects`, and one item in
-"Next": `S1 Walking skeleton (M1)`.
+Merge it. The roadmap now has its first milestone and the route that leads
+to it, with no tasks yet:
+
+```markdown
+## Milestones
+- M1 Short links — active — exit: a person shortens a link, shares it and sees how often it was opened
+  Route (provisional; tasks come from /spekko:shape):
+  - [ ] S1 Walking skeleton — a long link becomes a short one that redirects — `/spekko:shape`
+  - [ ] S2 Custom codes — a person picks the short code — `/spekko:shape custom codes`
+  - [ ] S3 Click count — a person sees how many times a link was opened — `/spekko:shape click count`
+## Next
+- S1 Walking skeleton (M1)
+- S2 Custom codes (M1)
+```
+
+The route is the guide: `/spekko:shape` with no idea takes its first open
+item, and each close revises the rest.
 
 ### 2. Shape the first slice
 
@@ -159,9 +173,10 @@ When it is right:
 ```
 
 The specs are reconciled with what was built, the tests are traced to their
-IDs, `spekko-lint` checks the structure, the roadmap moves S1 forward, and the
-pull request is opened. Merge it. The next `/spekko:shape` records S1 as done
-and proposes S2, the next step toward M1.
+IDs, `spekko-lint` checks the structure, S1 is ticked in the route and the
+rest is revised with what was learned, and the pull request is opened. Merge
+it. The next `/spekko:shape` records S1 as done and takes S2, the next item of
+the route.
 
 The walking skeleton touches every layer at once, so its shape may have
 carried its own budget: `Budget: 900 lines — first route, storage, CI and

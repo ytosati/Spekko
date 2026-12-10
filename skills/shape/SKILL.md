@@ -8,8 +8,9 @@ argument-hint: "[optional: roadmap item or idea] [--guided | --recommended | --a
 Shape one slice. Follow `${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md`,
 the active profile in `${CLAUDE_PLUGIN_ROOT}/reference/profiles.md`, the
 control level in `${CLAUDE_PLUGIN_ROOT}/reference/control.md` and the formats
-in `${CLAUDE_PLUGIN_ROOT}/reference/formats.md`. Input: $ARGUMENTS, or
-the first "Next" item of `spekko/roadmap.md`.
+in `${CLAUDE_PLUGIN_ROOT}/reference/formats.md`. Input: $ARGUMENTS, or,
+with no idea given, the first open item of the active milestone's route
+(the first "Next" item when there is no route) in `spekko/roadmap.md`.
 
 ## 1. Pre-flight
 
@@ -24,8 +25,8 @@ the first "Next" item of `spekko/roadmap.md`.
    "Done" in the roadmap, in this shape's commit. Not merged: say so; the new
    slice may still start, from the main branch as it is. A milestone marked
    `exit met` whose last slice is now merged becomes `done (<date>)`; propose
-   the next planned milestone as active, with its exit criterion, as a G1
-   question.
+   the next planned milestone as active, with its exit criterion and a
+   first route (formats: roadmap), as a G1 question.
 3. Read `spekko/product.md`, the roadmap, and the specs of the capabilities the
    item touches (search by prefix). In a brownfield project, an area the slice
    changes that has no spec gets a quick as-is spec first (the "One area" steps
@@ -33,7 +34,9 @@ the first "Next" item of `spekko/roadmap.md`.
 
 ## 2. Draft the slice
 
-Next slice ID: one above the highest in `spekko/slices/`. Write
+Next slice ID: one above the highest in `spekko/slices/` (a route item
+normally has it already; a slice outside the route renumbers the open route
+items). Write
 `spekko/slices/s<n>-<name>.md` from `${CLAUDE_PLUGIN_ROOT}/templates/slice.md`:
 
 - **Goal and demo.** The demo is run in the system (screens, API calls or CLI,
@@ -59,7 +62,7 @@ Next slice ID: one above the highest in `spekko/slices/`. Write
 - **Tasks.** One line each, grouped by lane (area of `areas:`), with `Covers:`
   IDs and an observable `Done when:`. Lanes that share files are merged.
   More tasks than `limits.slice_max_tasks` means the slice is split: keep the
-  first part, move the rest to "Next".
+  first part, move the rest to the route as the next item (or to "Next").
 - **Risks and new dependencies.**
 
 ## 3. Checks
@@ -82,7 +85,8 @@ Next slice ID: one above the highest in `spekko/slices/`. Write
 ## 4. Branch and gate G1
 
 1. Create the slice branch (`${CLAUDE_PLUGIN_ROOT}/reference/git.md`), move
-   the item to "Now" in the roadmap (with its milestone, `(M<n>)`), and commit the shape
+   the item to "Now" in the roadmap (with its milestone, `(M<n>)`; its route
+   item stays, marked as the current one), and commit the shape
    (`docs(spec): shape S<n> <name>`, `Refs: S<n>`).
 2. Present the shape in the conversation language, readable in five minutes:
    goal, demo, milestone and its progress, the budget if one is set, spec

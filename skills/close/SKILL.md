@@ -39,11 +39,12 @@ Close the slice in "Now" (or $ARGUMENTS). Follow
    about a protection or convention gets a row in `spekko/decisions.md`.
 3. **Learnings.** Two to five lines in the slice file: what the slice taught
    about the spec, the estimates or the plan.
-4. **Roadmap.** Mark the slice in "Now" as `closed, PR open`; add review
-   findings and moved notes to "Next" or "Later"; reorder "Next" with what was
-   learned.
-   Propose the next slice in one line (goal and demo), from the active
-   milestone.
+4. **Roadmap.** Mark the slice in "Now" as `closed, PR open` and its route
+   item `[x]`; add review findings and moved notes to the route, "Next" or
+   "Later". Revise the open route items with what was learned (reorder,
+   merge, split, drop; formats: roadmap), and set "Next" to its first one or
+   two. Name the next slice in one line (goal, demo and command), from the
+   route.
 5. **Milestone.** When this slice completes the exit criterion of its
    milestone, mark it `exit met` in the roadmap and add to the report: a
    milestone demo (the exit criterion walked end to end, in a few steps), and

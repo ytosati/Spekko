@@ -68,6 +68,12 @@ version follows Semantic Versioning.
   maintainer can address it by name. Existing projects get it by asking
   `init` to rewrite the block.
 
+- Milestone route: the active milestone lists, in order and provisionally,
+  the slices that lead to its exit (what a person can do after each, and the
+  command that shapes it). `/spekko:init` drafts the route of `M1`,
+  `/spekko:shape` with no idea takes its first open item, `/spekko:close`
+  ticks it and revises the rest, and `/spekko:status` shows it.
+
 ### Fixed
 
 - `skills/build/` was missing from the repository: the Python `.gitignore`
