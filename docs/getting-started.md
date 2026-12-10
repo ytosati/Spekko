@@ -7,7 +7,11 @@ Full walkthroughs for different kinds of project are in
 
 - Claude Code with the Spekko plugin installed (see the README).
 - A Git repository with a clean working tree. On a new project, an empty
-  repository is enough.
+  repository is enough, and `/spekko:init` can create it.
+- A GitHub account (or another Git host) is optional. Without a remote,
+  Spekko works locally: instead of a pull request, it gives you the two
+  commands that keep a finished slice, ready to copy. Connect a remote
+  whenever you like.
 
 ## Tutorial mode
 

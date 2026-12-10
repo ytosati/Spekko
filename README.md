@@ -45,7 +45,8 @@ claude plugin install spekko@spekko
 To share it with everyone who works on a project, add `--scope project` to the
 install: the choice is saved in the project's `.claude/settings.json`.
 
-**2. Set up a project.** Run this inside a Git repository, new or existing:
+**2. Set up a project.** Run this inside a Git repository, new or existing
+(GitHub is optional: without it, Spekko works locally):
 
 ```
 /spekko:init

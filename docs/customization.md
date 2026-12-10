@@ -83,6 +83,14 @@ ownership, the model to use).
 audit skill, an accessibility checker or a load test command. Put personal
 ones in `config.local.yaml` so they do not apply to the whole team.
 
+## Working without GitHub
+
+A remote is optional. Without one, Spekko commits locally, skips pushes and
+pull requests, and when a slice is closed gives you the two commands that
+merge it, ready to copy. Add a remote later (`git remote add origin <url>`,
+then `git push -u origin main`) and pull requests are used from then on.
+Details: [`reference/git.md`](../reference/git.md#without-a-remote).
+
 ## Personal preferences
 
 Keep them out of the repository:

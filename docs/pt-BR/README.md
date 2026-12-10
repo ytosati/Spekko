@@ -272,6 +272,21 @@ claude plugin install spekko@spekko
 Depois, no projeto: `/spekko:init`. Para compartilhar com todo mundo que
 trabalha no projeto, instale com `--scope project`.
 
+**GitHub é opcional.** Sem um remote, o Spekko trabalha localmente: faz os
+commits, pula push e pull request e, quando uma fatia fecha, te dá os dois
+comandos que guardam a versão na branch principal, prontos para copiar:
+
+```
+git switch main
+git merge --no-ff slice/s4-nome
+```
+
+O `/spekko:init` cria o repositório se ele não existir e pede nome e e-mail
+para os commits, se ainda não estiverem configurados. O Spekko avisa que o
+trabalho só existe neste computador e explica como conectar um remote depois
+(`git remote add origin <url>` e `git push -u origin main`); a partir daí, ele
+passa a usar pull requests.
+
 Um passo a passo completo, com o que aparece em cada comando, está nos
 [exemplos](exemplos.md#quick-start-um-encurtador-de-links).
 
