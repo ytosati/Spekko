@@ -49,6 +49,11 @@ operating rules. When a lane reports:
 4. At control level `guided`, checkpoint: show what the lane did and its
    decisions, and wait before starting the next lane (lanes already running in
    parallel finish first).
+5. Size budget: when `git diff --shortstat <main>...HEAD` passes
+   `limits.slice_max_changed_lines` and lanes remain, propose moving the
+   remaining tasks to the next slice. It is a `scope-split` decision: asked
+   when that kind is in `control.ask_on` or at `guided`; otherwise move them,
+   record it under "Decisions taken", and go on to the review.
 
 Shared files that lanes reported (lockfiles, root configuration) are changed
 by you, between lanes.

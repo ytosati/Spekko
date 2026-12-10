@@ -60,6 +60,8 @@ request.
 | understand a change | `/spekko:explain S4` |
 | check coverage | `/spekko:trace` |
 | check for leaked secrets | `/spekko:sweep` |
+| check the spec structure (IDs, citations) | `bash spekko/bin/spekko-lint.sh` |
+| bring a project up to a new Spekko version | `/spekko:init upgrade` |
 
 ## Coming from a monolithic spec
 

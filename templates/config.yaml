@@ -105,6 +105,7 @@ limits:
   eval_rounds: 2            # attempts to bring a metric back over its threshold
   adjust_rounds: 2          # rounds of notes after the demo
   slice_max_tasks: 8
+  slice_max_changed_lines: 600   # past this, the build proposes moving the rest to the next slice
   spec_max_lines: 300
 
 # The Prove step.

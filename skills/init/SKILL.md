@@ -2,7 +2,7 @@
 name: init
 description: Set up Spekko in the current project, greenfield or brownfield. Interviews the maintainer briefly, then writes spekko/ (config, constitution, product, roadmap, standards), the CLAUDE.md section, the project permissions and, optionally, one agent per code area. Use when the maintainer asks to start using Spekko in a project.
 disable-model-invocation: true
-argument-hint: "[optional: greenfield | brownfield] [optional: lite | standard | strict]"
+argument-hint: "[optional: greenfield | brownfield] [optional: study | product | commercial] [or: upgrade]"
 ---
 
 Set up Spekko in this project. Templates are in `${CLAUDE_PLUGIN_ROOT}/templates/`;
@@ -12,7 +12,11 @@ the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
 ## 1. Look before asking
 
 1. If `spekko/config.yaml` exists, stop: offer `/spekko:status`, or a re-run of
-   a single step (permissions, agents) on request. Never overwrite spekko files.
+   a single step (permissions, agents, CI) on request. Never overwrite spekko
+   files. With `upgrade` as argument, refresh only `spekko/bin/spekko-lint.sh`
+   from the plugin, add config keys the project lacks (as comments with their
+   defaults, never changing existing values), list what changed, and commit on
+   `chore/upgrade-spekko`.
 2. `git status`: a repository is required and the working tree must be clean.
    If there is no repository, offer `git init`.
 3. Detect the kind: **brownfield** when the repository has source files beyond
@@ -65,7 +69,10 @@ unknown, write a short `[DECIDE]` line instead.
 | `standards/code.md`, `standards/git.md` | `spekko/standards/` (adapted to the stack and to conventions already in the project) |
 
 Also create the empty folders `spekko/specs/` and `spekko/slices/` (with a
-`.gitkeep`).
+`.gitkeep`), and copy `${CLAUDE_PLUGIN_ROOT}/bin/spekko-lint.sh` to
+`spekko/bin/spekko-lint.sh` unchanged (its `spekko-lint-version` line tells
+`upgrade` which version the project has). The project keeps its own copy so
+CI needs neither the plugin nor the network.
 
 Roadmap seed:
 - greenfield: Next = `S1 Walking skeleton`: the thinnest end-to-end path

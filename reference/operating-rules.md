@@ -61,6 +61,16 @@ Never weaken, skip or delete a test, lower a threshold or change an evaluation
 set to make a gate pass; when a test looks wrong, record it as a review
 finding.
 
+The structural check is `bash spekko/bin/spekko-lint.sh`, or
+`bash ${CLAUDE_PLUGIN_ROOT}/bin/spekko-lint.sh .` when the project has no copy
+yet (offer `/spekko:init upgrade` to add it).
+
+## Done is the maintainer's
+
+The agent finishes a slice as `closed`: gates passed, pull request open. A
+slice is `done` only when it is merged into the main branch, which the agent
+never does; the next `/spekko:shape` records it.
+
 ## Scope
 
 - Build only what the slice's demo needs. No fields, endpoints, options or code

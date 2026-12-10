@@ -19,6 +19,8 @@ jobs:
         with:
           persist-credentials: false
       {{SETUP_STEPS}}
+      - name: Spec structure
+        run: bash spekko/bin/spekko-lint.sh
       {{FAST_GATE_STEPS}}
 
   slow:

@@ -91,12 +91,19 @@ ID covers the criterion. Details: [`packs/ai.md`](packs/ai.md).
 ```markdown
 # S4: <name>
 
-Status: shaping | approved | building | proving | closed
+Status: shaping | approved | building | proving | closed | done
 Branch: slice/s4-<name> · Capabilities: AUTH, CARD
 
 ## Goal
 ## Demo
 ## Spec delta
+### ADDED
+- AUTH-R4, AUTH-AC9 (specs/auth.md): one line each
+### MODIFIED
+- AUTH-R2 (specs/auth.md): what changes
+### REMOVED
+- AUTH-AC3 (specs/auth.md): why
+## Constitution check
 ## Expensive decisions
 ## Risks
 ## Tasks
@@ -112,6 +119,35 @@ Branch: slice/s4-<name> · Capabilities: AUTH, CARD
 "Eval results" exists only when the ai pack is enabled; "Tracked artifacts"
 under the spec delta lists the datasets and prompts the slice changes, with
 the old and new version.
+
+- **Spec delta.** The specs themselves are edited on the slice branch; the
+  delta is the summary to review, grouped as ADDED, MODIFIED and REMOVED, with
+  the file of each ID. Empty groups are left out.
+- **Constitution check.** The constitution rules the slice puts at stake, one
+  line each with how the slice keeps them. An exception is allowed only with a
+  reason and the maintainer's approval at G1, and it is recorded in
+  `spekko/decisions.md`.
+- **Status.** `closed` means the agent finished: gates passed, pull request
+  open. `done` means merged into the main branch; only the merge makes a slice
+  done, and the next `/spekko:shape` records it.
+
+## Structural checks
+
+`spekko-lint` (`spekko/bin/spekko-lint.sh`, copied by `/spekko:init`) checks
+what can be checked without judgment, and runs at Close and in CI:
+
+- an ID defined twice, or with a prefix other than its file's;
+- a prefix used by two capabilities;
+- a citation, in any file, of an ID the specs do not define (a removed one is
+  a warning);
+- a metric criterion that does not follow the grammar, or names an
+  evaluation set not declared under `tracked.datasets`;
+- an open `[DECIDE]` in a slice whose status is past `shaping`;
+- a spec over `limits.spec_max_lines` (a warning).
+
+Only uppercase IDs with a prefix the specs declare are checked, so unrelated
+tokens are never reported; lowercase citations in test names are left to
+`/spekko:trace`.
 
 Task lines stay one line each. A task needs more text only when the next agent
 could not build it from the cited rules.

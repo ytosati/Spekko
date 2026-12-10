@@ -25,6 +25,24 @@ version follows Semantic Versioning.
   `migrations`, and the `destructive-migration` and `deploy` kinds of
   `control.ask_on`.
 - A CI workflow template with the fast and slow gates.
+- `spekko-lint`: a deterministic check of spec IDs, their citations, metric
+  criteria and open decisions; `init` copies it into each project and
+  `init upgrade` refreshes it.
+- Slice files: the spec delta grouped as ADDED, MODIFIED and REMOVED, a
+  constitution check with justified exceptions, and a consistency check at the
+  end of the shape.
+- Slice status `done`, set only after the merge: the agent finishes a slice as
+  `closed`.
+- `limits.slice_max_changed_lines`: past it, the build proposes moving the
+  remaining tasks to the next slice.
+- The method's related work: what Spekko takes from OpenSpec, GitHub Spec Kit,
+  the BMad Method and GAAI.
+
+### Fixed
+
+- `skills/build/` was missing from the repository: the Python `.gitignore`
+  template ignored every `build/` folder. CI now checks that every skill the
+  README names is committed.
 
 ### Changed
 

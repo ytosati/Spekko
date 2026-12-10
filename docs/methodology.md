@@ -68,9 +68,14 @@ Turn the next roadmap item into a slice file:
 
 - **Goal** in one sentence and **Demo**: the steps a person runs in the system to
   see the capability working.
-- **Spec delta**: the rules (R) and acceptance criteria (AC) added or changed in
-  the capability specs. Acceptance criteria are concrete examples
-  (Given / When / Then) that become tests.
+- **Spec delta**: the rules (R) and acceptance criteria (AC) the slice adds,
+  modifies or removes in the capability specs, summarized in those three
+  groups. Acceptance criteria are concrete examples (Given / When / Then), or
+  metrics on an evaluation set, that become tests or evaluations.
+- **Constitution check**: the non-negotiable rules the slice puts at stake and
+  how it keeps them; an exception needs a reason and the maintainer.
+- A **consistency check** closes the shape: every task covers an ID, every new
+  criterion has a task, and the structure passes `spekko-lint`.
 - **Tasks**: a short checklist grouped into *lanes*, one per area of the code
   base, so independent lanes can be built in parallel.
 - **Risks** and the **expensive decisions** the slice exercises.
@@ -113,12 +118,14 @@ guide; notes arrive on the pull request.)
 
 ### Close
 
-- The full gate runs, traceability is derived from the tests, and in the strict
-  profile a security sweep runs.
+- The fast and slow gates run, `spekko-lint` checks the structure (IDs,
+  citations, metric criteria, open decisions), traceability is derived from
+  the tests and evaluations, and in the strict profile a security sweep runs.
 - **Learn:** the specs are reconciled with what was built, decisions are recorded,
   the roadmap is reordered, and the next slice is proposed.
-- A pull request is opened (or the merge is proposed). Merging into the main
-  branch is always the maintainer's action.
+- A pull request is opened (or the merge is proposed) and the slice is
+  `closed`. Merging into the main branch is always the maintainer's action,
+  and only the merge makes a slice `done`: built is not done.
 
 ## Speed without losing reliability
 
@@ -131,6 +138,8 @@ guide; notes arrive on the pull request.)
 | Work done strictly in sequence | Lanes by area run in parallel when their files do not overlap. |
 | Agents stop at every doubt | Decide, log, continue; doubts are reviewed at the demo. |
 | Endless adjustment loops | At most two adjustment rounds; the rest is the next slice. |
+| Slices that keep growing | A size budget (`limits.slice_max_changed_lines`): past it, the remaining tasks move to the next slice. |
+| Broken references found by people | `spekko-lint` finds duplicate, undefined and removed IDs in seconds, at Close and in CI. |
 | Review only by reading | Review is automatic and risk-based: critical areas get tests first and their own review, the rest one pass per slice. |
 
 ## Greenfield and brownfield
@@ -224,3 +233,15 @@ starting point ([`reference/presets.md`](../reference/presets.md)):
 | `study` | `lite` + `auto`, few files, and a demo guide that explains how each slice works |
 | `product` | `standard` + `recommended`, CI offered |
 | `commercial` | `strict` + `recommended`, Git commits only, the security, data and delivery packs, CI written |
+
+## Related work
+
+Spekko takes ideas from other spec-driven methods and leaves out what would
+bring back ceremony or the waterfall:
+
+| Method | Taken | Left out |
+|---|---|---|
+| [OpenSpec](https://openspec.dev/) | specs per capability as the source of truth; deltas grouped as added, modified and removed; brownfield first | requirements identified by title rather than by stable ID |
+| [GitHub Spec Kit](https://github.com/github/spec-kit) | a constitution checked at planning time with justified exceptions; a consistency analysis before building; explicit clarification markers | separate research, data model, contract and quickstart documents for every feature |
+| [BMad Method](https://github.com/bmad-code-org/bmad-method) | depth that scales with the stakes; assumptions marked for a person to confirm; built is not done; a size budget per build; retrospectives | a ticket tree of initiatives, epics and stories, and a cast of personas |
+| [GAAI](https://github.com/digipulse-engineering/GAAI-framework) | a deterministic structural check run in CI; context loaded on demand rather than all at once | a daemon for parallel delivery and a multi-category memory |

@@ -28,8 +28,10 @@ adapts its process, the AI's autonomy and its Git permissions to each project.
 | Close | traceability, specs reconciled, decisions recorded, roadmap updated, pull request | `/spekko:close` |
 
 Why it is fast and still reliable: reliability comes from automatic gates
-(tests, type checks, a guard hook, an automatic review, CI), not from asking a
-person at every step. Read [the method](docs/methodology.md).
+(tests, type checks, a structural check, a guard hook, an automatic review,
+CI), not from asking a person at every step. Read [the method](docs/methodology.md),
+which also says what Spekko takes from OpenSpec, GitHub Spec Kit, the BMad
+Method and GAAI.
 
 ## Install
 
@@ -140,7 +142,12 @@ destructive Git and shell commands, and any access to the protected paths
 listed in the config. Two kinds of command may name a protected path because
 they never show its content: a single hash-only command, and an exact
 evaluation command from the config. Merging into the main branch is always a
-person's action.
+person's action, and only the merge makes a slice done.
+
+`spekko-lint` (copied into each project as `spekko/bin/spekko-lint.sh`) checks
+the spec structure in seconds, at Close and in CI: duplicate or misplaced IDs,
+citations of IDs that do not exist or were removed, malformed metric criteria,
+and open decisions in slices already approved.
 
 ## Repository layout
 
@@ -150,10 +157,11 @@ person's action.
 | `skills/` | the skills (`/spekko:*`) |
 | `agents/` | the agents |
 | `hooks/` | the guard hook |
+| `bin/` | `spekko-lint.sh`, the structural check |
 | `reference/` | rules the skills follow: profiles, control levels, formats, git, operating rules, packs |
 | `templates/` | files `/spekko:init` writes into a project |
 | `docs/` | the method and guides |
-| `tests/` | tests of the guard hook |
+| `tests/` | tests of the guard hook and of the lint script |
 
 ## License
 

@@ -80,6 +80,8 @@ em `spekko/decisions.md`. O resto é decidido quando for preciso.
 | O agente para a cada dúvida | Decide, registra e segue; as dúvidas aparecem na demo |
 | Ciclos de ajuste sem fim | No máximo duas rodadas; o resto vira próxima fatia |
 | Review só por leitura humana | Review automático por risco: área crítica tem teste antes e review próprio |
+| Fatias que só crescem | Orçamento de tamanho (`limits.slice_max_changed_lines`): passou dele, o resto vai para a próxima fatia |
+| Referência quebrada achada por gente | `spekko-lint` acha ID duplicado, inexistente ou removido em segundos, no Close e no CI |
 
 ## Os três ajustes
 
@@ -290,6 +292,50 @@ spekko/
 
 Os IDs são estáveis: item removido vira `Removed.` e o número nunca é reusado.
 Os commits citam a tarefa no rodapé (`Refs: S4-T2`).
+
+## O arquivo da fatia
+
+- **Delta de spec em três grupos.** As specs são editadas na branch da fatia;
+  o delta é o resumo para revisar, em ADDED, MODIFIED e REMOVED, com o arquivo
+  de cada ID.
+- **Checagem da constituição.** As regras inegociáveis que a fatia coloca em
+  jogo e como ela as mantém. Exceção só com motivo e aprovação no G1,
+  registrada em `spekko/decisions.md`.
+- **Análise de consistência** no fim do Shape: toda tarefa cobre um ID, todo
+  critério novo tem tarefa, e a estrutura passa no `spekko-lint`.
+- **Construído não é concluído.** O agente termina a fatia como `closed`
+  (portões verdes, PR aberto). Ela só vira `done` quando você faz o merge, e
+  o próximo `/spekko:shape` registra isso.
+
+## spekko-lint
+
+Um script determinístico (bash, git e awk), copiado para cada projeto em
+`spekko/bin/spekko-lint.sh`, que roda no Close e no CI sem precisar do plugin
+nem de rede. Ele aponta:
+
+- ID definido duas vezes, ou com prefixo diferente do arquivo;
+- prefixo usado por duas capabilities;
+- citação, em qualquer arquivo, de ID que não existe (ID removido gera aviso);
+- critério de métrica fora da gramática, ou com conjunto de avaliação não
+  declarado;
+- `[DECIDE]` aberto em fatia já aprovada;
+- spec acima do limite de linhas (aviso).
+
+Só são checados IDs em maiúsculas com prefixo declarado nas specs, então
+tokens que não têm nada a ver com specs nunca são acusados. Para atualizar a
+cópia de um projeto: `/spekko:init upgrade`.
+
+## Referências
+
+O Spekko aproveita ideias de outros métodos spec-driven e deixa de fora o que
+traria cerimônia ou cascata de volta:
+
+| Método | Aproveitado | Deixado de fora |
+|---|---|---|
+| OpenSpec | specs por capability como fonte da verdade; delta em ADDED/MODIFIED/REMOVED; foco em brownfield | requisitos identificados por título, sem ID estável |
+| GitHub Spec Kit | constituição checada no planejamento com exceções justificadas; análise de consistência antes de construir; marcadores de esclarecimento | documentos separados de research, data model, contracts e quickstart por feature |
+| BMad Method | profundidade proporcional ao risco; suposições marcadas para uma pessoa confirmar; construído ≠ concluído; orçamento de tamanho; retrospectiva | árvore de iniciativas, épicos e histórias, e o elenco de personas |
+| GAAI | checagem estrutural determinística no CI; contexto carregado sob demanda | daemon de entrega paralela e memória em várias categorias |
 
 ## Segurança
 

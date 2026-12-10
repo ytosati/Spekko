@@ -14,8 +14,9 @@ Report the state of the project. Read-only: change nothing.
    evaluation results against their thresholds (ai pack).
 3. Git: current branch, whether it matches the slice branch, uncommitted
    changes, commits not pushed, whether it is behind the main branch.
-4. Next one or two roadmap items.
-5. The next action, as one command: `/spekko:shape`, `/spekko:build`,
+4. Slices `closed` but not merged (built, not done), with their pull requests.
+5. Next one or two roadmap items.
+6. The next action, as one command: `/spekko:shape`, `/spekko:build`,
    `/spekko:adjust`, `/spekko:close`, or the maintainer's gate (G1 or G2).
 
 Reply in the conversation language, in at most fifteen lines.
