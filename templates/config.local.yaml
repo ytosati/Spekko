@@ -1,0 +1,12 @@
+# Personal overrides of spekko/config.yaml. Not committed.
+# Any key set here wins over the shared configuration.
+
+language:
+  conversation: en
+
+# control:
+#   level: guided           # guided | recommended | auto
+
+# prove:
+#   extra_checks:
+#     - "a personal review skill or command"

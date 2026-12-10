@@ -1,0 +1,46 @@
+# {{ID}}: {{NAME}}
+
+Status: shaping · Branch: {{BRANCH}} · Capabilities: {{CAPABILITIES}}
+
+## Goal
+
+One sentence: the capability a person has at the end of this slice.
+
+## Demo
+
+Numbered steps a person runs in the running system, each with what they see.
+
+1. 
+
+## Spec delta
+
+Rules and acceptance criteria added or changed, with the file they live in.
+
+- 
+
+## Expensive decisions
+
+Decisions this slice makes that would be costly to change later (data model,
+stored formats, public contracts, protocols), with the choice and the reason.
+
+## Risks
+
+## New dependencies
+
+None.
+
+## Tasks
+
+### Lane: {{AREA}}
+
+- [ ] {{ID}}-T1: <what> — Covers: <IDs> — Done when: <observable result>
+
+## Decisions taken
+
+Assumptions made during the slice, marked `[ASSUMED]`, reviewed at the demo.
+
+## Review findings
+
+## Learnings
+
+What this slice taught about the spec, the plan or the roadmap.

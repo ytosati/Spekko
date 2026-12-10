@@ -1,0 +1,72 @@
+# Spekko configuration.
+# Personal overrides go in spekko/config.local.yaml, which is not committed.
+# Keep lists in the simple "- item" form: the guard hook reads them line by line.
+
+spekko: 1
+
+project:
+  name: "{{PROJECT_NAME}}"
+  kind: {{KIND}}            # greenfield | brownfield
+
+profile: standard           # lite | standard | strict
+
+# How much the agent decides on its own. A skill flag (--guided, --recommended,
+# --auto) overrides it for one run.
+control:
+  level: recommended        # guided | recommended | auto
+  ask_on:                   # always asked, whatever the level
+    - new-dependency
+
+language:
+  conversation: en          # replies and reports
+  artifacts: en             # everything written into the repository
+
+# Commands the automatic gate runs. Leave a list empty when it does not apply.
+commands:
+  test:
+  {{TEST_COMMANDS}}
+  typecheck:
+  {{TYPECHECK_COMMANDS}}
+  lint:
+  {{LINT_COMMANDS}}
+  run:
+  {{RUN_COMMANDS}}
+
+# How a slice's demo is walked at the Prove step.
+demo:
+  kind: {{DEMO_KIND}}       # ui | api | cli | library | service
+  url: "{{DEMO_URL}}"
+  viewports:
+    - 1280
+    - 375
+
+# Who changes what. Lanes whose paths do not overlap run in parallel.
+# "agent" is a Spekko agent (implementer) or a project agent in .claude/agents/.
+areas:
+{{AREAS}}
+
+# Work in a critical area gets tests first and its own review.
+critical_areas:
+{{CRITICAL_AREAS}}
+
+# Never read or written by the agent. Enforced by the guard hook.
+protected_paths:
+  - .env
+  - .env.local
+{{PROTECTED_PATHS}}
+
+git:
+  main_branch: {{MAIN_BRANCH}}
+  slice_branch: "slice/s{n}-{name}"
+  autonomy: push            # push | commit | ask
+  ai_attribution: false
+
+limits:
+  fix_rounds: 3             # attempts to make a failing gate pass
+  adjust_rounds: 2          # rounds of notes after the demo
+  slice_max_tasks: 8
+  spec_max_lines: 300
+
+# Extra checks at the Prove step: commands, or skills to run on the changed parts.
+prove:
+  extra_checks: []
