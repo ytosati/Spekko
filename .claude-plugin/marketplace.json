@@ -1,0 +1,14 @@
+{
+  "name": "spekko",
+  "description": "The Spekko spec-driven development framework for Claude Code.",
+  "owner": {
+    "name": "ytosati"
+  },
+  "plugins": [
+    {
+      "name": "spekko",
+      "source": "./",
+      "description": "Spec-driven development in short vertical slices, for greenfield and brownfield projects."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "spekko",
+  "version": "0.1.0",
+  "description": "Spec-driven development in short vertical slices, for greenfield and brownfield projects: living specs, two human gates per slice, automatic quality gates, adjustable AI autonomy.",
+  "author": {
+    "name": "ytosati"
+  },
+  "homepage": "https://github.com/ytosati/Spekko",
+  "repository": "https://github.com/ytosati/Spekko",
+  "keywords": [
+    "spec-driven",
+    "specification",
+    "workflow",
+    "vertical-slices",
+    "brownfield",
+    "greenfield",
+    "agents"
+  ]
+}
