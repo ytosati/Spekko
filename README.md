@@ -5,7 +5,7 @@
 <h1 align="center">Spekko</h1>
 
 <p align="center">
-  <strong>Spec-driven development without the waterfall, for Claude Code.</strong><br>
+  <strong>Spekko is a Spec-driven AI development kit, for Claude Code.</strong><br>
   Small vertical slices, living specs, and an AI that works fast where it is safe and asks where it matters.
 </p>
 
