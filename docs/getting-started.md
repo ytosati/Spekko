@@ -77,6 +77,28 @@ request.
 | check the spec structure (IDs, citations) | `bash spekko/bin/spekko-lint.sh` |
 | bring a project up to a new Spekko version | `/spekko:init upgrade` |
 
+## Calling it by name
+
+In a project with Spekko, the main agent of the session is called **Spekko**
+(the `CLAUDE.md` block says so), so you can write "Spekko, what is next?".
+When a request matches a command, it runs it or names it. Projects set up
+before this can ask `/spekko:init` to rewrite the `CLAUDE.md` block.
+
+## Milestones and slice size
+
+- **Milestones** are optional. When several slices serve one goal ("cards
+  with art"), add a line under "Milestones" in `spekko/roadmap.md` with an
+  exit criterion a person can check, and mark it active. Each slice of it
+  carries `(M2)`; `/spekko:status` shows the progress, and the slice that
+  meets the exit closes with a milestone demo and a short retrospective. A new
+  project starts with `M1`, the first version a person can use.
+- **Slice size** is counted in reviewable lines: lockfiles, snapshots and
+  generated code (`limits.size_exclude`) do not count. When a slice cannot be
+  smaller without losing its demo, such as the walking skeleton, the shape
+  gives it its own `Budget:` and asks you at G1. The build never splits a task
+  or a file; past the budget, it asks before moving the remaining lanes to the
+  next slice.
+
 ## Coming from a monolithic spec
 
 Projects that already keep one large spec, plan and task list can move
@@ -87,5 +109,6 @@ gradually:
    with new prefixes, and a mapping from old to new IDs is recorded in
    `spekko/decisions.md`. Tests that cite old IDs keep working until they are
    next touched; `/spekko:trace` reports them.
-3. Open work in the old task list becomes the roadmap: the current milestone
-   is "Now", the next one "Next", and the rest "Later", one line each.
+3. Open work in the old task list becomes the roadmap: each milestone or
+   phase becomes a roadmap milestone, the current one active with its open
+   tasks as slice items in "Next", and the rest one line each.

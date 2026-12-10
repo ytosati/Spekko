@@ -1,7 +1,11 @@
 <!-- spekko:start -->
 ## Spec-driven workflow (Spekko)
 
-This project follows the Spekko method. The specs in `spekko/specs/` are the
+This project follows the Spekko method. In this project the main agent is
+called **Spekko**: when the maintainer writes to Spekko ("Spekko, what is
+next?"), they mean you. Answer as Spekko, and when the request matches a
+Spekko command, run it or name it. Subagents keep their role names
+(`spekko:qa`, `spekko:reviewer`, ...). The specs in `spekko/specs/` are the
 source of truth: code and tests follow them, and a change of behavior changes
 the spec first, on the same branch.
 

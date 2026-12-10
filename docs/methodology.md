@@ -55,6 +55,14 @@ Planning uses three horizons (rolling wave):
 | Next | one or two slices: goal and demo in one or two lines | `spekko/roadmap.md` |
 | Later | a list of ideas, one line each, freely reordered | `spekko/roadmap.md` |
 
+Above the horizons, optional **milestones** group the slices that reach one
+goal. Each has an exit criterion a person can check end to end, written like
+a demo, and one is active at a time: its slices fill Now and Next, and later
+milestones stay one line. `/spekko:status` shows the active milestone's
+progress. When the slice that meets the exit criterion closes, the close adds
+a milestone demo and a short retrospective, and suggests a release tag. A
+milestone is a goal with an exit, not a tree of epics and stories.
+
 Architecture is decided the same way: the decisions that are expensive to
 change later (data model, stored formats, public contracts, protocols) are made
 in the first slice that exercises them, and recorded in `spekko/decisions.md`.
@@ -138,7 +146,8 @@ guide; notes arrive on the pull request.)
 | Work done strictly in sequence | Lanes by area run in parallel when their files do not overlap. |
 | Agents stop at every doubt | Decide, log, continue; doubts are reviewed at the demo. |
 | Endless adjustment loops | At most two adjustment rounds; the rest is the next slice. |
-| Slices that keep growing | A size budget (`limits.slice_max_changed_lines`): past it, the remaining tasks move to the next slice. |
+| Slices that keep growing | A size budget of reviewable lines (`limits.slice_max_changed_lines`, with lockfiles, snapshots and generated code left out). A slice that cannot be smaller without losing its demo declares its own budget at G1; past the budget, the build asks before moving the remaining lanes to the next slice. |
+| Many loose slices and no sense of progress | Optional milestones group slices toward one goal with an exit criterion; `/spekko:status` shows how far along it is. |
 | Broken references found by people | `spekko-lint` finds duplicate, undefined and removed IDs in seconds, at Close and in CI. |
 | Review only by reading | Review is automatic and risk-based: critical areas get tests first and their own review, the rest one pass per slice. |
 

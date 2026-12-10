@@ -60,7 +60,7 @@ done by the agent.
 | `expensive-decision` | data model, stored formats, public contracts, protocols |
 | `critical-area` | any design choice inside a critical area |
 | `ui-direction` | visual direction of new screens |
-| `scope-split` | splitting a slice or moving tasks to the roadmap |
+| `scope-split` | splitting a slice or moving tasks to the roadmap (past the size budget in the build, also asked at `recommended`) |
 | `paid-eval` | running an evaluation that calls a paid provider (ai pack) |
 | `tracked-artifact` | changing a tracked dataset or prompt file (ai pack) |
 | `destructive-migration` | dropping or renaming tables or columns, or rewriting existing data (data pack) |

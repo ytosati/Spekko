@@ -33,8 +33,12 @@ version follows Semantic Versioning.
   end of the shape.
 - Slice status `done`, set only after the merge: the agent finishes a slice as
   `closed`.
-- `limits.slice_max_changed_lines`: past it, the build proposes moving the
-  remaining tasks to the next slice.
+- A size budget per slice, in reviewable lines (`limits.slice_max_changed_lines`;
+  `limits.size_exclude` leaves out lockfiles, snapshots and generated code).
+  A slice that cannot be smaller without losing its demo declares a `Budget:`
+  at the shape, approved at G1. Past the budget, the build asks before moving
+  the remaining lanes to the next slice; at `auto` it goes on and records the
+  overrun. It never splits a task or a file.
 - The method's related work: what Spekko takes from OpenSpec, GitHub Spec Kit,
   the BMad Method and GAAI.
 - A clearer `init`: a short orientation, then every option explained in plain
@@ -44,6 +48,15 @@ version follows Semantic Versioning.
 - Tutorial mode (`tutorial: true` in `spekko/config.local.yaml`, offered by
   `init`): every skill says where the maintainer is in the loop, explains the
   terms, and ends with what happened, what to look at and the next command.
+- Milestones (optional): a roadmap section that groups slices toward one goal
+  with an exit criterion. One is active at a time; `status` shows its
+  progress, and the slice that meets the exit closes with a milestone demo, a
+  short retrospective and a suggested release tag. A new project starts with
+  `M1`. `spekko-lint` 0.3.0 reports a slice that names a milestone the
+  roadmap does not list.
+- The main agent is called Spekko in the `CLAUDE.md` block, so the
+  maintainer can address it by name. Existing projects get it by asking
+  `init` to rewrite the block.
 
 ### Fixed
 

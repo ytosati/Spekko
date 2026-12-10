@@ -12,6 +12,8 @@ Report the state of the project. Read-only: change nothing.
 2. Current slice ("Now"): its file, status, tasks ticked and pending by lane,
    open `[DECIDE]`, `[ASSUMED]` awaiting G2, review findings, and the last
    evaluation results against their thresholds (ai pack).
+   Active milestone (when the roadmap has them): its exit criterion and its
+   progress, slices done out of planned.
 3. Git: current branch, whether it matches the slice branch, uncommitted
    changes, commits not pushed, whether it is behind the main branch.
 4. Slices `closed` but not merged (built, not done), with their pull requests.

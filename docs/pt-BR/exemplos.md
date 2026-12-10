@@ -61,14 +61,16 @@ tutorial está ligado, termina com um tour curto:
 ```
 Tutorial
 - Criados: spekko/product.md (objetivo e escopo), constitution.md (regras que não se
-  dobram), roadmap.md (Now / Next / Later / Done), config.yaml (como o Spekko funciona aqui) …
+  dobram), roadmap.md (milestones, Now / Next / Later / Done), config.yaml (como o Spekko funciona aqui) …
 - Leia primeiro: product.md e constitution.md. Corrija o que estiver errado.
 - O ciclo: Shape ▸ G1 · Build · Prove · G2 · Close
 - Próximo: faça o merge do PR de setup e rode /spekko:shape. A primeira fatia é um
   walking skeleton: POST /links devolve um código, GET /<código> redireciona.
 ```
 
-Faça o merge. O roadmap agora tem um item em "Next": `S1 Walking skeleton`.
+Faça o merge. O roadmap agora tem a primeira milestone, `M1 Short links —
+active — exit: a person shortens a link and the short link redirects`, e um
+item em "Next": `S1 Walking skeleton (M1)`.
 
 ### 2. Shape da primeira fatia
 
@@ -159,7 +161,14 @@ Quando estiver certo:
 
 As specs são reconciliadas com o que foi construído, os testes são ligados aos
 IDs, o `spekko-lint` checa a estrutura, o roadmap avança e o PR é aberto. Faça
-o merge. O próximo `/spekko:shape` registra a S1 como concluída e propõe a S2.
+o merge. O próximo `/spekko:shape` registra a S1 como concluída e propõe a S2,
+o próximo passo rumo à M1.
+
+O walking skeleton mexe em todas as camadas de uma vez, então o shape pode
+ter dado a ele um orçamento próprio: `Budget: 900 lines — first route,
+storage, CI and test setup in one slice`, aprovado no G1 junto com o resto do
+plano. As fatias seguintes ficam dentro das 600 linhas revisáveis padrão
+(lockfiles não contam).
 
 ---
 

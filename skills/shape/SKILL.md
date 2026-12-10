@@ -19,7 +19,10 @@ the first "Next" item of `spekko/roadmap.md`.
    branch is merged into the main branch (`git branch --merged <main>` after a
    fetch, or the pull request state). Merged: set it to `done` and move it to
    "Done" in the roadmap, in this shape's commit. Not merged: say so; the new
-   slice may still start, from the main branch as it is.
+   slice may still start, from the main branch as it is. A milestone marked
+   `exit met` whose last slice is now merged becomes `done (<date>)`; propose
+   the next planned milestone as active, with its exit criterion, as a G1
+   question.
 3. Read `spekko/product.md`, the roadmap, and the specs of the capabilities the
    item touches (search by prefix). In a brownfield project, an area the slice
    changes that has no spec gets a quick as-is spec first (the "One area" steps
@@ -33,6 +36,12 @@ Next slice ID: one above the highest in `spekko/slices/`. Write
 - **Goal and demo.** The demo is run in the system (screens, API calls or CLI,
   per `demo.kind`). The slice is the smallest increment that makes the demo
   true. The first slice of a greenfield project is a walking skeleton.
+- **Milestone.** The active milestone when the item serves it, otherwise
+  `none` (formats: roadmap).
+- **Size.** Estimate the reviewable lines (formats: size budget). Over
+  `limits.slice_max_changed_lines`, make the slice smaller first; when that
+  would lose the demo, write the `Budget:` line with the lines and the reason,
+  and ask about it at G1.
 - **Spec delta.** Edit the capability specs directly (new IDs, changed rules,
   `Removed.` for removed ones) and summarize the IDs here under ADDED,
   MODIFIED and REMOVED, with their files. Acceptance
@@ -70,10 +79,11 @@ Next slice ID: one above the highest in `spekko/slices/`. Write
 ## 4. Branch and gate G1
 
 1. Create the slice branch (`${CLAUDE_PLUGIN_ROOT}/reference/git.md`), move
-   the item to "Now" in the roadmap, and commit the shape
+   the item to "Now" in the roadmap (with its milestone, `(M<n>)`), and commit the shape
    (`docs(spec): shape S<n> <name>`, `Refs: S<n>`).
 2. Present the shape in the conversation language, readable in five minutes:
-   goal, demo, spec delta (ADDED, MODIFIED, REMOVED, one line each),
+   goal, demo, milestone and its progress, the budget if one is set, spec
+   delta (ADDED, MODIFIED, REMOVED, one line each),
    constitution exceptions if any, expensive decisions, risks, lanes with task
    count, new dependencies, and the questions.
 3. Gate G1, by control level:

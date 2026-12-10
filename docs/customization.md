@@ -24,7 +24,7 @@ personal and not committed; any key set there wins.
 | `critical_areas` | areas that get tests first and their own review |
 | `protected_paths` | never read or written by the agent; enforced by the guard hook |
 | `git.*` | main branch, slice branch pattern, autonomy, AI attribution |
-| `limits.*` | fix rounds, evaluation rounds, adjustment rounds, tasks and changed lines per slice, lines per spec |
+| `limits.*` | fix rounds, evaluation rounds, adjustment rounds, tasks per slice, reviewable lines per slice (`slice_max_changed_lines`) and the files left out of that count (`size_exclude`), lines per spec |
 | `prove.extra_checks` | extra commands or skills run at the Prove step |
 | `prove.explain` | the demo guide explains how each slice works, for learning |
 | `tutorial` | set in `config.local.yaml`: every skill explains what it does and leads to the next step ([reference](../reference/tutorial.md)) |

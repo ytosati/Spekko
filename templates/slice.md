@@ -1,6 +1,8 @@
 # {{ID}}: {{NAME}}
 
-Status: shaping · Branch: {{BRANCH}} · Capabilities: {{CAPABILITIES}}
+Status: shaping · Branch: {{BRANCH}} · Capabilities: {{CAPABILITIES}} · Milestone: {{MILESTONE}}
+<!-- Only when the slice cannot be smaller without losing its demo:
+Budget: <lines> lines — <why> -->
 
 ## Goal
 

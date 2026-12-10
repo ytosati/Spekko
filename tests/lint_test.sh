@@ -51,13 +51,23 @@ EOF
   cat > spekko/slices/s1-lockout.md <<'EOF'
 # S1: Lockout
 
-Status: building · Branch: slice/s1-lockout · Capabilities: AUTH
+Status: building · Branch: slice/s1-lockout · Capabilities: AUTH · Milestone: M1
 
 ## Tasks
 - [ ] S1-T1: lock accounts — Covers: AUTH-AC1 — Done when: the test passes
 EOF
   printf 'def test_auth_ac1_locks():  # AUTH-AC1\n    pass\n# UTF-R8 and HTTP-R200 are not spec IDs\n' > tests/test_auth.py
   printf 'SUITE = "IRRIG-AC1 recall"\n' > evals/irrigation.py
+  cat > spekko/roadmap.md <<'EOF'
+# Roadmap
+
+## Milestones
+- M1 Safe accounts — active — exit: a locked account stays locked
+- M2 Advice — planned
+
+## Now
+- S1 Lockout (M1) — building
+EOF
 }
 
 expect() {
@@ -128,6 +138,14 @@ expect "one prefix across a capability folder" 0 ""
 make_project
 for i in $(seq 1 310); do printf 'line\n' >> spekko/specs/auth.md; done
 expect "spec over the size limit is a warning" 0 "over limits.spec_max_lines"
+
+make_project
+sed -i.bak 's/Milestone: M1/Milestone: M3/' spekko/slices/s1-lockout.md && rm spekko/slices/s1-lockout.md.bak
+expect "slice naming a milestone the roadmap lacks" 1 "milestone M3 is not listed"
+
+make_project
+sed -i.bak 's/ · Milestone: M1//' spekko/slices/s1-lockout.md && rm spekko/slices/s1-lockout.md.bak
+expect "slice without a milestone passes" 0 "0 error(s), 0 warning(s)"
 
 expect_outside() {
   bash "$lint" "$work/missing" > /dev/null 2>&1

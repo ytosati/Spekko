@@ -42,8 +42,15 @@ Close the slice in "Now" (or $ARGUMENTS). Follow
 4. **Roadmap.** Mark the slice in "Now" as `closed, PR open`; add review
    findings and moved notes to "Next" or "Later"; reorder "Next" with what was
    learned.
-   Propose the next slice in one line (goal and demo).
-5. Set the slice status to `closed`, never `done`: a slice is done when it is
+   Propose the next slice in one line (goal and demo), from the active
+   milestone.
+5. **Milestone.** When this slice completes the exit criterion of its
+   milestone, mark it `exit met` in the roadmap and add to the report: a
+   milestone demo (the exit criterion walked end to end, in a few steps), and
+   a retrospective of three to five lines under "Learnings" (what went well,
+   what to change in the next milestone). Suggest a release tag; tagging is
+   the maintainer's action (delivery pack: its release steps).
+6. Set the slice status to `closed`, never `done`: a slice is done when it is
    merged, and the next `/spekko:shape` records it.
 
 ## 3. Hand over
@@ -56,6 +63,7 @@ Close the slice in "Now" (or $ARGUMENTS). Follow
    `[ASSUMED]` decision, since the pull request is where the maintainer sees
    them first.
 3. Report in the conversation language: gate result, traceability summary,
-   decisions recorded, the pull request link, and the proposed next slice.
+   decisions recorded, the pull request link, the milestone demo and
+   retrospective when a milestone was met, and the proposed next slice.
    Merging is the maintainer's action; after the merge, `/spekko:shape` starts
    the next slice.

@@ -86,7 +86,13 @@ The specs and the roadmap are updated, the pull request is opened, and the
 next slice is proposed. Merge it, and run `/spekko:shape` again.
 
 > Not sure what to do next? `/spekko:status` says where things stand and
-> gives the next command.
+> gives the next command. You can also just ask by name: in a project with
+> Spekko, the main agent is **Spekko**, so "Spekko, what's next?" works.
+
+Slices add up to **milestones**: optional goals with an exit criterion, such
+as "every saved card shows art made for it". `/spekko:status` shows how far
+along the active one is, and the slice that reaches it closes with a demo of
+the whole milestone.
 
 **See it in real projects:** [Examples](docs/examples.md) walks through a
 study project with RAG, a commercial SaaS, a legacy API, and an ML feature
@@ -197,7 +203,7 @@ spekko/
   constitution.md    non-negotiable rules and the stack
   product.md         goal, scope and capabilities
   context.md         the existing system (brownfield)
-  roadmap.md         Now / Next / Later / Done
+  roadmap.md         Milestones / Now / Next / Later / Done
   decisions.md       why protections and conventions exist
   standards/         code and git standards
   specs/             one spec per capability

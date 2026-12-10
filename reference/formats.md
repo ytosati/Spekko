@@ -12,7 +12,7 @@ spekko/
   constitution.md      non-negotiable rules and decisions already made
   product.md           goal, users, scope, out of scope, glossary, capabilities
   context.md           brownfield only: the system as it is (from /spekko:map)
-  roadmap.md           Now / Next / Later / Done
+  roadmap.md           Milestones / Now / Next / Later / Done
   decisions.md         why a protection or convention exists
   standards/code.md    code standards
   standards/git.md     git standards
@@ -32,6 +32,7 @@ A capability spec that outgrows `limits.spec_max_lines` becomes a folder,
 | Acceptance criterion | `<PREFIX>-AC<n>` | `AUTH-AC7` | a concrete example that becomes a test |
 | Slice | `S<n>` | `S4` | numbered in the order slices are shaped |
 | Task | `S<n>-T<m>` | `S4-T2` | numbered inside the slice |
+| Milestone | `M<n>` | `M2` | optional; numbered in the order milestones are planned |
 
 - Identifiers are stable. A new item gets the next free number; a removed item
   is marked `Removed.` and its number is never reused.
@@ -92,7 +93,8 @@ ID covers the criterion. Details: [`packs/ai.md`](packs/ai.md).
 # S4: <name>
 
 Status: shaping | approved | building | proving | closed | done
-Branch: slice/s4-<name> · Capabilities: AUTH, CARD
+Branch: slice/s4-<name> · Capabilities: AUTH, CARD · Milestone: M2
+Budget: 1400 lines — the walking skeleton sets up every layer at once
 
 ## Goal
 ## Demo
@@ -127,6 +129,16 @@ the old and new version.
   line each with how the slice keeps them. An exception is allowed only with a
   reason and the maintainer's approval at G1, and it is recorded in
   `spekko/decisions.md`.
+- **Milestone.** The milestone the slice serves, or `none`.
+- **Size budget.** The reviewable size of a slice is
+  `git diff --shortstat <main>...HEAD -- . ':(exclude,glob)<pattern>' ...`,
+  one exclude per `limits.size_exclude` pattern, so lockfiles, snapshots and
+  generated code do not count. The budget is `limits.slice_max_changed_lines`.
+  A slice that cannot be made smaller without losing its demo (the walking
+  skeleton, scaffolding, one large screen) gets a `Budget:` line at the
+  shape, with the lines it expects and why; the maintainer approves it at G1.
+  The build measures the size after each lane, never inside one, and asks
+  before moving work out of the slice.
 - **Status.** `closed` means the agent finished: gates passed, pull request
   open. `done` means merged into the main branch; only the merge makes a slice
   done, and the next `/spekko:shape` records it.
@@ -143,6 +155,7 @@ what can be checked without judgment, and runs at Close and in CI:
 - a metric criterion that does not follow the grammar, or names an
   evaluation set not declared under `tracked.datasets`;
 - an open `[DECIDE]` in a slice whose status is past `shaping`;
+- a slice that names a milestone the roadmap does not list;
 - a spec over `limits.spec_max_lines` (a warning).
 
 Only uppercase IDs with a prefix the specs declare are checked, so unrelated
@@ -155,12 +168,32 @@ could not build it from the cited rules.
 ## Roadmap
 
 ```markdown
+## Milestones
+- M1 First card — done (2026-11-29) — exit: a person creates and saves a card
+- M2 Cards with art — active — exit: every saved card shows art made for it
+- M3 Collection — planned
 ## Now
-- S4 Library and versions — building
+- S5 Art prompt (M2) — building
 ## Next
-- Art: generate art for a saved card — demo: ...
+- S6 Art storage (M2) — demo: the art survives a restart
 ## Later
-- Collection
+- Trading between players
 ## Done
-- S3 First card (2026-11-29)
+- S4 Library and versions (M2) (2026-12-02)
+- S3 First card (M1) (2026-11-29)
 ```
+
+Milestones are optional; a roadmap without them works the same.
+
+- A **milestone** groups the slices that reach one goal. Its exit criterion
+  is something a person can check end to end, written like a demo.
+- Status `planned`, `active`, `exit met`, or `done (<date>)`. One milestone is
+  active at a time, and only its work is planned as slices (rolling wave);
+  later milestones stay one line.
+- A slice of a milestone carries it in its roadmap line, `(M2)`, and in its
+  file header. Progress is the milestone's slices in "Done" out of its slices
+  in "Now", "Next" and "Done".
+- The milestone's exit is met when the slice that completes the exit
+  criterion closes. It is `done` when that slice is merged; the next
+  `/spekko:shape` records it and proposes the next planned milestone as
+  active, with its exit criterion, for the maintainer to confirm.

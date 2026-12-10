@@ -42,7 +42,9 @@ Moves a monolithic specification into one spec per capability:
    criteria rewritten only as much as the new IDs need. Open questions follow
    their rules.
 3. Record the ID table in `spekko/decisions.md` and fill the capability table
-   of `spekko/product.md`. Leave the original file in place, with a first line
+   of `spekko/product.md`. Milestones or phases of the original become roadmap
+   milestones: the current one active, its open tasks as slice items in
+   "Next", the rest one line each. Leave the original file in place, with a first line
    that points to `spekko/specs/`; removing it is the maintainer's decision.
 4. Commit on `docs/split-spec` and report the tests that cite old IDs (from a
    search), to be updated when they are next touched.
