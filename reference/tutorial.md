@@ -36,14 +36,14 @@ committed, so each person chooses for themselves. `/spekko:init` offers it.
 
 | Skill | What the tutorial adds |
 |---|---|
-| `init` | A tour after the summary: each file created in one line; the two to read first (`product.md`, `constitution.md`); the loop as a small diagram; and the next command: `/spekko:shape` with an idea for the walking skeleton (greenfield), or `/spekko:map` (brownfield). |
+| `init` | A tour after the summary: each file created in one line; the two to read first (`product.md`, `constitution.md`); the loop as a small diagram. Then how to start, in this order: merge the setup (its pull request, or the hand-off commands) and check that `git status` shows nothing to commit, since shape needs a clean tree; the roadmap holds no tasks, since tasks are written by `/spekko:shape` for one slice at a time; the route of `M1` is the guide, its slices in order, each with what a person can do when it is done and the command that shapes it; the starting point is its first item, also first in "Next" (`S1 Walking skeleton`), so the next command is `/spekko:shape`, alone or with that item. Brownfield: `/spekko:map` first. |
 | `map` | How to read `context.md`; what as-is means and why no full spec is written; how to pick the first change. |
 | `shape` | How to read the slice file section by section; what to check at G1 (the demo, the spec delta, the `[DECIDE]` and `[ASSUMED]` lines, the tasks); how to correct the plan in plain words. |
 | `build` | What happens while lanes run; how to follow the demo guide; how to answer an `[ASSUMED]` (keep or change); how to send notes in one batch with `/spekko:adjust`. |
 | `adjust` | How the notes were classified, and why some went to the roadmap instead. |
-| `close` | What reconciling the specs means; where the decisions went; what to check in the pull request; that only the merge makes the slice done, and what the next `/spekko:shape` will do. When a milestone is met, what its demo and retrospective are for. |
+| `close` | What reconciling the specs means; where the decisions went; what to check in the pull request; how the route changed and why; that only the merge makes the slice done, and what the next `/spekko:shape` will do. When a milestone is met, what its demo and retrospective are for. |
 | `quick` | Why this change did not need a slice, and when one would. |
-| `status` | What each line of the report means. |
+| `status` | What each line of the report means; how to read the route (done, current, open) and that it changes as slices close. |
 | `spec`, `trace`, `explain`, `sweep`, `commit` | When this skill is the right tool, and what to do with its result. |
 
 At control level `auto`, also explain that the skills chain (shape into build

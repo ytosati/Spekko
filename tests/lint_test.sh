@@ -63,6 +63,9 @@ EOF
 
 ## Milestones
 - M1 Safe accounts — active — exit: a locked account stays locked
+  Route (provisional; tasks come from /spekko:shape):
+  - [ ] S1 Lockout — an account locks after failed logins — building
+  - [ ] S2 Unlock — a locked account is unlocked by email — `/spekko:shape unlock`
 - M2 Advice — planned
 
 ## Now

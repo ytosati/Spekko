@@ -12,14 +12,16 @@ Report the state of the project. Read-only: change nothing.
 2. Current slice ("Now"): its file, status, tasks ticked and pending by lane,
    open `[DECIDE]`, `[ASSUMED]` awaiting G2, review findings, and the last
    evaluation results against their thresholds (ai pack).
-   Active milestone (when the roadmap has them): its exit criterion and its
-   progress, slices done out of planned.
+   Active milestone (when the roadmap has them): its exit criterion, its
+   progress (route items closed out of all), and the route itself, one line
+   per item marked done, current or open.
 3. Git: current branch, whether it matches the slice branch, uncommitted
    changes, commits not pushed, whether it is behind the main branch. Without
    a remote, say the project is local and skip what needs one.
 4. Slices `closed` but not merged (built, not done), with their pull requests
    or, without a remote, the commands that merge them.
-5. Next one or two roadmap items.
+5. Next one or two roadmap items (the first open route items), with the
+   command that shapes the first.
 6. The next action, as one command: `/spekko:shape`, `/spekko:build`,
    `/spekko:adjust`, `/spekko:close`, or the maintainer's gate (G1 or G2).
 

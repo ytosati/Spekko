@@ -1,4 +1,16 @@
 {
+  "enabledPlugins": {
+    "spekko@spekko": true
+  },
+  "extraKnownMarketplaces": {
+    "spekko": {
+      "source": {
+        "source": "github",
+        "repo": "ytosati/Spekko"
+      },
+      "autoUpdate": true
+    }
+  },
   "attribution": {
     "commit": "",
     "pr": ""

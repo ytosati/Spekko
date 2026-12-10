@@ -71,8 +71,14 @@ Acima dos horizontes ficam as **milestones** (opcionais): cada uma agrupa as
 fatias que levam a um objetivo, com um critério de saída que uma pessoa
 consegue conferir de ponta a ponta ("todo card salvo mostra uma arte feita
 para ele"). Só uma fica ativa por vez: as fatias dela ocupam o Agora e o
-Próximo, e as milestones seguintes ficam numa linha. O `/spekko:status`
-mostra o progresso (por exemplo, 2 de 4 fatias). Quando fecha a fatia que
+Próximo, e as milestones seguintes ficam numa linha. A milestone ativa tem um
+**percurso**: a lista ordenada e provisória das fatias que levam ao critério
+de saída, uma linha cada (o que a pessoa consegue fazer ao fim da fatia e o
+comando que a planeja). É a linha-guia do que pedir em seguida: o Próximo são
+os 1 ou 2 primeiros itens abertos dele, o `/spekko:shape` sem ideia pega o
+primeiro, e cada close revisa o resto com o que foi aprendido. O percurso não
+tem tarefas: elas nascem no shape, uma fatia por vez. O `/spekko:status`
+mostra o percurso e o progresso (por exemplo, 2 de 4 fatias). Quando fecha a fatia que
 cumpre o critério, o close acrescenta uma demo da milestone inteira e uma
 retrospectiva curta, e sugere uma tag de release. É um objetivo com saída,
 não uma árvore de épicos e histórias.
@@ -81,10 +87,16 @@ não uma árvore de épicos e histórias.
 ## Milestones
 - M1 First card — done (2026-11-29) — exit: a person creates and saves a card
 - M2 Cards with art — active — exit: every saved card shows art made for it
+  Route (provisional; tasks come from /spekko:shape):
+  - [x] S4 Library and versions — a person sees each version of a card
+  - [ ] S5 Art prompt — a person gets art made from a card's text — building
+  - [ ] S6 Art storage — the art survives a restart — `/spekko:shape art storage`
+  - [ ] S7 Art for older cards — cards saved before M2 show art too — `/spekko:shape art for older cards`
 ## Now
 - S5 Art prompt (M2) — building
 ## Next
 - S6 Art storage (M2) — demo: the art survives a restart
+- S7 Art for older cards (M2) — demo: a card saved before M2 shows art
 ```
 
 Decisões de arquitetura caras de mudar (modelo de dados, formatos gravados,
@@ -104,7 +116,7 @@ em `spekko/decisions.md`. O resto é decidido quando for preciso.
 | Ciclos de ajuste sem fim | No máximo duas rodadas; o resto vira próxima fatia |
 | Review só por leitura humana | Review automático por risco: área crítica tem teste antes e review próprio |
 | Fatias que só crescem | Orçamento de linhas revisáveis (`limits.slice_max_changed_lines`; lockfiles, snapshots e código gerado não contam). Fatia que não dá para diminuir sem perder a demo declara o próprio orçamento no G1; passou do orçamento, o build pergunta antes de mover as lanes restantes para a próxima fatia |
-| Muitas fatias soltas, sem noção de progresso | Milestones opcionais agrupam fatias em torno de um objetivo com critério de saída; o `/spekko:status` mostra o andamento |
+| Muitas fatias soltas, sem noção de progresso | Milestones opcionais agrupam fatias em torno de um objetivo com critério de saída, e o percurso da milestone ativa diz a ordem das próximas; o `/spekko:status` mostra o andamento |
 | Referência quebrada achada por gente | `spekko-lint` acha ID duplicado, inexistente ou removido em segundos, no Close e no CI |
 
 ## Versão simplificada ou completa
@@ -299,8 +311,24 @@ claude plugin marketplace add ytosati/Spekko
 claude plugin install spekko@spekko
 ```
 
-Depois, no projeto: `/spekko:init`. Para compartilhar com todo mundo que
-trabalha no projeto, instale com `--scope project`.
+Depois, no projeto: `/spekko:init`. Ele liga o plugin para o projeto no
+`.claude/settings.json`, com atualização automática. Cada pessoa que trabalha
+no projeto instala o plugin uma vez, com os dois comandos acima.
+
+**Atualizar.** O Claude Code instala um Spekko novo quando a versão em
+`.claude-plugin/plugin.json` muda. Projetos configurados pelo `/spekko:init`
+ligam a atualização automática do marketplace: a sessão procura uma versão
+nova depois da primeira mensagem. À mão, num terminal:
+
+```
+claude plugin marketplace update spekko
+claude plugin update spekko@spekko
+```
+
+ou, numa sessão, `/plugin` → Marketplaces → spekko → Update marketplace.
+Rode `/reload-plugins` (ou abra uma sessão nova) para carregar, e depois
+`/spekko:init upgrade` em cada projeto, para atualizar a cópia do
+`spekko-lint.sh` e acrescentar as chaves novas do config.
 
 **GitHub é opcional.** Sem um remote, o Spekko trabalha localmente: faz os
 commits, pula push e pull request e, quando uma fatia fecha, te dá os dois
@@ -326,8 +354,11 @@ Um passo a passo completo, com o que aparece em cada comando, está nos
    opção em palavras simples antes de perguntar, pergunta o que não conseguiu
    detectar e se você quer o tutorial, depois cria `spekko/`, o bloco no
    `CLAUDE.md`, as permissões e, conforme o preset, o CI, e faz commit em
-   `chore/setup-spekko`.
-2. Faça o merge do PR de setup.
+   `chore/setup-spekko`. Numa pasta vazia, ele antes cria o repositório com
+   um primeiro commit vazio, para a branch principal existir.
+2. Faça o merge do PR de setup (sem GitHub, rode os dois comandos que ele
+   te dá). O `git status` deve ficar limpo: o `/spekko:shape` só começa
+   assim.
 3. `/spekko:shape`: a primeira fatia é o *walking skeleton*, o caminho de ponta
    a ponta mais fino possível pela stack real, com testes e CI rodando.
    Aprove (G1).
@@ -410,6 +441,23 @@ spekko/
   specs/               uma spec por capability
   slices/              um arquivo por fatia
 ```
+
+Em `areas:` do `config.yaml`, cada área tem um nome, as pastas que ela cuida
+e o agente que mexe nelas. Áreas com pastas que não se sobrepõem são
+construídas em paralelo:
+
+```yaml
+areas:
+  web:
+    paths: [src/web/, public/]
+    agent: web-dev               # um agente do projeto em .claude/agents/
+  api:
+    paths: [src/api/, db/migrations/]
+    agent: spekko:implementer    # o agente genérico
+```
+
+O init também acrescenta `*.sh text eol=lf` ao `.gitattributes`, para o
+`spekko-lint.sh` não quebrar no Windows.
 
 ## Identificadores
 

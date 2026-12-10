@@ -83,6 +83,9 @@ the same.
   git merge --no-ff slice/s4-name
   ```
 
+  When the main branch has no commit yet (a repository that started empty
+  before its first commit was made), it is created from the branch instead:
+  `git branch main slice/s4-name`, then `git switch main`.
   Merging stays the maintainer's action. A slice is `done` once its branch
   is merged into the main branch, checked with `git branch --merged`.
 - At control level `auto`, the demo guide and the `[ASSUMED]` decisions that

@@ -171,11 +171,17 @@ could not build it from the cited rules.
 ## Milestones
 - M1 First card — done (2026-11-29) — exit: a person creates and saves a card
 - M2 Cards with art — active — exit: every saved card shows art made for it
+  Route (provisional; tasks come from /spekko:shape):
+  - [x] S4 Library and versions — a person sees each version of a card
+  - [ ] S5 Art prompt — a person gets art made from a card's text — building
+  - [ ] S6 Art storage — the art survives a restart — `/spekko:shape art storage`
+  - [ ] S7 Art for older cards — cards saved before M2 show art too — `/spekko:shape art for older cards`
 - M3 Collection — planned
 ## Now
 - S5 Art prompt (M2) — building
 ## Next
 - S6 Art storage (M2) — demo: the art survives a restart
+- S7 Art for older cards (M2) — demo: a card saved before M2 shows art
 ## Later
 - Trading between players
 ## Done
@@ -190,9 +196,19 @@ Milestones are optional; a roadmap without them works the same.
 - Status `planned`, `active`, `exit met`, or `done (<date>)`. One milestone is
   active at a time, and only its work is planned as slices (rolling wave);
   later milestones stay one line.
+- The active milestone has a **route**: the ordered, provisional list of
+  slices that lead to its exit criterion, three to six at first. One line
+  each: ID, name, what a person can do when the slice is done, and the
+  suggested command (`/spekko:shape <name>`); `[x]` when closed. A route has
+  no tasks: they are written by `/spekko:shape`, one slice at a time. It is
+  the guide for what to ask next: "Next" is its first one or two open items,
+  and `/spekko:shape` without an idea takes the first.
+- The route changes with what is learned: each close revises the open items
+  (reorder, merge, split, drop). IDs of items not shaped yet are provisional
+  and renumbered in order when the route changes or a slice outside it takes
+  the next ID; a shaped slice keeps its ID.
 - A slice of a milestone carries it in its roadmap line, `(M2)`, and in its
-  file header. Progress is the milestone's slices in "Done" out of its slices
-  in "Now", "Next" and "Done".
+  file header. Progress is the route's closed items out of all its items.
 - The milestone's exit is met when the slice that completes the exit
   criterion closes. It is `done` when that slice is merged; the next
   `/spekko:shape` records it and proposes the next planned milestone as

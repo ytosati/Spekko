@@ -42,8 +42,24 @@ claude plugin marketplace add ytosati/Spekko
 claude plugin install spekko@spekko
 ```
 
-To share it with everyone who works on a project, add `--scope project` to the
-install: the choice is saved in the project's `.claude/settings.json`.
+`/spekko:init` turns the plugin on for the project in `.claude/settings.json`,
+with automatic updates. Each person who works on the project installs it once
+with the two commands above.
+
+**Updating.** Claude Code installs a new Spekko when the version in
+`.claude-plugin/plugin.json` changes. Projects set up by `/spekko:init` turn
+on automatic updates for the marketplace: a session checks for one after its
+first message. By hand, in a terminal:
+
+```
+claude plugin marketplace update spekko
+claude plugin update spekko@spekko
+```
+
+or, in a session, `/plugin` → Marketplaces → spekko → Update marketplace. Run
+`/reload-plugins` (or open a new session) to load it, then
+`/spekko:init upgrade` in each project to refresh its copy of
+`spekko-lint.sh` and add new config keys.
 
 **2. Set up a project.** Run this inside a Git repository, new or existing
 (GitHub is optional: without it, Spekko works locally):

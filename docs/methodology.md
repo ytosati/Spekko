@@ -58,7 +58,13 @@ Planning uses three horizons (rolling wave):
 Above the horizons, optional **milestones** group the slices that reach one
 goal. Each has an exit criterion a person can check end to end, written like
 a demo, and one is active at a time: its slices fill Now and Next, and later
-milestones stay one line. `/spekko:status` shows the active milestone's
+milestones stay one line. The active milestone carries a **route**: the
+ordered, provisional list of slices that lead to its exit, one line each
+(what a person can do when the slice is done, and the command that shapes
+it). It is the guide for what to ask next: Next is its first one or two open
+items, `/spekko:shape` with no idea takes the first, and each close revises
+the rest with what was learned. A route has no tasks: tasks are written at
+shape, for one slice at a time. `/spekko:status` shows the active milestone's
 progress. When the slice that meets the exit criterion closes, the close adds
 a milestone demo and a short retrospective, and suggests a release tag. A
 milestone is a goal with an exit, not a tree of epics and stories.
@@ -147,7 +153,7 @@ guide; notes arrive on the pull request.)
 | Agents stop at every doubt | Decide, log, continue; doubts are reviewed at the demo. |
 | Endless adjustment loops | At most two adjustment rounds; the rest is the next slice. |
 | Slices that keep growing | A size budget of reviewable lines (`limits.slice_max_changed_lines`, with lockfiles, snapshots and generated code left out). A slice that cannot be smaller without losing its demo declares its own budget at G1; past the budget, the build asks before moving the remaining lanes to the next slice. |
-| Many loose slices and no sense of progress | Optional milestones group slices toward one goal with an exit criterion; `/spekko:status` shows how far along it is. |
+| Many loose slices and no sense of progress | Optional milestones group slices toward one goal with an exit criterion, and the active milestone's route gives the order of the next ones; `/spekko:status` shows how far along it is. |
 | Broken references found by people | `spekko-lint` finds duplicate, undefined and removed IDs in seconds, at Close and in CI. |
 | Review only by reading | Review is automatic and risk-based: critical areas get tests first and their own review, the rest one pass per slice. |
 
