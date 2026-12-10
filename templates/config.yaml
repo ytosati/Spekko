@@ -7,11 +7,12 @@ spekko: 1
 project:
   name: "{{PROJECT_NAME}}"
   kind: {{KIND}}            # greenfield | brownfield
+  preset: {{PRESET}}        # study | product | commercial (the starting point; values below rule)
 
 profile: standard           # lite | standard | strict
 
 # Optional modules; each adds steps and checks only when listed.
-# Available: ai (see reference/packs/ in the Spekko plugin).
+# Available: ai, security, data, delivery (reference/packs/ in the Spekko plugin).
 packs:
 {{PACKS}}
 
@@ -35,9 +36,19 @@ commands:
   {{TYPECHECK_COMMANDS}}
   lint:
   {{LINT_COMMANDS}}
+  migrations:               # data pack: models and migrations agree
+  {{MIGRATIONS_COMMANDS}}
   # Slow gate: at Prove and Close only, never per commit.
+  e2e:
+  {{E2E_COMMANDS}}
   eval:                     # ai pack; each entry: - run: "<command>" and paid: true|false
   {{EVAL_COMMANDS}}
+  audit:                    # security pack: dependency and secret scanners
+  {{AUDIT_COMMANDS}}
+  build:                    # delivery pack: the release build
+  {{BUILD_COMMANDS}}
+  smoke:                    # delivery pack: the built artifact starts and answers
+  {{SMOKE_COMMANDS}}
   # How to start the system for the demo.
   run:
   {{RUN_COMMANDS}}
@@ -96,6 +107,7 @@ limits:
   slice_max_tasks: 8
   spec_max_lines: 300
 
-# Extra checks at the Prove step: commands, or skills to run on the changed parts.
+# The Prove step.
 prove:
-  extra_checks: []
+  extra_checks: []          # extra commands, or skills to run on the changed parts
+  explain: false            # true: the demo guide explains how the slice works (for learning)

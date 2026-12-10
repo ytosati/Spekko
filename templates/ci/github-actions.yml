@@ -1,0 +1,34 @@
+# Spekko gates in CI: the fast gate on every push, the slow gate on pull
+# requests. /spekko:init fills the setup steps and the commands from
+# spekko/config.yaml; keep both in step when either changes.
+name: Spekko gates
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  fast:
+    name: Fast gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      {{SETUP_STEPS}}
+      {{FAST_GATE_STEPS}}
+
+  slow:
+    name: Slow gate
+    if: github.event_name == 'pull_request'
+    needs: fast
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      {{SETUP_STEPS}}
+      {{SLOW_GATE_STEPS}}

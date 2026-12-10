@@ -16,6 +16,15 @@ version follows Semantic Versioning.
   `demo.kind: model`, evaluation results kept in the slice file, and tracked
   datasets and prompts.
 - `init` detects machine learning and LLM projects and proposes the `ai` pack.
+- `security`, `data` and `delivery` packs: threats as acceptance criteria and
+  audits; migrations, expand and contract and upgrade tests; container and CI
+  rules, build and smoke tests, rollback notes.
+- Presets for `init`: `study`, `product` and `commercial`.
+- `prove.explain`: the demo guide explains how each slice works.
+- Slow gate commands `e2e`, `audit`, `build` and `smoke`, fast gate command
+  `migrations`, and the `destructive-migration` and `deploy` kinds of
+  `control.ask_on`.
+- A CI workflow template with the fast and slow gates.
 
 ### Changed
 

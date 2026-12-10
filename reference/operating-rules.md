@@ -51,11 +51,11 @@ recommended one first.
 ## The automatic gates
 
 - **Fast gate**, before every commit: the commands in `commands.test`,
-  `commands.typecheck` and `commands.lint` that apply to the changed areas
-  (all of them before the last commit of a slice).
-- **Slow gate**, at Prove and at Close only: the slow commands the packs
-  define (for example `commands.eval`). They are slow or cost money, so they
-  never run per commit.
+  `commands.typecheck`, `commands.lint` and `commands.migrations` that apply
+  to the changed areas (all of them before the last commit of a slice).
+- **Slow gate**, at Prove and at Close only: `commands.e2e`, `commands.eval`,
+  `commands.audit`, `commands.build` and `commands.smoke`, when set. They are
+  slow or cost money, so they never run per commit.
 
 Never weaken, skip or delete a test, lower a threshold or change an evaluation
 set to make a gate pass; when a test looks wrong, record it as a review

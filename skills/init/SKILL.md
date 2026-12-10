@@ -33,6 +33,10 @@ the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
 
 Ask only what detection could not settle, with proposed answers to confirm;
 combine related items into one question:
+- the preset (`study`, `product`, `commercial`), proposed from detection by
+  the rules in `${CLAUDE_PLUGIN_ROOT}/reference/presets.md`; it sets the
+  defaults of the next three items, so ask about those only when the
+  maintainer wants to change them;
 - conversation language and artifact language;
 - profile (lite, standard, strict) with one line on each;
 - control level (guided, recommended, auto) and git autonomy (push, commit,
@@ -57,7 +61,7 @@ unknown, write a short `[DECIDE]` line instead.
 | `constitution.md` | `spekko/constitution.md` (stack and rules detected or answered; existing project rules moved here, not duplicated) |
 | `product.md` | `spekko/product.md` (greenfield: from the interview; brownfield: goal and a first capability list, status `planned` or `as-is`) |
 | `roadmap.md` | `spekko/roadmap.md` |
-| `decisions.md` | `spekko/decisions.md` |
+| `decisions.md` | `spekko/decisions.md` (not for the `study` preset; created at the first decision) |
 | `standards/code.md`, `standards/git.md` | `spekko/standards/` (adapted to the stack and to conventions already in the project) |
 
 Also create the empty folders `spekko/specs/` and `spekko/slices/` (with a
@@ -86,12 +90,14 @@ Roadmap seed:
    and deny `Read` and `Edit` entries for each protected path. When
    `git.ai_attribution` is true, remove the `attribution` key.
 3. **.gitignore**: add `spekko/config.local.yaml` and `CLAUDE.local.md`.
-4. **Agents per area** (offer, default yes when there are two or more areas
+4. **Agents per area** (not for the `study` preset; offer, default yes when there are two or more areas
    with different stacks): for each area, write `.claude/agents/<area>-dev.md`
    from `agent-area.md`, with the stack conventions detected, and set the
    area's `agent:` in the config.
-5. **CI** (offer, default yes when none exists): a workflow that runs the gate
-   commands on push and pull request, for the hosting the remote uses.
+5. **CI** (by preset: none for `study`, offered for `product`, written for
+   `commercial`): fill `${CLAUDE_PLUGIN_ROOT}/templates/ci/github-actions.yml`
+   with the setup steps and the fast and slow gate commands, or write the
+   equivalent for the hosting the remote uses.
 
 The guard hook ships with the plugin; it acts only in projects that have
 `spekko/config.yaml`. Tell the maintainer to enable the plugin for the project

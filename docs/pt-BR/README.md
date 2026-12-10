@@ -158,6 +158,30 @@ modelo é medido, não afirmado.
 
 Detalhes: [`reference/packs/ai.md`](../../reference/packs/ai.md).
 
+### Packs `security`, `data` e `delivery`
+
+| Pack | Para | O que acrescenta |
+|---|---|---|
+| `security` | usuários, contas, pagamentos, dados pessoais | seção "Threats" na fatia que toca área crítica, com cada abuso virando critério de aceite; `commands.audit` (dependências e segredos) no portão lento; checklist de review (autorização, injeção, XSS/CSRF, SSRF, segredos em log); `sweep` sempre que uma área crítica muda |
+| `data` | banco de dados | migração junto com cada mudança de modelo; migração aplicada nunca é editada; expand/contract para renomear ou remover com dados vivos; `commands.migrations` no portão rápido; teste de upgrade a partir da última release |
+| `delivery` | serviços e containers | imagem com base fixada, usuário não root e healthcheck; CI com portão rápido em todo push e lento em todo PR; `commands.build` e `commands.smoke` no portão lento; nota de rollback; o agente nunca faz deploy em produção |
+
+Detalhes em [`reference/packs/`](../../reference/packs/).
+
+## Presets: do projeto de estudo ao comercial
+
+O mesmo método serve para um experimento de fim de semana e para um produto
+com usuários. O `/spekko:init` propõe um preset como ponto de partida, e tudo
+pode ser ajustado depois:
+
+| Preset | Para | Combinação |
+|---|---|---|
+| `study` | estudo, cursos, experimentos | lite + auto, poucos arquivos, sem CI, e `prove.explain: true`: o guia de demo ganha uma seção "How it works" explicando o caminho pelo código e os conceitos usados |
+| `product` | produto em desenvolvimento | standard + recommended, CI oferecido |
+| `commercial` | software profissional com usuários, dados e deploy | strict + recommended, autonomia `commit`, packs `security`, `data` e `delivery`, CI escrito |
+
+Os packs detectados no projeto (por exemplo o `ai`) entram em qualquer preset.
+
 ## Instalação
 
 ```
@@ -169,8 +193,9 @@ Depois, no projeto: `/spekko:init`.
 
 ## Projeto novo (greenfield)
 
-1. `/spekko:init`: até quatro perguntas, depois cria `spekko/`, o bloco no
-   `CLAUDE.md` e as permissões, e faz commit em `chore/setup-spekko`.
+1. `/spekko:init`: propõe um preset e os packs detectados, pergunta o que não
+   conseguiu detectar, depois cria `spekko/`, o bloco no `CLAUDE.md`, as
+   permissões e, conforme o preset, o CI, e faz commit em `chore/setup-spekko`.
 2. Faça o merge do PR de setup.
 3. `/spekko:shape`: a primeira fatia é o *walking skeleton*, o caminho de ponta
    a ponta mais fino possível pela stack real, com testes e CI rodando.

@@ -52,6 +52,8 @@ done by the agent.
 | `scope-split` | splitting a slice or moving tasks to the roadmap |
 | `paid-eval` | running an evaluation that calls a paid provider (ai pack) |
 | `tracked-artifact` | changing a tracked dataset or prompt file (ai pack) |
+| `destructive-migration` | dropping or renaming tables or columns, or rewriting existing data (data pack) |
+| `deploy` | deploying to any environment other than production; production is never deployed by the agent (delivery pack) |
 
 At `guided`, every kind is asked, so `ask_on` has no effect. At `recommended`
 and `auto`, a paid evaluation runs without asking unless `paid-eval` is in the

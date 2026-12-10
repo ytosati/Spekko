@@ -202,3 +202,25 @@ the skills only when it is enabled, so other projects carry no weight.
   shows metrics before and after with examples of hits and misses; tracked
   datasets and prompts make a change of data or prompt a change of behavior.
   [`reference/packs/ai.md`](../reference/packs/ai.md)
+- **security**: threats as acceptance criteria in slices that touch a critical
+  area, dependency and secret audits in the slow gate, a review checklist, and
+  a sweep whenever a critical area changes.
+  [`reference/packs/security.md`](../reference/packs/security.md)
+- **data**: migrations with every model change, expand and contract for live
+  data, a migrations check in the fast gate, and upgrade tests from the last
+  release. [`reference/packs/data.md`](../reference/packs/data.md)
+- **delivery**: container and CI rules, build and smoke tests of the release
+  artifact in the slow gate, rollback notes, and deploys left to CI/CD and
+  people. [`reference/packs/delivery.md`](../reference/packs/delivery.md)
+
+## From a study project to commercial software
+
+The same method serves a weekend experiment and a product with users,
+because the settings and packs scale it. `/spekko:init` proposes a preset as a
+starting point ([`reference/presets.md`](../reference/presets.md)):
+
+| Preset | Starting point |
+|---|---|
+| `study` | `lite` + `auto`, few files, and a demo guide that explains how each slice works |
+| `product` | `standard` + `recommended`, CI offered |
+| `commercial` | `strict` + `recommended`, Git commits only, the security, data and delivery packs, CI written |

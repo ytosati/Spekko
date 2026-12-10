@@ -103,6 +103,13 @@ What only some projects need comes in **packs**, enabled under `packs:`:
 | Pack | For |
 |---|---|
 | `ai` | machine learning, LLM apps, RAG, agents: metric acceptance criteria (`metric recall >= 0.85 on eval "val-2025"`), a slow evaluation gate, a model demo with metrics before and after, traceable datasets and prompts |
+| `security` | users, accounts, payments, personal data: threats as acceptance criteria, dependency and secret audits, a review checklist |
+| `data` | databases: migrations with every model change, expand and contract, upgrade tests |
+| `delivery` | services and containers: CI with fast and slow gates, build and smoke tests, releases and rollback |
+
+`/spekko:init` proposes a preset as the starting point: `study` (learning and
+experiments, with a demo guide that explains how each slice works), `product`,
+or `commercial` (strict, with the security, data and delivery packs and CI).
 
 More in [Getting started](docs/getting-started.md) and
 [Customization](docs/customization.md).

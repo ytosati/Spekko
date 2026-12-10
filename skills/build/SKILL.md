@@ -65,8 +65,8 @@ by you, between lanes.
 
 ## 4. Prove
 
-1. Set the status to `proving`. Run the **slow gate** (the slow commands of
-   the enabled packs, such as `commands.eval`), asking first for kinds in
+1. Set the status to `proving`. Run the **slow gate** (`commands.e2e`,
+   `eval`, `audit`, `build`, `smoke`, when set), asking first for kinds in
    `control.ask_on` (for example `paid-eval`). Record evaluation runs under
    "Eval results". A failing slow gate gets its own attempts
    (`limits.eval_rounds` for metrics, `limits.fix_rounds` otherwise), then it
@@ -92,7 +92,9 @@ by you, between lanes.
      available;
    - decisions taken (`[ASSUMED]`) and open review findings, each answerable
      with keep/change;
-   - known limits.
+   - known limits;
+   - with `prove.explain: true`, a short "How it works": the path through the
+     code, the concepts the slice used, and where to read more.
 5. Gate G2, by control level:
    - `guided` and `recommended`: **stop** and ask for acceptance or notes.
      Notes go to `/spekko:adjust`; acceptance goes to `/spekko:close`.
