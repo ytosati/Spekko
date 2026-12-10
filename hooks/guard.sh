@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Spekko guard (PreToolUse): blocks access to protected paths, destructive Git
-# and shell commands, and commits, merges or pushes on the main branch.
+# and shell commands, and commits, merges or pushes on the main branch (except
+# the pilot's local merge of a slice, with git.merge: agent-local and no remote).
 # Acts only in projects that have spekko/config.yaml. Exit 2 blocks the call.
 #
 # It runs before every tool call, so it starts as few processes as it can
@@ -53,7 +54,8 @@ plain=${plain//$'\001'/\\}
 plain=${plain#"${plain%%[![:space:]]*}"}
 plain=${plain%"${plain##*[![:space:]]}"}
 
-# Config: protected paths (P), commands.eval entries (E), main branch (M).
+# Config: protected paths (P), commands.eval entries (E), main branch (M),
+# git.merge (G), and the slice branch prefix (S).
 parsed=$(awk '
   function unquote(v) {
     if (v ~ /^"/) { sub(/^"/, "", v); sub(/"[^"]*$/, "", v); gsub(/\\"/, "\"", v) }
@@ -79,9 +81,20 @@ parsed=$(awk '
   section == "git" && /^[[:space:]]+main_branch:/ {
     v = $0; sub(/^[[:space:]]+main_branch:[[:space:]]*/, "", v); v = unquote(v)
     if (v != "") print "M\t" v
+  }
+  section == "git" && /^[[:space:]]+merge:/ {
+    v = $0; sub(/^[[:space:]]+merge:[[:space:]]*/, "", v); v = unquote(v)
+    if (v != "") print "G\t" v
+  }
+  section == "git" && /^[[:space:]]+slice_branch:/ {
+    v = $0; sub(/^[[:space:]]+slice_branch:[[:space:]]*/, "", v); v = unquote(v)
+    sub(/\{.*$/, "", v)
+    if (v != "") print "S\t" v
   }' "$config")
 
 main=main
+merge_mode=maintainer
+slice_prefix=slice/
 protected=()
 eval_entries=()
 while IFS=$'\t' read -r tag value; do
@@ -89,6 +102,8 @@ while IFS=$'\t' read -r tag value; do
     P) protected+=("$value") ;;
     E) eval_entries+=("$value") ;;
     M) main=$value ;;
+    G) merge_mode=$value ;;
+    S) slice_prefix=$value ;;
   esac
 done <<< "$parsed"
 
@@ -169,6 +184,24 @@ main_pattern=$REPLY
 check "git[^|;&]*[[:space:]]push[^|;&]*[[:space:]:]${main_pattern}([[:space:]]|\$)" \
   "pushing to '$main' is the maintainer's action; push the slice branch instead"
 
+# The pilot's local merge: exactly "git merge --no-ff --no-edit <slice branch>"
+# on the main branch, with git.merge: agent-local and no remote.
+local_merge() {
+  [[ $merge_mode == agent-local ]] || return 1
+  regex_escape "$slice_prefix"
+  local pattern="^git[[:space:]]+merge[[:space:]]+--no-ff[[:space:]]+--no-edit[[:space:]]+${REPLY}[A-Za-z0-9._/-]+\$"
+  [[ $plain =~ $pattern ]] || return 1
+  local line
+  if [[ -f $dir/.git/config ]]; then
+    while IFS= read -r line; do
+      [[ $line == '[remote '* ]] && return 1
+    done < "$dir/.git/config"
+  else
+    [[ -z $(git -C "$dir" remote 2>/dev/null) ]] || return 1
+  fi
+  return 0
+}
+
 if [[ $command =~ git[^|\;\&]*[[:space:]](commit|merge|rebase|cherry-pick|push|revert)([[:space:]]|$) ]]; then
   current=''
   if [[ -f $dir/.git/HEAD ]]; then
@@ -177,7 +210,7 @@ if [[ $command =~ git[^|\;\&]*[[:space:]](commit|merge|rebase|cherry-pick|push|r
   else
     current=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null)
   fi
-  if [[ $current == "$main" ]]; then
+  if [[ $current == "$main" ]] && ! local_merge; then
     block "the current branch is '$main'; create or switch to a slice or work branch first (in a separate command)"
   fi
 fi

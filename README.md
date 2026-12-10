@@ -148,7 +148,7 @@ Spec Kit, the BMad Method and GAAI, are in [the method](docs/methodology.md).
 
 | Preset | For | In short |
 |---|---|---|
-| `personal` | something for yourself, learning, small tools | the lightest process: agree on a short plan, try the result; each demo explains how it works |
+| `personal` | something for yourself, learning, small tools | the lightest process: agree on a short plan, try the result; each demo explains how it works; optionally on autopilot (`pilot`) |
 | `product` | products under active development | balanced process, the AI follows its recommendations and asks about the important choices, CI offered |
 | `commercial` | software with users, data and deploys | strict checks, commits without pushing, security, data and delivery packs, CI written |
 
@@ -168,7 +168,7 @@ Three independent settings in `spekko/config.yaml`:
 | Setting | Question it answers | Values |
 |---|---|---|
 | `profile` | How much process and checking per slice? | `lite`, `standard`, `strict` |
-| `control.level` | How much does the AI decide on its own? | `guided`, `recommended`, `auto` |
+| `control.level` | How much does the AI decide on its own? | `guided`, `recommended`, `auto`, `pilot` |
 | `git.autonomy` | What may it do in Git without asking? | `push`, `commit`, `ask` |
 
 Change the control level for a single run with a flag:
@@ -176,6 +176,7 @@ Change the control level for a single run with a flag:
 ```
 /spekko:shape --guided     # ask about every choice this time
 /spekko:shape --auto       # approve the plan and go straight into the build
+/spekko:shape --pilot      # slice after slice; stop only for business decisions
 ```
 
 Personal preferences go in `spekko/config.local.yaml`, which is not committed.

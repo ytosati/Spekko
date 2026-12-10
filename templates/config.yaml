@@ -20,7 +20,7 @@ packs:
 # How much the agent decides on its own. A skill flag (--guided, --recommended,
 # --auto) overrides it for one run.
 control:
-  level: recommended        # guided | recommended | auto
+  level: recommended        # guided | recommended | auto | pilot
   ask_on:                   # always asked, whatever the level
     - new-dependency
 
@@ -90,6 +90,7 @@ git:
   main_branch: {{MAIN_BRANCH}}
   slice_branch: "slice/s{n}-{name}"
   autonomy: push            # push | commit | ask
+  merge: maintainer         # maintainer | agent-local (the agent merges at pilot, only without a remote)
   ai_attribution: false
 
 # ai pack: where evaluations live and what they read.

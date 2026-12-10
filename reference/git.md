@@ -11,8 +11,9 @@ without asking:
 | `ask` | asks (shows message and files) | asks |
 
 Whatever the autonomy, these always need the maintainer: merging into the main
-branch, force-pushing, deleting branches, rewriting history, tags and releases.
-The guard hook blocks commits, merges and pushes on the main branch.
+branch (except "Merge by the agent" below), force-pushing, deleting branches,
+rewriting history, tags and releases. The guard hook blocks commits, merges
+and pushes on the main branch.
 
 ## Choosing the autonomy
 
@@ -100,3 +101,27 @@ the same.
 
 With the simplified experience, the hand-off says "keep this version" rather
 than "merge", and explains the two commands in one line each.
+
+## Merge by the agent
+
+`git.merge` in the config says who merges a closed slice into the main
+branch:
+
+| `git.merge` | Who merges |
+|---|---|
+| `maintainer` (default) | the maintainer, always |
+| `agent-local` | the agent, only at control level `pilot` in a project without a remote; otherwise the maintainer |
+
+With `agent-local`, `/spekko:close` merges after the gates passed, with
+exactly these two commands, so the pilot can go on to the next slice:
+
+```
+git switch main
+git merge --no-ff --no-edit slice/s4-name
+```
+
+The guard hook allows that merge on the main branch only when the config has
+`git.merge: agent-local` and the repository has no remote; every other
+command on the main branch stays blocked, and so do force-pushes, resets and
+deletions. With a remote, the merge stays the maintainer's, through the pull
+request.

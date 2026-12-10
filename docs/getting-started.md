@@ -94,6 +94,7 @@ request.
 | plan the next increment | `/spekko:shape` |
 | more control on this run | add `--guided` to any skill |
 | let the agent run a whole slice | `/spekko:shape --auto` |
+| let the agent run the milestone, asking only business questions | `/spekko:shape --pilot` |
 | fix something small | `/spekko:quick <what>` |
 | change a rule across capabilities | `/spekko:spec <the change>` |
 | understand a change | `/spekko:explain S4` |

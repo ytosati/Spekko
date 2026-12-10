@@ -510,6 +510,7 @@ with a mapping from the old IDs to the new ones. The steps are in
 |---|---|
 | A risky slice, and you want to see each choice | `/spekko:shape --guided` |
 | A routine slice you trust the agent with | `/spekko:shape --auto` |
+| A milestone whose rules are clear, reviewed at the end | `/spekko:shape --pilot` |
 | You want a pause between lanes of the build | `/spekko:build --guided` |
 | Always ask before a paid evaluation, whatever the level | add `paid-eval` to `control.ask_on` |
 | Commit, but you push | `git.autonomy: commit` |

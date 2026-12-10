@@ -1,9 +1,12 @@
 ---
 name: build
-description: Build the approved slice in one run - lanes in parallel where their areas do not overlap, tests first in critical areas, the automatic gate and a commit per task, one automatic review at the end - then walk the demo and hand over the demo guide for gate G2. Use when the maintainer approves a shape or asks to build, continue or run a slice or some of its tasks.
-disable-model-invocation: true
-argument-hint: "[optional: task IDs, e.g. S4-T2,S4-T3] [--guided | --recommended | --auto]"
+description: Build the approved slice in one run - lanes in parallel where their areas do not overlap, tests first in critical areas, the automatic gate and a commit per task, one automatic review at the end - then walk the demo and hand over the demo guide for gate G2. Use when the maintainer approves a shape or asks to build, continue or run a slice or some of its tasks. Runs when the maintainer asks, or when another Spekko skill chains into it at control level auto or pilot.
+argument-hint: "[optional: task IDs, e.g. S4-T2,S4-T3] [--guided | --recommended | --auto | --pilot]"
 ---
+
+First, the chaining check of `${CLAUDE_PLUGIN_ROOT}/reference/control.md`
+("Chaining"): when this skill was chained and the resolved level does not
+chain into it, stop and show the command.
 
 Build the slice in "Now" of `spekko/roadmap.md`. Follow
 `${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md`, the active profile in
@@ -17,8 +20,10 @@ kinds, and the checkpoints of the control level.
 ## 0. Pre-flight
 
 1. On the slice branch, clean tree. Slice status `approved` or `building` (a
-   `shaping` slice needs G1 first, except at control level `auto`). No open
-   `[DECIDE]` in the tasks to build.
+   `shaping` slice needs G1 first, except at control level `auto` or
+   `pilot`). No open `[DECIDE]` in the tasks to build (at `pilot`, no open
+   business one; a technical one is resolved and becomes
+   `[ASSUMED:technical]`).
 2. Set the status to `building`. List the pending tasks by lane, in a few
    lines, and start.
 
@@ -78,8 +83,9 @@ by you, between lanes.
    "Eval results". A failing slow gate gets its own attempts
    (`limits.eval_rounds` for metrics, `limits.fix_rounds` otherwise), then it
    is a hard stop.
-2. Start the system with `commands.run` (in the background) when the demo
-   needs it, and walk every demo step yourself:
+2. Start the system with `commands.run` in the background when the demo
+   needs it, walk every demo step yourself, and then stop the process you
+   started (only that one):
    - `ui`: open `demo.url` in the browser pane; check each new or changed
      screen at every `demo.viewports` width; take screenshots of the key
      states;
@@ -105,9 +111,10 @@ by you, between lanes.
 5. Gate G2, by control level:
    - `guided` and `recommended`: **stop** and ask for acceptance or notes.
      Notes go to `/spekko:adjust`; acceptance goes to `/spekko:close`.
-   - `auto`: continue into `/spekko:close` with the same flag; the demo guide
-     goes into the pull request body, and notes come later through
-     `/spekko:adjust` on the same branch.
+   - `auto` and `pilot`: continue into `/spekko:close` with the level as
+     flag; the demo guide goes into the close report (the pull request body,
+     or the local hand-off), and notes come later through `/spekko:adjust`
+     on the same branch.
 
 With task IDs as argument, build only those and stop after step 2 with a short
 report.

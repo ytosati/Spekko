@@ -23,6 +23,31 @@ spekko/
 A capability spec that outgrows `limits.spec_max_lines` becomes a folder,
 `specs/<capability>/`, with one file per sub-capability and the same prefix.
 
+## Fixed markers
+
+The skills and `spekko-lint` find their way through the files under
+`spekko/` by fixed markers. These stay in English, exactly as the templates
+write them, whatever `language.artifacts` is; everything else (titles,
+names, sentences) is written in that language.
+
+- Section headings (`##` and `###`), such as `## Milestones`, `## Now`,
+  `## Tasks`, `### ADDED`, `### Lane: <area>`. The `#` title of a file is
+  content: `# S4: Cadastro de produtos`.
+- Field labels and their fixed values: `Status:`, `Branch:`,
+  `Capabilities:`, `Milestone:`, `Budget:`, `Prefix:`, `Owner area:`,
+  `Covers:`, `Done when:`, the `Route` line, statuses (`shaping`, `active`,
+  `done`...), `Removed.` and the `metric ... on eval` form.
+- Markers and IDs: `[DECIDE]`, `[ASSUMED]` (and their kinds,
+  `[DECIDE:business]`, `[ASSUMED:technical]`), `[AS-IS]`, `M2`, `S4`,
+  `AUTH-R1`.
+
+For example, in a pt-BR project:
+
+```markdown
+## Milestones
+- M1 Primeira versão — active — exit: uma pessoa cadastra um produto e o vê na lista
+```
+
 ## Identifiers
 
 | Item | Format | Example | Notes |
@@ -49,6 +74,21 @@ A capability spec that outgrows `limits.spec_max_lines` becomes a folder,
 | `[DECIDE]` | an open decision that blocks building the item | the maintainer, at G1 |
 | `[ASSUMED]` | a decision the agent took by the simplest reading | the maintainer, at G2 (kept, or changed) |
 | `[AS-IS]` | behavior observed in existing code, not yet confirmed as intended | the maintainer, when a slice touches it |
+
+`[DECIDE]` and `[ASSUMED]` carry a kind, `[DECIDE:business]` or
+`[DECIDE:technical]`:
+
+- **business**: what the system does, for whom, in what order, with what
+  limit; a rule or acceptance criterion that `product.md` and the specs do
+  not settle; a change of scope. For example: how the list orders accented
+  names.
+- **technical**: how it is built: a library already approved, the file
+  layout, names, the internal schema, the environment, the order of the
+  tasks.
+
+A marker without a kind counts as business. At control level `pilot`, only a
+business `[DECIDE]` stops the work; a technical one is resolved by the
+recommendation and becomes `[ASSUMED:technical]`.
 
 ## Capability spec
 
@@ -155,7 +195,8 @@ what can be checked without judgment, and runs at Close and in CI:
 - a metric criterion that does not follow the grammar, or names an
   evaluation set not declared under `tracked.datasets`;
 - an open `[DECIDE]` in a slice whose status is past `shaping`;
-- a slice that names a milestone the roadmap does not list;
+- a slice that names a milestone the roadmap does not list, or a roadmap
+  whose `## Milestones` heading was translated;
 - a spec over `limits.spec_max_lines` (a warning).
 
 Only uppercase IDs with a prefix the specs declare are checked, so unrelated
