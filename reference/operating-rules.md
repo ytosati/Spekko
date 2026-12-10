@@ -21,6 +21,13 @@ If `spekko/config.yaml` does not exist, stop and suggest `/spekko:init`.
 ## Language
 
 - Reply and report in `language.conversation`.
+- With `language.plain: true`, write for someone who does not program:
+  everyday words; a rule named by what it says, with its ID in parentheses;
+  no code in replies unless asked; every command the maintainer must run,
+  given whole, ready to copy; demo steps as things a person does on screen;
+  and, when the next step is theirs (approving a plan, trying a demo,
+  merging a pull request), exactly where to click or what to type. The
+  repository is written as usual.
 - Write everything that goes into the repository (code, comments, specs, slice
   files, commit messages, pull requests) in `language.artifacts`.
 

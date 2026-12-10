@@ -28,7 +28,7 @@ between:
   accept the demo (G2). Tests, type checks, a structural check, an automatic
   review and a guard hook cover the rest.
 - **It fits the project.** Use it for a weekend experiment or for commercial
-  software, on a new repository or on years of existing code, and decide how
+  software, whether you write code or not, on a new repository or on years of existing code, and decide how
   much the AI may do on its own.
 
 ## Quick start
@@ -53,10 +53,13 @@ install: the choice is saved in the project's `.claude/settings.json`.
 
 Spekko looks at the repository first, then asks a few questions, each with a
 recommended answer and a plain explanation of every option: the preset
-(study, product or commercial), the critical areas and, for a new project,
+(personal, product or commercial), the critical areas and, for a new project,
 the goal in two sentences. It writes a `spekko/` folder and commits it on its
 own branch.
 
+> **Don't write code?** Say so during setup: Spekko proposes the `personal`
+> preset and answers in everyday words, with every command ready to copy.
+>
 > **New to Spekko?** Say yes to the **tutorial** during setup. Every command
 > then explains where you are in the loop, what just happened, what to look
 > at, and the next command, until your first slice is done.
@@ -119,7 +122,7 @@ Spec Kit, the BMad Method and GAAI, are in [the method](docs/methodology.md).
 
 | Preset | For | In short |
 |---|---|---|
-| `study` | courses, experiments, personal projects | light process, the AI runs whole slices, and each demo guide explains how the code works |
+| `personal` | something for yourself, learning, and people who do not program | the lightest process: agree on a short plan, try the result; each demo explains how it works, in everyday words if you do not program |
 | `product` | products under active development | balanced process, the AI follows its recommendations and asks about the important choices, CI offered |
 | `commercial` | software with users, data and deploys | strict checks, commits without pushing, security, data and delivery packs, CI written |
 

@@ -96,7 +96,7 @@ O `/spekko:init` foi feito para quem nunca usou o Spekko:
   quando escolher. A recomendação vem primeiro, com o motivo tirado do que
   ele detectou ("recomendado: product, porque o repositório tem testes e CI
   mas nenhum arquivo de deploy");
-- antes do preset, mostra uma tabela comparando `study`, `product` e
+- antes do preset, mostra uma tabela comparando `personal`, `product` e
   `commercial`. A opção **custom** pergunta perfil, controle e autonomia do
   Git um por um, cada um com sua própria tabela;
 - os textos vêm das tabelas "Choosing" de [`presets.md`](../../reference/presets.md),
@@ -119,6 +119,24 @@ O tutorial só acrescenta explicações: não muda o que as skills fazem e não
 escreve nada no repositório. É pessoal (cada pessoa liga para si). Quando a
 sua primeira fatia fecha, o Spekko oferece desligar. Detalhes em
 [`reference/tutorial.md`](../../reference/tutorial.md).
+
+## Para quem não programa
+
+O Spekko também serve para quem nunca escreveu código e quer fazer um projeto
+pequeno: um site, um jogo, uma ferramenta para si. No `/spekko:init`, diga
+que não programa: ele propõe o preset `personal`, liga o tutorial e ativa
+`language.plain: true`. A partir daí:
+
+- as respostas vêm em palavras do dia a dia, sem código (a não ser que você
+  peça), e as regras aparecem pelo que dizem, com o ID entre parênteses;
+- todo comando que você precisa rodar vem inteiro, pronto para copiar;
+- a demo vira passos que você faz na tela, e, quando a vez é sua (aprovar o
+  plano, testar a demo, fazer o merge), ele diz onde clicar.
+
+O processo continua o mais leve possível, mas mantém o que torna isso muito
+melhor do que pedir código à IA e torcer: um plano curto que você aprova,
+testes que conferem o resultado, uma demo para você experimentar e um
+histórico no Git para voltar atrás.
 
 ## Os três ajustes
 
@@ -219,7 +237,7 @@ Detalhes: [`reference/packs/ai.md`](../../reference/packs/ai.md).
 
 Detalhes em [`reference/packs/`](../../reference/packs/).
 
-## Presets: do projeto de estudo ao comercial
+## Presets: do projeto pessoal ao comercial
 
 O mesmo método serve para um experimento de fim de semana e para um produto
 com usuários. O `/spekko:init` propõe um preset como ponto de partida, e tudo
@@ -227,7 +245,7 @@ pode ser ajustado depois:
 
 | Preset | Para | Combinação |
 |---|---|---|
-| `study` | estudo, cursos, experimentos | lite + auto, poucos arquivos, sem CI, e `prove.explain: true`: o guia de demo ganha uma seção "How it works" explicando o caminho pelo código e os conceitos usados |
+| `personal` | projetos pessoais, estudo, ferramentas pequenas, e quem não programa | lite + recommended, poucos arquivos, sem CI, e `prove.explain: true`: o guia de demo ganha uma seção "How it works" explicando como a fatia funciona. Para quem não programa, `language.plain: true`: o Spekko fala em palavras do dia a dia, sem código nas respostas, e diz exatamente onde clicar ou o que digitar |
 | `product` | produto em desenvolvimento | standard + recommended, CI oferecido |
 | `commercial` | software profissional com usuários, dados e deploy | strict + recommended, autonomia `commit`, packs `security`, `data` e `delivery`, CI escrito |
 

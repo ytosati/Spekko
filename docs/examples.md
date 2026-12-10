@@ -7,9 +7,9 @@ for seven kinds of project. The excerpts are shortened. The exact formats are in
 | Example | Kind | Preset and packs |
 |---|---|---|
 | [Quick start: a link shortener](#quick-start-a-link-shortener) | greenfield | `product` |
-| [A study project: questions over your notes (RAG)](#greenfield-a-study-project-with-rag) | greenfield | `study` + `ai` |
+| [A study project: questions over your notes (RAG)](#greenfield-a-study-project-with-rag) | greenfield | `personal` + `ai` |
 | [A commercial SaaS: a team task tracker](#greenfield-a-commercial-saas) | greenfield | `commercial` (`security`, `data`, `delivery`) |
-| [A command-line tool](#greenfield-a-command-line-tool) | greenfield | `study` or `product` |
+| [A command-line tool](#greenfield-a-command-line-tool) | greenfield | `personal` or `product` |
 | [A legacy REST API with no specs](#brownfield-a-legacy-rest-api) | brownfield | `product` or `commercial` |
 | [An LLM feature in an existing app](#brownfield-an-llm-feature-in-an-existing-app) | brownfield | adds `ai` later |
 | [A project with one large spec](#brownfield-a-project-with-one-large-spec) | brownfield | any |
@@ -34,8 +34,8 @@ each preset means:
 
 ```
 Preset      In plain words                                           Choose it when
-study       little process; the agent runs whole slices alone,      learning, experiments
-            and each demo explains the code
+personal    the lightest process: agree on a plan, try the result;  something for yourself,
+            each demo explains how it works                         learning; also if you do not code
 product     the agent follows its recommendations and stops for     a product under development
             your approval of each plan and each demo
 commercial  strict checks, security, data and delivery rules, CI;   users, payments, personal data,
@@ -46,9 +46,9 @@ Then one round of questions:
 
 ```
 1. Preset: product (recommended: the repository is new, with no deploy files or users yet).
-   Or study, commercial, or custom (choose profile, control and Git autonomy one by one).
+   Or personal, commercial, or custom (choose profile, control and Git autonomy one by one).
 2. Stack: none detected. Which languages and frameworks?        → TypeScript, Fastify, SQLite
-3. Tutorial: explain each step as you work, until your first slice is done? → yes
+3. Do you write code? Do you know Spekko? Tutorial (explain each step until your first slice is done)? → yes, no, yes
 4. The goal in two sentences, the users, and what is out of scope.
 ```
 
@@ -170,11 +170,11 @@ has a `pyproject.toml` that names `llama-index` and `openai`.
 
 ### Setup
 
-`/spekko:init` detects an LLM project and proposes the `study` preset with the
+`/spekko:init` detects an LLM project and proposes the `personal` preset with the
 `ai` pack:
 
 ```
-1. Preset: study (lite process, auto control, demo guides explain how the code works). OK?
+1. Preset: personal (lite process, demo guides explain how the code works). OK?  → yes, with control auto
 2. ai pack detected (llama-index, openai). Evaluation command? It calls a paid API: ask before each run?
 3. Demo kind: model (metrics before and after) or cli?
 4. Raw data to protect from the agent?                          → data/raw/
@@ -184,7 +184,7 @@ The parts of `spekko/config.yaml` that matter here:
 
 ```yaml
 project:
-  preset: study
+  preset: personal
 packs:
   - ai
 profile: lite
@@ -317,7 +317,7 @@ Deploying stays with CI/CD and people: Spekko never deploys to production.
 
 ## Greenfield: a command-line tool
 
-A small Go tool that renames photos by the date they were taken. The `study`
+A small Go tool that renames photos by the date they were taken. The `personal`
 preset fits a weekend project, and `product` fits a tool that others will
 install. Either way, the demo is a terminal session:
 

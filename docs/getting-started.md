@@ -19,9 +19,14 @@ nothing in what the skills do, and it is personal: each person turns it on
 for themselves. After your first slice is closed, Spekko offers to turn it
 off. Details: [`reference/tutorial.md`](../reference/tutorial.md).
 
+If you do not write code, say so when `/spekko:init` asks. It proposes the
+`personal` preset and sets `language.plain: true`: replies in everyday words,
+no code unless you ask, every command given whole, and, when the next step is
+yours, where to click or what to type.
+
 ## Greenfield: a new project
 
-1. **Set up.** Run `/spekko:init`. It proposes a preset (`study`, `product`
+1. **Set up.** Run `/spekko:init`. It proposes a preset (`personal`, `product`
    or `commercial`) and the packs it detected, explaining each option in
    plain words before it asks, then asks what it could not detect (critical
    areas, the product goal) and whether to turn on the tutorial. It writes

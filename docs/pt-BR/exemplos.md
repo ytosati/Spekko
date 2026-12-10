@@ -9,9 +9,9 @@ idioma definido em `language.artifacts`.
 | Exemplo | Tipo | Preset e packs |
 |---|---|---|
 | [Quick start: um encurtador de links](#quick-start-um-encurtador-de-links) | greenfield | `product` |
-| [Projeto de estudo: perguntas sobre suas notas (RAG)](#greenfield-projeto-de-estudo-com-rag) | greenfield | `study` + `ai` |
+| [Projeto de estudo: perguntas sobre suas notas (RAG)](#greenfield-projeto-de-estudo-com-rag) | greenfield | `personal` + `ai` |
 | [SaaS comercial: gestor de tarefas para times](#greenfield-um-saas-comercial) | greenfield | `commercial` (`security`, `data`, `delivery`) |
-| [Ferramenta de linha de comando](#greenfield-uma-ferramenta-de-linha-de-comando) | greenfield | `study` ou `product` |
+| [Ferramenta de linha de comando](#greenfield-uma-ferramenta-de-linha-de-comando) | greenfield | `personal` ou `product` |
 | [API REST legada sem specs](#brownfield-uma-api-rest-legada) | brownfield | `product` ou `commercial` |
 | [Funcionalidade com LLM num app existente](#brownfield-uma-funcionalidade-com-llm-num-app-existente) | brownfield | adiciona `ai` depois |
 | [Projeto com uma spec grande](#brownfield-um-projeto-com-uma-spec-grande) | brownfield | qualquer |
@@ -36,8 +36,8 @@ cada preset significa:
 
 ```
 Preset      Em palavras simples                                   Escolha quando
-study       pouco processo; a IA roda fatias inteiras sozinha,    estudo, experimentos
-            e cada demo explica o código
+personal    o processo mais leve: você aprova um plano e testa o    algo para você, estudo;
+            resultado; cada demo explica como funciona            também se você não programa
 product     a IA segue as próprias recomendações e para para      produto em desenvolvimento
             você aprovar cada plano e cada demo
 commercial  checagens rígidas, regras de segurança, dados e       usuários, pagamentos, dados
@@ -48,9 +48,9 @@ Depois, uma rodada de perguntas:
 
 ```
 1. Preset: product (recomendado: o repositório é novo, sem deploy nem usuários ainda).
-   Ou study, commercial, ou custom (perfil, controle e Git um por um).
+   Ou personal, commercial, ou custom (perfil, controle e Git um por um).
 2. Stack: nada detectado. Linguagens e frameworks?        → TypeScript, Fastify, SQLite
-3. Tutorial: explicar cada passo enquanto você trabalha, até a primeira fatia fechar? → sim
+3. Você programa? Conhece o Spekko? Tutorial (explicar cada passo até a primeira fatia fechar)? → sim, não, sim
 4. O objetivo em duas frases, os usuários e o que fica fora do escopo.
 ```
 
@@ -171,11 +171,11 @@ perguntas sobre suas notas em Markdown e receber respostas com as fontes. O
 
 ### Setup
 
-O `/spekko:init` detecta um projeto de LLM e propõe o preset `study` com o pack
+O `/spekko:init` detecta um projeto de LLM e propõe o preset `personal` com o pack
 `ai`:
 
 ```
-1. Preset: study (processo lite, controle auto, guias de demo que explicam o código). OK?
+1. Preset: personal (processo lite, guias de demo que explicam o código). OK?  → sim, com controle auto
 2. Pack ai detectado (llama-index, openai). Comando de avaliação? Ele chama uma API paga: perguntar antes de cada execução?
 3. Tipo de demo: model (métricas antes e depois) ou cli?
 4. Dados brutos para proteger do agente?                    → data/raw/
@@ -185,7 +185,7 @@ O que importa em `spekko/config.yaml`:
 
 ```yaml
 project:
-  preset: study
+  preset: personal
 packs:
   - ai
 profile: lite
@@ -320,7 +320,7 @@ produção.
 ## Greenfield: uma ferramenta de linha de comando
 
 Uma ferramenta pequena em Go que renomeia fotos pela data em que foram tiradas.
-O preset `study` serve para um projeto de fim de semana, e o `product` para uma
+O preset `personal` serve para um projeto de fim de semana, e o `product` para uma
 ferramenta que outras pessoas vão instalar. Nos dois casos, a demo é uma sessão
 de terminal:
 

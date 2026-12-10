@@ -19,7 +19,10 @@ version follows Semantic Versioning.
 - `security`, `data` and `delivery` packs: threats as acceptance criteria and
   audits; migrations, expand and contract and upgrade tests; container and CI
   rules, build and smoke tests, rollback notes.
-- Presets for `init`: `study`, `product` and `commercial`.
+- Presets for `init`: `personal`, `product` and `commercial`. `personal` is
+  the lightest (`lite`, `recommended`) and also serves people who do not
+  program: `language.plain: true` makes every reply use everyday words, give
+  commands whole, and say where to click when the next step is theirs.
 - `prove.explain`: the demo guide explains how each slice works.
 - Slow gate commands `e2e`, `audit`, `build` and `smoke`, fast gate command
   `migrations`, and the `destructive-migration` and `deploy` kinds of
