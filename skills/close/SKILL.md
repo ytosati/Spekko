@@ -1,0 +1,51 @@
+---
+name: close
+description: Close an accepted slice - full gate, traceability, security sweep when the profile asks, reconcile specs with what was built, record decisions and learnings, update the roadmap, propose the next slice and open the pull request. Use when the maintainer accepts a demo or asks to close or finish a slice.
+disable-model-invocation: true
+argument-hint: "[optional: slice id] [--guided | --recommended | --auto]"
+---
+
+Close the slice in "Now" (or $ARGUMENTS). Follow
+`${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md`, the control level in
+`${CLAUDE_PLUGIN_ROOT}/reference/control.md`, the active profile in
+`${CLAUDE_PLUGIN_ROOT}/reference/profiles.md` and
+`${CLAUDE_PLUGIN_ROOT}/reference/git.md`.
+
+## 1. Verify
+
+1. On the slice branch, clean tree, every task ticked (unticked tasks: ask
+   whether to move them to the roadmap).
+2. Run the whole gate.
+3. Traceability: follow `/spekko:trace` limited to the slice's IDs. Strict
+   profile: a delivered rule with no test or manual check blocks the close.
+4. Security sweep (`/spekko:sweep` steps) when the profile asks for it.
+
+## 2. Learn
+
+1. **Reconcile the specs.** Compare the specs with the code as built: rules
+   that changed during build or adjust are updated; `[ASSUMED]` decisions the
+   maintainer kept become plain rules or entries in `spekko/decisions.md`;
+   `[AS-IS]` rules the slice confirmed lose the marker. Capability status
+   moves to `active`.
+2. **Record decisions.** Each expensive decision and each kept assumption
+   about a protection or convention gets a row in `spekko/decisions.md`.
+3. **Learnings.** Two to five lines in the slice file: what the slice taught
+   about the spec, the estimates or the plan.
+4. **Roadmap.** Move the slice to "Done" with the date; add review findings and
+   moved notes to "Next" or "Later"; reorder "Next" with what was learned.
+   Propose the next slice in one line (goal and demo).
+5. Set the slice status to `closed`.
+
+## 3. Hand over
+
+1. Commit (`docs(spec): close S<n> <name>`, `Refs: S<n>`) and push per
+   autonomy.
+2. Open the pull request into the main branch (strict and standard; optional
+   in lite) with the body from the git reference. When the slice ran at
+   control level `auto`, the body also carries the demo guide and every
+   `[ASSUMED]` decision, since the pull request is where the maintainer sees
+   them first.
+3. Report in the conversation language: gate result, traceability summary,
+   decisions recorded, the pull request link, and the proposed next slice.
+   Merging is the maintainer's action; after the merge, `/spekko:shape` starts
+   the next slice.

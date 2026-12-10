@@ -1,0 +1,20 @@
+---
+name: status
+description: Show where the project stands in the Spekko loop - current slice and its step, tasks done and pending, open DECIDE and ASSUMED items, branch and gate state, and the next action. Read-only. Use when the maintainer asks what is going on, where things stand, or what to do next.
+allowed-tools: Read, Grep, Glob, Bash(git status*), Bash(git log*), Bash(git branch*), Bash(git rev-parse*)
+---
+
+Report the state of the project. Read-only: change nothing.
+
+1. Read `spekko/config.yaml` and `spekko/config.local.yaml` (profile, control
+   level and `ask_on`, git autonomy) and `spekko/roadmap.md`. If Spekko is not
+   set up, say so and suggest `/spekko:init`.
+2. Current slice ("Now"): its file, status, tasks ticked and pending by lane,
+   open `[DECIDE]`, `[ASSUMED]` awaiting G2, review findings.
+3. Git: current branch, whether it matches the slice branch, uncommitted
+   changes, commits not pushed, whether it is behind the main branch.
+4. Next one or two roadmap items.
+5. The next action, as one command: `/spekko:shape`, `/spekko:build`,
+   `/spekko:adjust`, `/spekko:close`, or the maintainer's gate (G1 or G2).
+
+Reply in the conversation language, in at most fifteen lines.

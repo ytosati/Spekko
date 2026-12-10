@@ -1,0 +1,27 @@
+---
+name: trace
+description: Derive traceability from rules and acceptance criteria to slices, tests and code, and list the gaps. Read-only. Use when the maintainer asks for coverage or traceability, and from /spekko:close.
+argument-hint: "[optional: slice id or capability prefix]"
+allowed-tools: Read, Grep, Glob
+---
+
+Build the traceability view for $ARGUMENTS (default: every capability).
+Read-only: edit nothing. Traceability is derived, never kept by hand.
+
+1. List the rules and acceptance criteria in `spekko/specs/` (limited to the
+   slice's spec delta or the prefix when given), with their markers
+   (`[DECIDE]`, `[ASSUMED]`, `[AS-IS]`, `Removed.`).
+2. For each ID: the slices whose tasks cite it (`spekko/slices/`), the tests
+   that cite it (search test files for the ID, case-insensitive, with `-` or
+   `_`), and, for rules, the code that enforces it (search; cite file and
+   symbol).
+3. Table: ID | slices | tests | code | status (`covered`, `partial`,
+   `missing`, `planned`). A rule whose remaining work is in a roadmap item is
+   `planned`, not missing.
+4. Gaps: rules with no acceptance criterion; criteria with no rule; delivered
+   IDs with no test; tests citing IDs that do not exist or were removed; open
+   `[DECIDE]`.
+5. Summary in the conversation language: coverage numbers, the three most
+   important gaps and the next action for each.
+
+Mark what you could not verify as "not verified".
