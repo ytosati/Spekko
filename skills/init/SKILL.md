@@ -109,7 +109,10 @@ The questions:
 ## 3. Write the files
 
 Fill the templates; leave nothing as a `{{placeholder}}`. Where a value is
-unknown, write a short `[DECIDE]` line instead. First, in a repository with
+unknown, write a short `[DECIDE]` line instead. Write the content in
+`language.artifacts` and keep the fixed markers in English, exactly as the
+templates write them (formats: fixed markers): `## Milestones`, not
+`## Marcos`. First, in a repository with
 no commits, make the empty first commit of step 1.2.
 
 | Template | Destination |

@@ -28,7 +28,9 @@ If `spekko/config.yaml` does not exist, stop and suggest `/spekko:init`.
 
 - Reply and report in `language.conversation`.
 - Write everything that goes into the repository (code, comments, specs, slice
-  files, commit messages, pull requests) in `language.artifacts`.
+  files, commit messages, pull requests) in `language.artifacts`, except the
+  fixed markers of [`formats.md`](formats.md#fixed-markers), which stay in
+  English.
 
 ## When to stop and when to continue
 

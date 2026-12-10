@@ -7,7 +7,7 @@
 # Usage: bash spekko-lint.sh [project root]
 # Exit: 0 clean or warnings only, 1 errors, 2 not a Spekko project.
 #
-# spekko-lint-version: 0.3.0
+# spekko-lint-version: 0.3.1
 
 root=${1:-.}
 cd "$root" 2> /dev/null || { echo "spekko-lint: cannot open $root" >&2; exit 2; }
@@ -89,7 +89,7 @@ awk -v cfg=spekko/config.yaml -v cites="$citations" '
   }
 
   kind == "roadmap" {
-    if ($0 ~ /^## /) msect = ($0 ~ /^## Milestones/)
+    if ($0 ~ /^## /) { msect = ($0 ~ /^## Milestones/); if (msect) has_mheading = 1 }
     else if (msect && match($0, /^- M[0-9]+/)) milestones[substr($0, 3, RLENGTH - 2)] = 1
     next
   }
@@ -97,7 +97,7 @@ awk -v cfg=spekko/config.yaml -v cites="$citations" '
   kind == "slice" {
     if (match($0, /Milestone:[[:space:]]*M[0-9]+/)) {
       m = substr($0, RSTART, RLENGTH); sub(/^Milestone:[[:space:]]*/, "", m)
-      named[FILENAME ":" FNR] = m
+      named[FILENAME ":" FNR] = m; nnamed++
     }
     if ($0 ~ /^Status:[[:space:]]*[a-z]/) { s = $0; sub(/^Status:[[:space:]]*/, "", s); sub(/[^a-z].*$/, "", s); status = s }
     if (index($0, "[DECIDE]") > 0 && status ~ /^(approved|building|proving|closed|done)$/)
@@ -116,7 +116,9 @@ awk -v cfg=spekko/config.yaml -v cites="$citations" '
   }
 
   END {
-    if (has_roadmap)
+    if (has_roadmap && nnamed > 0 && !has_mheading)
+      err("spekko/roadmap.md", "slices name milestones but there is no \"## Milestones\" heading; section headings stay in English, only the content is translated")
+    else if (has_roadmap)
       for (loc in named)
         if (!(named[loc] in milestones)) err(loc, "milestone " named[loc] " is not listed under \"Milestones\" in spekko/roadmap.md")
     if (max_lines == 0) max_lines = 300

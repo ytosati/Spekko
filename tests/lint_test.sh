@@ -150,6 +150,10 @@ make_project
 sed -i.bak 's/ · Milestone: M1//' spekko/slices/s1-lockout.md && rm spekko/slices/s1-lockout.md.bak
 expect "slice without a milestone passes" 0 "0 error(s), 0 warning(s)"
 
+make_project
+sed -i.bak 's/^## Milestones$/## Marcos/' spekko/roadmap.md && rm spekko/roadmap.md.bak
+expect "translated Milestones heading is named once" 1 "there is no \"## Milestones\" heading"
+
 expect_outside() {
   bash "$lint" "$work/missing" > /dev/null 2>&1
   if [[ $? -eq 2 ]]; then printf 'ok    not a Spekko project\n'; else printf 'FAIL  not a Spekko project\n'; failures=$((failures + 1)); fi

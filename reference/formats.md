@@ -23,6 +23,30 @@ spekko/
 A capability spec that outgrows `limits.spec_max_lines` becomes a folder,
 `specs/<capability>/`, with one file per sub-capability and the same prefix.
 
+## Fixed markers
+
+The skills and `spekko-lint` find their way through the files under
+`spekko/` by fixed markers. These stay in English, exactly as the templates
+write them, whatever `language.artifacts` is; everything else (titles,
+names, sentences) is written in that language.
+
+- Section headings (`##` and `###`), such as `## Milestones`, `## Now`,
+  `## Tasks`, `### ADDED`, `### Lane: <area>`. The `#` title of a file is
+  content: `# S4: Cadastro de produtos`.
+- Field labels and their fixed values: `Status:`, `Branch:`,
+  `Capabilities:`, `Milestone:`, `Budget:`, `Prefix:`, `Owner area:`,
+  `Covers:`, `Done when:`, the `Route` line, statuses (`shaping`, `active`,
+  `done`...), `Removed.` and the `metric ... on eval` form.
+- Markers and IDs: `[DECIDE]`, `[ASSUMED]`, `[AS-IS]`, `M2`, `S4`,
+  `AUTH-R1`.
+
+For example, in a pt-BR project:
+
+```markdown
+## Milestones
+- M1 Primeira versão — active — exit: uma pessoa cadastra um produto e o vê na lista
+```
+
 ## Identifiers
 
 | Item | Format | Example | Notes |
@@ -155,7 +179,8 @@ what can be checked without judgment, and runs at Close and in CI:
 - a metric criterion that does not follow the grammar, or names an
   evaluation set not declared under `tracked.datasets`;
 - an open `[DECIDE]` in a slice whose status is past `shaping`;
-- a slice that names a milestone the roadmap does not list;
+- a slice that names a milestone the roadmap does not list, or a roadmap
+  whose `## Milestones` heading was translated;
 - a spec over `limits.spec_max_lines` (a warning).
 
 Only uppercase IDs with a prefix the specs declare are checked, so unrelated
