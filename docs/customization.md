@@ -1,0 +1,75 @@
+# Customization
+
+Everything a project adapts lives in its own `spekko/` folder. The plugin is
+the same for every project and updates without touching project files.
+
+## Configuration
+
+`spekko/config.yaml` is shared by the team. `spekko/config.local.yaml` is
+personal and not committed; any key set there wins.
+
+| Key | Purpose |
+|---|---|
+| `profile` | `lite`, `standard` or `strict` ([reference](../reference/profiles.md)) |
+| `control.level` | `guided`, `recommended` or `auto` ([reference](../reference/control.md)) |
+| `control.ask_on` | kinds of decision always asked, whatever the level |
+| `language.conversation` | language of replies and reports |
+| `language.artifacts` | language of everything written into the repository |
+| `commands.*` | test, type-check, lint and run commands of the automatic gate and the demo |
+| `demo` | how the demo is walked: `ui`, `api`, `cli`, `library` or `service`, the URL and the viewport widths |
+| `areas` | paths per area and the agent that changes them; lanes run in parallel when paths do not overlap |
+| `critical_areas` | areas that get tests first and their own review |
+| `protected_paths` | never read or written by the agent; enforced by the guard hook |
+| `git.*` | main branch, slice branch pattern, autonomy, AI attribution |
+| `limits.*` | fix rounds, adjustment rounds, tasks per slice, lines per spec |
+| `prove.extra_checks` | extra commands or skills run at the Prove step |
+
+Keep lists in the `- item` form: the guard hook reads `protected_paths` line by
+line.
+
+## Choosing the settings
+
+| Project | profile | control | autonomy |
+|---|---|---|---|
+| prototype, spike, hackathon | `lite` | `auto` | `push` |
+| product under active development | `standard` | `recommended` | `push` |
+| a new team member, or an unfamiliar code base | `standard` | `guided` | `commit` |
+| payments, health, security-sensitive systems | `strict` | `guided` or `recommended` | `commit` |
+
+## Constitution
+
+`spekko/constitution.md` holds what never changes without the maintainer: the
+stack already decided, the non-negotiable rules, what each critical area must
+always prove, and the approved dependencies. A slice that would break one of
+these rules stops and asks, whatever the control level.
+
+The "Profile overrides" section changes single lines of the profile, for
+example "Review per task in every area" on a `standard` project.
+
+## Standards
+
+`spekko/standards/code.md` and `spekko/standards/git.md` start from Spekko's
+templates and are adapted by `/spekko:init` to the stack and to conventions
+already in the project. Edit them freely: the agents read the project's copy.
+
+## Project agents
+
+The generic `implementer` works in any stack. For stacks with strong
+conventions, add an agent per area in `.claude/agents/<area>-dev.md` (the init
+skill offers this) and set the area's `agent:` in the config. A project agent
+can carry stack rules the generic one does not know (patterns, folder
+ownership, the model to use).
+
+## Extra checks at the Prove step
+
+`prove.extra_checks` runs after the demo is walked, for example a design
+audit skill, an accessibility checker or a load test command. Put personal
+ones in `config.local.yaml` so they do not apply to the whole team.
+
+## Personal preferences
+
+Keep them out of the repository:
+
+- `spekko/config.local.yaml`: conversation language, control level, extra
+  checks;
+- `CLAUDE.local.md`: anything else Claude should know about how you work.

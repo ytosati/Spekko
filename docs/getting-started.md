@@ -1,0 +1,74 @@
+# Getting started
+
+## What you need
+
+- Claude Code with the Spekko plugin installed (see the README).
+- A Git repository with a clean working tree. On a new project, an empty
+  repository is enough.
+
+## Greenfield: a new project
+
+1. **Set up.** Run `/spekko:init`. It asks up to four questions (languages,
+   profile, control level and Git autonomy, critical areas, and the product
+   goal), then writes `spekko/`, the `CLAUDE.md` block and the permissions,
+   and commits them on `chore/setup-spekko`.
+2. **Merge the setup** pull request.
+3. **First slice: the walking skeleton.** Run `/spekko:shape`. The first slice
+   is the thinnest end-to-end path through the real stack (for example: one
+   screen calls one endpoint that reads one table), with the test command and
+   CI running. Approve the shape (G1).
+4. **Build and prove.** Run `/spekko:build`. The agent builds, commits and
+   pushes each task on the slice branch, reviews the slice, starts the system,
+   walks the demo and hands you a demo guide.
+5. **Accept or adjust (G2).** Follow the guide. Send notes with
+   `/spekko:adjust <notes>`, or accept.
+6. **Close.** Run `/spekko:close`: specs are reconciled with what was built,
+   the roadmap is updated, the pull request is opened, and the next slice is
+   proposed. Merge the pull request, then `/spekko:shape` again.
+
+From the second slice on, the specs grow only with what each slice needs.
+
+## Brownfield: an existing code base
+
+1. **Set up.** Run `/spekko:init`. It detects the stack, the commands and the
+   folders, and moves existing project rules into the constitution with your
+   agreement.
+2. **Map.** Run `/spekko:map`. It writes `spekko/context.md` (the system as it
+   is, with verified commands and hotspots) and lists the capabilities in
+   `spekko/product.md`. No detailed spec is written yet.
+3. **First change as a slice.** Run `/spekko:shape <the change>`. Before
+   shaping, the agent writes a short as-is spec of only the area the change
+   touches (rules marked `[AS-IS]`). In critical areas, characterization tests
+   pin down today's behavior before it changes.
+4. Continue with build, adjust and close as in a greenfield project.
+
+Small fixes do not need a slice: `/spekko:quick <the fix>` checks the spec,
+adds a failing test, fixes, commits on its own branch and opens a pull
+request.
+
+## Daily use
+
+| You want to | Run |
+|---|---|
+| know where things stand | `/spekko:status` |
+| plan the next increment | `/spekko:shape` |
+| more control on this run | add `--guided` to any skill |
+| let the agent run a whole slice | `/spekko:shape --auto` |
+| fix something small | `/spekko:quick <what>` |
+| change a rule across capabilities | `/spekko:spec <the change>` |
+| understand a change | `/spekko:explain S4` |
+| check coverage | `/spekko:trace` |
+| check for leaked secrets | `/spekko:sweep` |
+
+## Coming from a monolithic spec
+
+Projects that already keep one large spec, plan and task list can move
+gradually:
+
+1. Run `/spekko:init` and keep the existing files.
+2. Run `/spekko:spec split <file>`: rules move into one spec per capability
+   with new prefixes, and a mapping from old to new IDs is recorded in
+   `spekko/decisions.md`. Tests that cite old IDs keep working until they are
+   next touched; `/spekko:trace` reports them.
+3. Open work in the old task list becomes the roadmap: the current milestone
+   is "Now", the next one "Next", and the rest "Later", one line each.

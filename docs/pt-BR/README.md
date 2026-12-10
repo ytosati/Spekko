@@ -1,0 +1,237 @@
+# Spekko: guia em português
+
+Spekko é um framework de desenvolvimento orientado a especificação
+(*spec-driven*) para o Claude Code, sem cascata. A especificação é a fonte da
+verdade, mas nunca fica "pronta" antes do código: ela cresce uma fatia vertical
+por vez, e cada fatia devolve para a spec o que aprendeu.
+
+Serve para projetos novos (*greenfield*) e para bases de código existentes
+(*brownfield*), e se adapta a cada projeto em três eixos: quanto processo,
+quanta autonomia da IA e quanta autonomia no Git.
+
+> Este guia resume a documentação em inglês. As referências completas estão em
+> [`docs/methodology.md`](../methodology.md), [`reference/`](../../reference/) e
+> no [README](../../README.md).
+
+## Princípios
+
+1. **A spec é o contrato, não uma fase.** O comportamento é escrito antes de ser
+   construído, mas só o que a próxima fatia precisa.
+2. **Toda fatia termina em software funcionando**, demonstrado no sistema
+   rodando, atravessando todas as camadas necessárias.
+3. **Confiabilidade vem de portões automáticos, não de aprovações.** Testes,
+   type check, hook de guarda, review automático e CI seguram os defeitos; a
+   pessoa decide só o que exige julgamento.
+4. **Dois portões humanos por fatia, por padrão**: aprovar o *shape* e aceitar
+   a *demo*. O nível de controle aumenta ou reduz isso.
+5. **Decidir, registrar, seguir.** Ambiguidade que não fere a constituição é
+   resolvida pela leitura mais simples, registrada como `[ASSUMED]` e mostrada
+   na demo.
+6. **Especifique o que você toca.** No brownfield, a spec de uma área é escrita
+   quando uma fatia vai mexer nela. Não existe fase de "documentar tudo".
+7. **Escreva uma vez.** Cada regra mora em um lugar só; os testes citam o ID e
+   a rastreabilidade é derivada, nunca mantida à mão.
+8. **Pequeno e curto.** Fatias pequenas, branches que vivem dias, e ajuste que
+   cresce vira a próxima fatia.
+
+## O ciclo
+
+```
+          Shape ──G1──▶ Build ──▶ Prove ──G2──▶ Close
+            ▲                                     │
+            └──────── aprendizados, spec, roadmap ◀┘
+```
+
+| Etapa | O que acontece | Skill |
+|---|---|---|
+| Shape | objetivo, demo, delta de spec, riscos e lista curta de tarefas por *lane* | `/spekko:shape` |
+| **G1** | você aprova o shape (uns 5 minutos de leitura) | |
+| Build | lanes em paralelo, testes antes em áreas críticas, portão automático e commit por tarefa, um review automático | `/spekko:build` |
+| Prove | o próprio agente roda a demo e entrega um guia de teste | `/spekko:build` |
+| **G2** | você aceita a demo ou manda notas (no máximo 2 rodadas) | `/spekko:adjust` |
+| Close | rastreabilidade, specs reconciliadas, decisões registradas, roadmap atualizado, pull request | `/spekko:close` |
+
+### Por que não é cascata
+
+Cascata roda cada fase sobre o produto inteiro (todos os requisitos, depois todo
+o desenho, depois todo o código) e o feedback chega no fim. No Spekko, toda
+atividade acontece dentro de cada fatia, sobre uma parte pequena do produto. O
+planejamento usa três horizontes:
+
+| Horizonte | Detalhe | Onde |
+|---|---|---|
+| Agora | a fatia atual: delta de spec, tarefas, demo | `spekko/slices/<id>.md` |
+| Próximo | uma ou duas fatias: objetivo e demo em uma linha | `spekko/roadmap.md` |
+| Depois | lista de ideias, uma linha cada | `spekko/roadmap.md` |
+
+Decisões de arquitetura caras de mudar (modelo de dados, formatos gravados,
+contratos públicos) são tomadas na primeira fatia que as exercita e registradas
+em `spekko/decisions.md`. O resto é decidido quando for preciso.
+
+### Rápido sem perder confiabilidade
+
+| Gargalo comum em spec-driven pesado | Resposta do Spekko |
+|---|---|
+| Aprovar cada commit e cada push | Commit e push automáticos na branch da fatia; a main é bloqueada pelo hook; você revisa a fatia inteira |
+| Spec, plano e lista de tarefas gigantes | Uma spec por capability com limite de tamanho; tarefas dentro do arquivo da fatia; o agente lê só o que a fatia cita |
+| A mesma regra repetida em spec, plano, tarefas e tabela de cobertura | A regra mora num lugar; os testes citam o ID; `/spekko:trace` deriva a cobertura |
+| Tarefas detalhadas com meses de antecedência | Só a fatia atual é detalhada |
+| Tudo em série | Lanes por área em paralelo quando os arquivos não se sobrepõem |
+| O agente para a cada dúvida | Decide, registra e segue; as dúvidas aparecem na demo |
+| Ciclos de ajuste sem fim | No máximo duas rodadas; o resto vira próxima fatia |
+| Review só por leitura humana | Review automático por risco: área crítica tem teste antes e review próprio |
+
+## Os três ajustes
+
+Em `spekko/config.yaml`. São independentes, e qualquer combinação funciona.
+
+| Ajuste | Decide | Valores |
+|---|---|---|
+| `profile` | quanto processo e verificação cada fatia tem | `lite`, `standard`, `strict` |
+| `control.level` | quanto a IA decide sozinha | `guided`, `recommended`, `auto` |
+| `git.autonomy` | o que a IA faz no Git sem perguntar | `push`, `commit`, `ask` |
+
+### Nível de controle
+
+| Situação | guided | recommended (padrão) | auto |
+|---|---|---|---|
+| Ambiguidade ou escolha de desenho | pergunta, com a recomendação primeiro | segue a recomendação e registra `[ASSUMED]` | segue a recomendação e registra `[ASSUMED]` |
+| Portão G1 (shape) | espera; cada decisão cara vira pergunta | espera | mostra e segue |
+| Entre lanes do build | checkpoint: mostra e espera | não para | não para |
+| Portão G2 (demo) | espera | espera | não espera: fecha a fatia e abre o PR com o guia de demo |
+
+- **Por execução:** qualquer skill aceita `--guided`, `--recommended` ou `--auto`
+  (por exemplo `/spekko:build --guided` ou `/spekko:shape --auto`).
+- **Pessoal:** `control.level` em `spekko/config.local.yaml`, que não vai para o
+  repositório.
+- **Sempre perguntar certos tipos de decisão:** `control.ask_on` (por exemplo
+  `new-dependency`, `spec-rule-change`, `expensive-decision`, `critical-area`,
+  `ui-direction`, `scope-split`).
+- **Sempre param, em qualquer nível:** regra da constituição em jogo,
+  `[DECIDE]` bloqueante, ação irreversível e portão que continua falhando
+  depois das tentativas. O merge na main é sempre seu.
+
+### Perfis
+
+| Aspecto | lite | standard | strict |
+|---|---|---|---|
+| Specs por capability | opcionais | obrigatórias | obrigatórias, toda regra com critério de aceite |
+| Testes antes (`qa`) | nunca | áreas críticas | áreas críticas e caracterização antes de mexer em legado |
+| Review | autorrevisão | um por fatia e por tarefa em área crítica | igual ao standard, no modelo mais forte |
+| Rastreabilidade no fechamento | não | informa | bloqueia se faltar teste |
+| Varredura de segurança | não | se tocou área crítica | sempre |
+
+## Instalação
+
+```
+claude plugin marketplace add ytosati/Spekko
+claude plugin install spekko@spekko
+```
+
+Depois, no projeto: `/spekko:init`.
+
+## Projeto novo (greenfield)
+
+1. `/spekko:init`: até quatro perguntas, depois cria `spekko/`, o bloco no
+   `CLAUDE.md` e as permissões, e faz commit em `chore/setup-spekko`.
+2. Faça o merge do PR de setup.
+3. `/spekko:shape`: a primeira fatia é o *walking skeleton*, o caminho de ponta
+   a ponta mais fino possível pela stack real, com testes e CI rodando.
+   Aprove (G1).
+4. `/spekko:build`: constrói, faz commit e push por tarefa, revisa, sobe o
+   sistema, roda a demo e entrega o guia.
+5. G2: aceite ou mande notas com `/spekko:adjust <notas>`.
+6. `/spekko:close`: reconcilia specs, atualiza o roadmap, abre o PR e propõe a
+   próxima fatia.
+
+## Projeto existente (brownfield)
+
+1. `/spekko:init`: detecta stack, comandos e pastas, e leva as regras que o
+   projeto já tem para a constituição (com sua concordância).
+2. `/spekko:map`: escreve `spekko/context.md` (o sistema como ele é, com os
+   comandos verificados e os pontos frágeis) e lista as capabilities. Nenhuma
+   spec detalhada ainda.
+3. `/spekko:shape <a mudança>`: antes do shape, o agente escreve uma spec
+   *as-is* só da área tocada (regras marcadas `[AS-IS]`). Em área crítica,
+   testes de caracterização fixam o comportamento atual antes da mudança.
+4. Siga com build, adjust e close.
+
+Correções pequenas não precisam de fatia: `/spekko:quick <a correção>` confere
+a spec, cria um teste que falha, corrige, faz commit numa branch própria e abre
+o PR.
+
+### Vindo de uma spec monolítica
+
+1. `/spekko:init` mantendo os arquivos atuais.
+2. `/spekko:spec split <arquivo>`: as regras vão para uma spec por capability,
+   com uma tabela de IDs antigos → novos em `spekko/decisions.md`.
+3. As tarefas abertas viram roadmap: a milestone atual vira "Now", a próxima
+   vira "Next" e o resto vira "Later", uma linha cada.
+
+## Skills
+
+| Skill | Uso |
+|---|---|
+| `/spekko:init` | configura o Spekko no projeto |
+| `/spekko:map` | mapeia a base existente, ou escreve a spec as-is de uma área |
+| `/spekko:shape` | desenha a próxima fatia e para no G1 |
+| `/spekko:build` | constrói, revisa e prova a fatia, e para no G2 |
+| `/spekko:adjust` | aplica as notas da demo em lote |
+| `/spekko:close` | fecha a fatia, registra o aprendizado e abre o PR |
+| `/spekko:quick` | via rápida para correções pequenas fora de fatias |
+| `/spekko:spec` | escreve, muda ou divide specs fora do ciclo |
+| `/spekko:status` | onde estamos e qual é a próxima ação |
+| `/spekko:trace` | cobertura regra → teste → código, derivada do código |
+| `/spekko:explain` | explica um diff, uma tarefa ou uma fatia |
+| `/spekko:sweep` | varredura de segredos e de áreas críticas |
+| `/spekko:commit` | commit manual seguindo os padrões |
+
+## Agentes
+
+| Agente | Papel |
+|---|---|
+| `implementer` | constrói as tarefas de uma lane, código e testes juntos |
+| `qa` | testes a partir da spec antes do código, e testes de caracterização |
+| `reviewer` | review por risco de uma tarefa ou fatia; aponta, não corrige |
+| `spec-reviewer` | ambiguidade, contradição e regra não testável no delta de spec |
+| `architect` | decisões caras da fatia, com alternativas |
+| `mapper` | lê o código existente e descreve como ele funciona hoje |
+| `docs-writer` | documentação de usuário e de contribuidor, cada afirmação verificada |
+
+O `/spekko:init` também pode gerar um agente por área (por exemplo
+`backend-dev` e `frontend-dev`) com as convenções da stack do projeto.
+
+## O que o Spekko cria no projeto
+
+```
+spekko/
+  config.yaml          perfil, controle, comandos, áreas, git, limites
+  config.local.yaml    preferências pessoais (fora do repositório)
+  constitution.md      regras inegociáveis e a stack
+  product.md           objetivo, escopo e capabilities
+  context.md           o sistema existente (brownfield)
+  roadmap.md           Now / Next / Later / Done
+  decisions.md         por que proteções e convenções existem
+  standards/           padrões de código e de git
+  specs/               uma spec por capability
+  slices/              um arquivo por fatia
+```
+
+## Identificadores
+
+| Item | Formato | Exemplo |
+|---|---|---|
+| Regra | `<PREFIXO>-R<n>` | `AUTH-R3` |
+| Critério de aceite | `<PREFIXO>-AC<n>` | `AUTH-AC7` |
+| Fatia | `S<n>` | `S4` |
+| Tarefa | `S<n>-T<m>` | `S4-T2` |
+
+Os IDs são estáveis: item removido vira `Removed.` e o número nunca é reusado.
+Os commits citam a tarefa no rodapé (`Refs: S4-T2`).
+
+## Segurança
+
+O hook de guarda do plugin roda antes das ferramentas de shell e de arquivo,
+nos projetos que usam Spekko. Ele bloqueia commit, merge e push na main, force
+push, comandos destrutivos de Git e shell, e qualquer acesso aos caminhos
+protegidos do config.
