@@ -10,7 +10,8 @@ Report the state of the project. Read-only: change nothing.
    level and `ask_on`, git autonomy) and `spekko/roadmap.md`. If Spekko is not
    set up, say so and suggest `/spekko:init`.
 2. Current slice ("Now"): its file, status, tasks ticked and pending by lane,
-   open `[DECIDE]`, `[ASSUMED]` awaiting G2, review findings.
+   open `[DECIDE]`, `[ASSUMED]` awaiting G2, review findings, and the last
+   evaluation results against their thresholds (ai pack).
 3. Git: current branch, whether it matches the slice branch, uncommitted
    changes, commits not pushed, whether it is behind the main branch.
 4. Next one or two roadmap items.

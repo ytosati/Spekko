@@ -30,8 +30,10 @@ Next slice ID: one above the highest in `spekko/slices/`. Write
   true. The first slice of a greenfield project is a walking skeleton.
 - **Spec delta.** Edit the capability specs directly (new IDs, changed rules,
   `Removed.` for removed ones) and list the changed IDs here. Acceptance
-  criteria are concrete Given/When/Then examples. Create a spec from the
-  template when the capability has none, and add it to the product table.
+  criteria are concrete Given/When/Then examples, or metrics on an evaluation
+  set when behavior is measured (ai pack). Create a spec from the template
+  when the capability has none, and add it to the product table. Datasets and
+  prompts the slice will change go under "Tracked artifacts" (ai pack).
 - **Expensive decisions.** Name each one the slice makes, with the choice and
   the reason; they go to `spekko/decisions.md` at close.
 - **Tasks.** One line each, grouped by lane (area of `areas:`), with `Covers:`

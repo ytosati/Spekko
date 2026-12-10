@@ -121,6 +121,43 @@ Em `spekko/config.yaml`. São independentes, e qualquer combinação funciona.
 | Rastreabilidade no fechamento | não | informa | bloqueia se faltar teste |
 | Varredura de segurança | não | se tocou área crítica | sempre |
 
+## Packs
+
+O núcleo é igual para todo projeto. O que só alguns projetos precisam vem em
+*packs*, listados em `packs:` no config. Um pack só acrescenta passos e
+verificações quando está ligado, então quem não usa não carrega peso nenhum.
+
+### Pack `ai`
+
+Para machine learning, aplicações com LLM, RAG e agentes. Comportamento de
+modelo é medido, não afirmado.
+
+- **Critério de aceite do tipo métrica.** Além do Given/When/Then:
+  `IRRIG-AC4 (IRRIG-R2): metric recall >= 0.85 on eval "harvest-2025-val"`.
+  A gramática é `metric <nome> <op> <limiar> on eval "<id do dataset>"`, e o
+  dataset precisa estar declarado em `tracked.datasets`. Uma avaliação que
+  cita o ID conta como cobertura no `trace`.
+- **Portão lento de avaliação.** `commands.eval` roda no Prove e no Close,
+  nunca a cada commit. Cada entrada diz se é paga (`paid: true`); avaliação
+  paga é perguntada antes quando `paid-eval` está em `control.ask_on`. Os
+  resultados ficam em "Eval results" no arquivo da fatia. Métrica abaixo do
+  limiar é portão falhando: até `limits.eval_rounds` tentativas, depois
+  parada obrigatória. Baixar limiar ou trocar o conjunto de avaliação é
+  mudança de spec, aprovada por você.
+- **`demo.kind: model`.** O Prove mostra a tabela antes/depois de cada
+  métrica contra o limiar, e exemplos de acerto e de erro tirados do relatório
+  da avaliação (`evals.report`), nunca do dataset.
+- **Datasets e prompts rastreáveis.** `tracked.datasets` e `tracked.prompts`
+  declaram `id`, `path` e `version`. Mudar um deles é mudar comportamento:
+  aparece no delta da fatia, o review lê o diff do prompt como código, e o
+  Close recalcula os hashes e acusa mudança não declarada.
+- **Dados sensíveis.** Datasets brutos podem ficar em `protected_paths`: o
+  agente roda o comando de avaliação, que lê os dados, mas nunca os lê. O hook
+  permite só um comando de hash isolado e o comando de avaliação exatamente
+  como está no config.
+
+Detalhes: [`reference/packs/ai.md`](../../reference/packs/ai.md).
+
 ## Instalação
 
 ```
@@ -234,7 +271,8 @@ Os commits citam a tarefa no rodapé (`Refs: S4-T2`).
 O hook de guarda do plugin roda antes das ferramentas de shell e de arquivo,
 nos projetos que usam Spekko. Ele bloqueia commit, merge e push na main, force
 push, comandos destrutivos de Git e shell, e qualquer acesso aos caminhos
-protegidos do config.
+protegidos do config. Ele leva cerca de 0,1 s por chamada, sem processos
+extras no caso comum.
 
 ## Licença
 

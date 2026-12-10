@@ -16,6 +16,15 @@ protected_paths:
   - .env.local
   - data/
   - "secrets/**"   # private keys
+  - data/raw/
+commands:
+  test:
+    - pytest -q
+  eval:
+    - run: "python -m evals.run --data data/raw/harvest.parquet"
+      paid: false
+    - run: python evals/rag.py --set data/raw/faq.jsonl   # paid provider
+      paid: true
 git:
   main_branch: main
 EOF
@@ -81,6 +90,25 @@ expect block "Edit inside a folder/** entry" "$(tool Edit file_path '/proj/secre
 expect allow "Edit .gitignore" "$(tool Edit file_path '/proj/.gitignore')"
 expect allow "Grep in a normal folder" "$(tool Grep path 'src')"
 expect block "Grep in a protected folder" "$(tool Grep path 'data/')"
+
+# Hash-only commands on protected paths
+expect allow "sha256sum of a protected file" "$(shell 'sha256sum data/raw/harvest.parquet')"
+expect allow "git hash-object of a protected file" "$(shell 'git hash-object -- data/raw/harvest.parquet')"
+expect allow "shasum -a 256 of a protected file" "$(shell 'shasum -a 256 data/raw/harvest.parquet')"
+expect allow "Get-FileHash of a protected file" '{"tool_name":"PowerShell","tool_input":{"command":"Get-FileHash data/raw/harvest.parquet"}}'
+expect block "git hash-object -w stores the content" "$(shell 'git hash-object -w data/raw/harvest.parquet')"
+expect block "hash chained with a read" "$(shell 'sha256sum data/raw/harvest.parquet; cat data/raw/harvest.parquet')"
+expect block "hash piped" "$(shell 'sha256sum data/raw/harvest.parquet | head')"
+expect block "hash with a subshell" "$(shell 'sha256sum $(cat data/raw/list)')"
+expect block "hash of .env through a glob" "$(shell 'sha256sum .env && cat .env')"
+
+# Exact commands.eval entries on protected paths
+expect allow "eval command, quoted in the config" "$(shell 'python -m evals.run --data data/raw/harvest.parquet')"
+expect allow "eval command, unquoted with a comment" "$(shell 'python evals/rag.py --set data/raw/faq.jsonl')"
+expect allow "eval command with surrounding spaces" "$(shell '  python -m evals.run --data data/raw/harvest.parquet ')"
+expect block "eval command with something appended" "$(shell 'python -m evals.run --data data/raw/harvest.parquet && cat data/raw/harvest.parquet')"
+expect block "another command on the eval data" "$(shell 'head data/raw/harvest.parquet')"
+expect block "eval command still cannot force-push" "$(shell 'git push --force')"
 
 # Projects without Spekko are left alone
 expect allow "project without spekko/config.yaml" "$(shell 'git push --force')" "$work"

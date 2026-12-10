@@ -3,6 +3,29 @@
 All notable changes to Spekko. The format follows Keep a Changelog and the
 version follows Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- Packs: optional modules enabled under `packs:`; each adds steps and checks
+  only when listed.
+- `ai` pack: metric acceptance criteria
+  (`metric <name> <op> <threshold> on eval "<dataset id>"`), a slow evaluation
+  gate (`commands.eval`, at Prove and Close only, with `limits.eval_rounds`
+  and the `paid-eval` and `tracked-artifact` kinds of `control.ask_on`),
+  `demo.kind: model`, evaluation results kept in the slice file, and tracked
+  datasets and prompts.
+- `init` detects machine learning and LLM projects and proposes the `ai` pack.
+
+### Changed
+
+- Gates split into a fast gate (before every commit) and a slow gate (at Prove
+  and Close).
+- The guard hook allows a single hash-only command and an exact
+  `commands.eval` entry to name a protected path.
+- The guard hook starts no extra process on the common path: about 0.1 s per
+  tool call on Windows instead of more than 1 s.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added

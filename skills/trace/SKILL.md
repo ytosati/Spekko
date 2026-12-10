@@ -13,14 +13,18 @@ Read-only: edit nothing. Traceability is derived, never kept by hand.
    (`[DECIDE]`, `[ASSUMED]`, `[AS-IS]`, `Removed.`).
 2. For each ID: the slices whose tasks cite it (`spekko/slices/`), the tests
    that cite it (search test files for the ID, case-insensitive, with `-` or
-   `_`), and, for rules, the code that enforces it (search; cite file and
-   symbol).
+   `_`), the evaluations that cite it (the same search in `evals.paths`, ai
+   pack), and, for rules, the code that enforces it (search; cite file and
+   symbol). A test or an evaluation citing the ID counts as coverage; for a
+   metric criterion, also show the last recorded value from "Eval results".
 3. Table: ID | slices | tests | code | status (`covered`, `partial`,
    `missing`, `planned`). A rule whose remaining work is in a roadmap item is
    `planned`, not missing.
 4. Gaps: rules with no acceptance criterion; criteria with no rule; delivered
-   IDs with no test; tests citing IDs that do not exist or were removed; open
-   `[DECIDE]`.
+   IDs with no test or evaluation; tests or evaluations citing IDs that do not
+   exist or were removed; open `[DECIDE]`. With the ai pack: metric criteria
+   naming an evaluation set not declared under `tracked.datasets`, and tracked
+   datasets or prompts that no criterion uses.
 5. Summary in the conversation language: coverage numbers, the three most
    important gaps and the next action for each.
 

@@ -10,6 +10,11 @@ project:
 
 profile: standard           # lite | standard | strict
 
+# Optional modules; each adds steps and checks only when listed.
+# Available: ai (see reference/packs/ in the Spekko plugin).
+packs:
+{{PACKS}}
+
 # How much the agent decides on its own. A skill flag (--guided, --recommended,
 # --auto) overrides it for one run.
 control:
@@ -21,20 +26,25 @@ language:
   conversation: en          # replies and reports
   artifacts: en             # everything written into the repository
 
-# Commands the automatic gate runs. Leave a list empty when it does not apply.
+# Commands of the automatic gates. Leave a list empty when it does not apply.
 commands:
+  # Fast gate: before every commit.
   test:
   {{TEST_COMMANDS}}
   typecheck:
   {{TYPECHECK_COMMANDS}}
   lint:
   {{LINT_COMMANDS}}
+  # Slow gate: at Prove and Close only, never per commit.
+  eval:                     # ai pack; each entry: - run: "<command>" and paid: true|false
+  {{EVAL_COMMANDS}}
+  # How to start the system for the demo.
   run:
   {{RUN_COMMANDS}}
 
 # How a slice's demo is walked at the Prove step.
 demo:
-  kind: {{DEMO_KIND}}       # ui | api | cli | library | service
+  kind: {{DEMO_KIND}}       # ui | api | cli | library | service | model
   url: "{{DEMO_URL}}"
   viewports:
     - 1280
@@ -61,8 +71,27 @@ git:
   autonomy: push            # push | commit | ask
   ai_attribution: false
 
+# ai pack: where evaluations live and what they read.
+evals:
+  paths: []                 # folders with eval cases (searched by trace and lint)
+  report: ""                # file the eval command writes: metric values and examples
+  show_examples: true       # false when examples would expose sensitive data
+
+# ai pack: datasets and prompt files whose change is a change of behavior.
+# version: a label, or "sha256:<hash>" kept up to date by /spekko:close.
+tracked:
+  datasets: []
+  #  - id: harvest-2025-val
+  #    path: data/eval/harvest-2025-val.parquet
+  #    version: "sha256:..."
+  prompts: []
+  #  - id: classify
+  #    path: prompts/classify.md
+  #    version: "sha256:..."
+
 limits:
   fix_rounds: 3             # attempts to make a failing gate pass
+  eval_rounds: 2            # attempts to bring a metric back over its threshold
   adjust_rounds: 2          # rounds of notes after the demo
   slice_max_tasks: 8
   spec_max_lines: 300

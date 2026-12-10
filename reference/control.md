@@ -50,5 +50,9 @@ done by the agent.
 | `critical-area` | any design choice inside a critical area |
 | `ui-direction` | visual direction of new screens |
 | `scope-split` | splitting a slice or moving tasks to the roadmap |
+| `paid-eval` | running an evaluation that calls a paid provider (ai pack) |
+| `tracked-artifact` | changing a tracked dataset or prompt file (ai pack) |
 
-At `guided`, every kind is asked, so `ask_on` has no effect.
+At `guided`, every kind is asked, so `ask_on` has no effect. At `recommended`
+and `auto`, a paid evaluation runs without asking unless `paid-eval` is in the
+list: keep it there unless the cost is known and accepted.

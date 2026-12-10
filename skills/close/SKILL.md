@@ -15,10 +15,17 @@ Close the slice in "Now" (or $ARGUMENTS). Follow
 
 1. On the slice branch, clean tree, every task ticked (unticked tasks: ask
    whether to move them to the roadmap).
-2. Run the whole gate.
+2. Run the whole fast gate and the slow gate (asking first for kinds in
+   `control.ask_on`, such as `paid-eval`). The slow gate may reuse a Prove
+   run when no commit touched the evaluated code, prompts or data since.
 3. Traceability: follow `/spekko:trace` limited to the slice's IDs. Strict
-   profile: a delivered rule with no test or manual check blocks the close.
-4. Security sweep (`/spekko:sweep` steps) when the profile asks for it.
+   profile: a delivered rule with no test, evaluation or manual check blocks
+   the close.
+4. Tracked artifacts (ai pack): recompute the hash of each tracked dataset and
+   prompt with a hash-only command. A change the slice did not list under
+   "Tracked artifacts" is a review finding; a listed one gets its new
+   `version` in `spekko/config.yaml`.
+5. Security sweep (`/spekko:sweep` steps) when the profile asks for it.
 
 ## 2. Learn
 

@@ -18,6 +18,12 @@ Rules and acceptance criteria added or changed, with the file they live in.
 
 - 
 
+<!-- ai pack: datasets and prompts this slice changes.
+### Tracked artifacts
+- <id>: <old version> → <new version> — why
+-->
+
+
 ## Expensive decisions
 
 Decisions this slice makes that would be costly to change later (data model,
@@ -40,6 +46,13 @@ None.
 Assumptions made during the slice, marked `[ASSUMED]`, reviewed at the demo.
 
 ## Review findings
+
+<!-- ai pack: one row per evaluation run, kept for the next slice's baseline.
+## Eval results
+
+| Run | AC | Metric | Value | Threshold | Result | Dataset version | Date |
+|---|---|---|---|---|---|---|---|
+-->
 
 ## Learnings
 

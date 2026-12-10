@@ -7,7 +7,7 @@ plugin's `templates/` folder.
 
 ```
 spekko/
-  config.yaml          profile, commands, areas, critical areas, git, limits
+  config.yaml          profile, packs, control, commands, areas, git, limits
   config.local.yaml    personal overrides (not committed)
   constitution.md      non-negotiable rules and decisions already made
   product.md           goal, users, scope, out of scope, glossary, capabilities
@@ -72,6 +72,20 @@ One paragraph: what this capability lets a person do.
 Specs describe behavior, not solutions: no table names, routes or libraries,
 unless the behavior is itself a public contract.
 
+### Metric acceptance criteria (ai pack)
+
+When behavior is measured rather than asserted, an acceptance criterion is a
+metric with a threshold and an evaluation set:
+
+```
+- IRRIG-AC4 (IRRIG-R2): metric recall >= 0.85 on eval "harvest-2025-val"
+```
+
+Grammar: `metric <name> <op> <threshold> on eval "<dataset id>"`; `<op>` is
+`>=`, `<=`, `>`, `<` or `==`; the threshold is a number; the dataset ID is
+declared under `tracked.datasets` in the config. An evaluation that cites the
+ID covers the criterion. Details: [`packs/ai.md`](packs/ai.md).
+
 ## Slice file
 
 ```markdown
@@ -90,8 +104,14 @@ Branch: slice/s4-<name> · Capabilities: AUTH, CARD
 - [ ] S4-T1: <what> — Covers: AUTH-AC2 — Done when: <observable result>
 ## Decisions taken
 ## Review findings
+## Eval results
+| Run | AC | Metric | Value | Threshold | Result | Dataset version | Date |
 ## Learnings
 ```
+
+"Eval results" exists only when the ai pack is enabled; "Tracked artifacts"
+under the spec delta lists the datasets and prompts the slice changes, with
+the old and new version.
 
 Task lines stay one line each. A task needs more text only when the next agent
 could not build it from the cited rules.

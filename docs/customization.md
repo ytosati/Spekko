@@ -11,17 +11,19 @@ personal and not committed; any key set there wins.
 | Key | Purpose |
 |---|---|
 | `profile` | `lite`, `standard` or `strict` ([reference](../reference/profiles.md)) |
+| `packs` | optional modules: `ai` ([reference](../reference/packs/)) |
 | `control.level` | `guided`, `recommended` or `auto` ([reference](../reference/control.md)) |
 | `control.ask_on` | kinds of decision always asked, whatever the level |
 | `language.conversation` | language of replies and reports |
 | `language.artifacts` | language of everything written into the repository |
-| `commands.*` | test, type-check, lint and run commands of the automatic gate and the demo |
-| `demo` | how the demo is walked: `ui`, `api`, `cli`, `library` or `service`, the URL and the viewport widths |
+| `commands.*` | fast gate (test, type-check, lint, before every commit), slow gate (such as `eval`, at Prove and Close) and the run command of the demo |
+| `demo` | how the demo is walked: `ui`, `api`, `cli`, `library`, `service` or `model`, the URL and the viewport widths |
+| `evals`, `tracked` | ai pack: where evaluations live, the report they write, and the datasets and prompts whose change is a change of behavior |
 | `areas` | paths per area and the agent that changes them; lanes run in parallel when paths do not overlap |
 | `critical_areas` | areas that get tests first and their own review |
 | `protected_paths` | never read or written by the agent; enforced by the guard hook |
 | `git.*` | main branch, slice branch pattern, autonomy, AI attribution |
-| `limits.*` | fix rounds, adjustment rounds, tasks per slice, lines per spec |
+| `limits.*` | fix rounds, evaluation rounds, adjustment rounds, tasks per slice, lines per spec |
 | `prove.extra_checks` | extra commands or skills run at the Prove step |
 
 Keep lists in the `- item` form: the guard hook reads `protected_paths` line by
@@ -32,6 +34,7 @@ line.
 | Project | profile | control | autonomy |
 |---|---|---|---|
 | prototype, spike, hackathon | `lite` | `auto` | `push` |
+| AI/ML project (models, LLM apps, RAG, agents): add the `ai` pack, `demo.kind: model` when the model is the product, and `paid-eval` in `control.ask_on` | `standard` | `recommended` | `push` |
 | product under active development | `standard` | `recommended` | `push` |
 | a new team member, or an unfamiliar code base | `standard` | `guided` | `commit` |
 | payments, health, security-sensitive systems | `strict` | `guided` or `recommended` | `commit` |

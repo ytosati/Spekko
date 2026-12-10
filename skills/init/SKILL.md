@@ -23,10 +23,16 @@ the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
    areas, existing `CLAUDE.md`, `.claude/settings.json`, secret files (`.env*`,
    key files) and data folders to protect. Read existing agent instructions
    and contributing guides: conventions already written there are kept.
+5. Detect the packs that apply, from `${CLAUDE_PLUGIN_ROOT}/reference/packs/`
+   (each pack's "init" step says what to look for). For example, the `ai` pack
+   when the manifests name torch, tensorflow, scikit-learn, transformers, an
+   LLM provider SDK, LangChain, LlamaIndex or a vector store, or when the
+   repository has notebooks or evaluation folders.
 
-## 2. Interview (one round, at most four questions)
+## 2. Interview (one round of up to four questions, a second only if needed)
 
-Ask only what detection could not settle, with proposed answers to confirm:
+Ask only what detection could not settle, with proposed answers to confirm;
+combine related items into one question:
 - conversation language and artifact language;
 - profile (lite, standard, strict) with one line on each;
 - control level (guided, recommended, auto) and git autonomy (push, commit,
@@ -34,6 +40,9 @@ Ask only what detection could not settle, with proposed answers to confirm:
   `${CLAUDE_PLUGIN_ROOT}/reference/git.md`, as one question with combined
   options;
 - critical areas (secrets, accounts, payments, personal data, ownership...);
+- the packs detected, to confirm, each with the options its "init" step
+  proposes (for `ai`: the evaluation command and whether it is paid,
+  `demo.kind: model`, protected raw data);
 - for greenfield: the goal in two sentences, the users, and what is out of scope.
 
 ## 3. Write the files

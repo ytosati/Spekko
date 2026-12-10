@@ -88,7 +88,7 @@ shown and the build starts.)
   agent; small lanes are done directly.
 - Work in a *critical area* (secrets, accounts, money, ownership, anything the
   constitution names) starts with tests written from the spec.
-- Each task ends at the **automatic gate**: the configured test, type-check and
+- Each task ends at the **fast gate**: the configured test, type-check and
   lint commands pass. Then it is committed on the slice branch and the branch
   is pushed (per `git.autonomy`). Failures get at most `limits.fix_rounds`
   attempts; a test is never weakened to pass.
@@ -97,9 +97,11 @@ shown and the build starts.)
 
 ### Prove (ends at gate G2)
 
+- The **slow gate** runs: checks too slow or too costly for every commit, such
+  as model evaluations. A metric below its threshold is a failing gate.
 - The system is started and the demo is walked by the agent itself (browser,
-  API calls or CLI, per `demo.kind`), with any extra checks the project
-  configured.
+  API calls, CLI, or metrics and examples for a model, per `demo.kind`), with
+  any extra checks the project configured.
 - The maintainer receives a **demo guide**: how to start, numbered steps with
   what to see, what is new, and the decisions the agent took on their behalf.
 
@@ -186,3 +188,17 @@ level for one run. Details: [`reference/control.md`](../reference/control.md).
   required CI.
 
 The exact differences are in [`reference/profiles.md`](../reference/profiles.md).
+
+## Packs
+
+The core stays the same for every project. What only some projects need comes
+in packs, listed under `packs:` in the config; a pack adds steps and checks to
+the skills only when it is enabled, so other projects carry no weight.
+
+- **ai**: for machine learning, LLM applications, RAG and agents. Acceptance
+  criteria can be metrics with a threshold on an evaluation set
+  (`metric recall >= 0.85 on eval "harvest-2025-val"`); evaluations run in the
+  slow gate and their results are kept in the slice file; `demo.kind: model`
+  shows metrics before and after with examples of hits and misses; tracked
+  datasets and prompts make a change of data or prompt a change of behavior.
+  [`reference/packs/ai.md`](../reference/packs/ai.md)
