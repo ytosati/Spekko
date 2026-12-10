@@ -15,10 +15,18 @@ Close the slice in "Now" (or $ARGUMENTS). Follow
 
 1. On the slice branch, clean tree, every task ticked (unticked tasks: ask
    whether to move them to the roadmap).
-2. Run the whole gate.
-3. Traceability: follow `/spekko:trace` limited to the slice's IDs. Strict
-   profile: a delivered rule with no test or manual check blocks the close.
-4. Security sweep (`/spekko:sweep` steps) when the profile asks for it.
+2. Run the whole fast gate and the slow gate (asking first for kinds in
+   `control.ask_on`, such as `paid-eval`). The slow gate may reuse a Prove
+   run when no commit touched the evaluated code, prompts or data since.
+3. Structure: `spekko-lint` (see the operating rules) passes with no errors.
+   Traceability: follow `/spekko:trace` limited to the slice's IDs. Strict
+   profile: a delivered rule with no test, evaluation or manual check blocks
+   the close.
+4. Tracked artifacts (ai pack): recompute the hash of each tracked dataset and
+   prompt with a hash-only command. A change the slice did not list under
+   "Tracked artifacts" is a review finding; a listed one gets its new
+   `version` in `spekko/config.yaml`.
+5. Security sweep (`/spekko:sweep` steps) when the profile asks for it.
 
 ## 2. Learn
 
@@ -31,10 +39,12 @@ Close the slice in "Now" (or $ARGUMENTS). Follow
    about a protection or convention gets a row in `spekko/decisions.md`.
 3. **Learnings.** Two to five lines in the slice file: what the slice taught
    about the spec, the estimates or the plan.
-4. **Roadmap.** Move the slice to "Done" with the date; add review findings and
-   moved notes to "Next" or "Later"; reorder "Next" with what was learned.
+4. **Roadmap.** Mark the slice in "Now" as `closed, PR open`; add review
+   findings and moved notes to "Next" or "Later"; reorder "Next" with what was
+   learned.
    Propose the next slice in one line (goal and demo).
-5. Set the slice status to `closed`.
+5. Set the slice status to `closed`, never `done`: a slice is done when it is
+   merged, and the next `/spekko:shape` records it.
 
 ## 3. Hand over
 

@@ -15,7 +15,12 @@ the first "Next" item of `spekko/roadmap.md`.
 
 1. `git status`: clean tree. If a slice is in "Now" and not closed, stop and
    say so (offer `/spekko:build` or `/spekko:close`).
-2. Read `spekko/product.md`, the roadmap, and the specs of the capabilities the
+2. Built is not done. For each slice with status `closed`, check whether its
+   branch is merged into the main branch (`git branch --merged <main>` after a
+   fetch, or the pull request state). Merged: set it to `done` and move it to
+   "Done" in the roadmap, in this shape's commit. Not merged: say so; the new
+   slice may still start, from the main branch as it is.
+3. Read `spekko/product.md`, the roadmap, and the specs of the capabilities the
    item touches (search by prefix). In a brownfield project, an area the slice
    changes that has no spec gets a quick as-is spec first (the "One area" steps
    of `/spekko:map`), limited to the behavior the slice touches.
@@ -29,9 +34,14 @@ Next slice ID: one above the highest in `spekko/slices/`. Write
   per `demo.kind`). The slice is the smallest increment that makes the demo
   true. The first slice of a greenfield project is a walking skeleton.
 - **Spec delta.** Edit the capability specs directly (new IDs, changed rules,
-  `Removed.` for removed ones) and list the changed IDs here. Acceptance
-  criteria are concrete Given/When/Then examples. Create a spec from the
-  template when the capability has none, and add it to the product table.
+  `Removed.` for removed ones) and summarize the IDs here under ADDED,
+  MODIFIED and REMOVED, with their files. Acceptance
+  criteria are concrete Given/When/Then examples, or metrics on an evaluation
+  set when behavior is measured (ai pack). Create a spec from the template
+  when the capability has none, and add it to the product table. Datasets and
+  prompts the slice will change go under "Tracked artifacts" (ai pack).
+- **Constitution check.** The constitution rules the slice puts at stake and
+  how it keeps them. An exception needs a reason and is a G1 question.
 - **Expensive decisions.** Name each one the slice makes, with the choice and
   the reason; they go to `spekko/decisions.md` at close.
 - **Tasks.** One line each, grouped by lane (area of `areas:`), with `Covers:`
@@ -40,8 +50,13 @@ Next slice ID: one above the highest in `spekko/slices/`. Write
   first part, move the rest to "Next".
 - **Risks and new dependencies.**
 
-## 3. Checks (by profile)
+## 3. Checks
 
+- Consistency (every profile, read-only, done by you): every task covers at
+  least one ID, or says `Covers: none (chore)`; every ADDED or MODIFIED
+  acceptance criterion has a task; every new rule has an acceptance
+  criterion (profiles standard and strict); `bash spekko/bin/spekko-lint.sh`
+  passes. Fix the shape until it does.
 - Spec review: run `spekko:spec-reviewer` on the spec delta when the profile
   asks for it. Apply findings that are clear; turn the rest into `[DECIDE]`
   items.
@@ -58,8 +73,9 @@ Next slice ID: one above the highest in `spekko/slices/`. Write
    the item to "Now" in the roadmap, and commit the shape
    (`docs(spec): shape S<n> <name>`, `Refs: S<n>`).
 2. Present the shape in the conversation language, readable in five minutes:
-   goal, demo, spec delta (IDs and one line each), expensive decisions, risks,
-   lanes with task count, new dependencies, and the questions.
+   goal, demo, spec delta (ADDED, MODIFIED, REMOVED, one line each),
+   constitution exceptions if any, expensive decisions, risks, lanes with task
+   count, new dependencies, and the questions.
 3. Gate G1, by control level:
    - `guided` and `recommended`: **stop** and ask for approval or corrections
      (with the questions in the same round). Apply corrections and show only

@@ -1,5 +1,6 @@
-# Checks the plugin on every push and pull request: the guard hook's tests on
-# Linux, macOS and Windows (Git Bash), and that every JSON file parses.
+# Checks the plugin on every push and pull request: the guard hook's and the
+# lint script's tests on Linux, macOS and Windows (Git Bash), that every JSON
+# file parses, and that every skill the README names is committed.
 name: Checks
 
 on:
@@ -11,7 +12,7 @@ permissions:
 
 jobs:
   guard:
-    name: Guard hook (${{ matrix.os }})
+    name: Guard and lint (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -24,6 +25,9 @@ jobs:
       - name: Guard tests
         shell: bash
         run: bash tests/guard_test.sh
+      - name: Lint tests
+        shell: bash
+        run: bash tests/lint_test.sh
 
   manifests:
     name: Manifests and JSON files
@@ -42,5 +46,12 @@ jobs:
           for f in skills/*/SKILL.md agents/*.md; do
             head -n 12 "$f" | grep -q '^name: ' || { echo "missing name: $f"; status=1; }
             head -n 12 "$f" | grep -q '^description: ' || { echo "missing description: $f"; status=1; }
+          done
+          exit $status
+      - name: Every skill the README names is in the repository
+        run: |
+          status=0
+          for name in $(grep -oE '/spekko:[a-z-]+' README.md | sort -u | sed 's|/spekko:||'); do
+            git ls-files --error-unmatch "skills/$name/SKILL.md" > /dev/null 2>&1 || { echo "not tracked: skills/$name/SKILL.md"; status=1; }
           done
           exit $status

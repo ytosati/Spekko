@@ -2,64 +2,156 @@
 # Spekko guard (PreToolUse): blocks access to protected paths, destructive Git
 # and shell commands, and commits, merges or pushes on the main branch.
 # Acts only in projects that have spekko/config.yaml. Exit 2 blocks the call.
+#
+# It runs before every tool call, so it starts as few processes as it can
+# (process creation is slow on Windows): bash regular expressions instead of
+# grep and sed, one awk for the config, and .git/HEAD read directly.
 
-payload=$(cat)
+IFS= read -r -d '' payload
 dir="${CLAUDE_PROJECT_DIR:-$PWD}"
 config="$dir/spekko/config.yaml"
-[ -f "$config" ] || exit 0
-
-# Uses sed instead of a JSON parser so the hook needs nothing beyond Git Bash.
-field() {
-  printf '%s' "$payload" |
-    sed -nE "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"(([^\"\\\\]|\\\\.)*)\".*/\\1/p" |
-    head -n 1
-}
+[[ -f $config ]] || exit 0
 
 block() {
   printf 'Blocked by the Spekko guard: %s.\n' "$1" >&2
   exit 2
 }
 
-command=$(field command)
-path="$(field file_path) $(field notebook_path) $(field path)"
-target="$command $path"
+# Reads a JSON string field of the payload into the variable named by $2.
+field() {
+  local re="\"$1\"[[:space:]]*:[[:space:]]*\"(([^\"\\\\]|\\\\.)*)\""
+  if [[ $payload =~ $re ]]; then
+    printf -v "$2" '%s' "${BASH_REMATCH[1]}"
+  else
+    printf -v "$2" '%s' ''
+  fi
+}
 
-# Protected paths: the simple "- item" list under protected_paths in the config.
-protected=$(awk '
-  /^protected_paths:/ { inside = 1; next }
-  inside && /^[^[:space:]#]/ { inside = 0 }
-  inside && /^[[:space:]]*-[[:space:]]*/ {
-    sub(/^[[:space:]]*-[[:space:]]*/, "")
-    sub(/[[:space:]]+#.*$/, "")
-    gsub(/^["\047]|["\047]$/, "")
-    if (length($0) > 0) print
+# Escapes the characters of $1 that have a meaning in a regular expression.
+regex_escape() {
+  local text=$1 out='' char i
+  for ((i = 0; i < ${#text}; i++)); do
+    char=${text:i:1}
+    case $char in
+      '[' | ']' | '\' | '.' | '*' | '^' | '$' | '(' | ')' | '+' | '?' | '{' | '}' | '|') out+="\\$char" ;;
+      *) out+=$char ;;
+    esac
+  done
+  REPLY=$out
+}
+
+field command command
+field file_path file_path
+field notebook_path notebook_path
+field path search_path
+target="$command $file_path $notebook_path $search_path"
+
+# The command as typed: JSON escapes removed, surrounding spaces trimmed.
+plain=${command//\\\\/$'\001'}
+plain=${plain//\\\"/\"}
+plain=${plain//$'\001'/\\}
+plain=${plain#"${plain%%[![:space:]]*}"}
+plain=${plain%"${plain##*[![:space:]]}"}
+
+# Config: protected paths (P), commands.eval entries (E), main branch (M).
+parsed=$(awk '
+  function unquote(v) {
+    if (v ~ /^"/) { sub(/^"/, "", v); sub(/"[^"]*$/, "", v); gsub(/\\"/, "\"", v) }
+    else if (v ~ /^\047/) { sub(/^\047/, "", v); sub(/\047[^\047]*$/, "", v) }
+    else { sub(/[[:space:]]+#.*$/, "", v) }
+    sub(/[[:space:]]+$/, "", v)
+    return v
+  }
+  /^[^[:space:]#]/ { section = $0; sub(/:.*/, "", section); key = ""; next }
+  section == "protected_paths" && /^[[:space:]]*-[[:space:]]*/ {
+    v = $0; sub(/^[[:space:]]*-[[:space:]]*/, "", v); v = unquote(v)
+    if (v != "") print "P\t" v
+    next
+  }
+  section == "commands" && /^  [^[:space:]#-][^:]*:/ {
+    key = $0; sub(/^  /, "", key); sub(/:.*/, "", key); next
+  }
+  section == "commands" && key == "eval" && /run:/ {
+    v = $0; sub(/^[^r]*run:[[:space:]]*/, "", v); v = unquote(v)
+    if (v != "") print "E\t" v
+    next
+  }
+  section == "git" && /^[[:space:]]+main_branch:/ {
+    v = $0; sub(/^[[:space:]]+main_branch:[[:space:]]*/, "", v); v = unquote(v)
+    if (v != "") print "M\t" v
   }' "$config")
 
-boundary='(^|[[:space:]/\\"'"'"'=:])'
-while IFS= read -r entry; do
-  [ -n "$entry" ] || continue
-  is_dir=0
-  case "$entry" in
-    */\*\*) entry=${entry%/\*\*}; is_dir=1 ;;
-    */) entry=${entry%/}; is_dir=1 ;;
+main=main
+protected=()
+eval_entries=()
+while IFS=$'\t' read -r tag value; do
+  case $tag in
+    P) protected+=("$value") ;;
+    E) eval_entries+=("$value") ;;
+    M) main=$value ;;
   esac
-  escaped=$(printf '%s' "$entry" | sed 's/[][\.*^$()+?{}|]/\\&/g')
-  if [ "$is_dir" -eq 1 ]; then
-    pattern="${boundary}${escaped}[/\\\\]"
-  else
-    pattern="${boundary}${escaped}(\$|[^[:alnum:]_.-])"
-  fi
-  if printf '%s' "$target" | grep -Eq -- "$pattern"; then
-    block "the call touches the protected path '$entry' (spekko/config.yaml, protected_paths)"
-  fi
-done <<EOF
-$protected
-EOF
+done <<< "$parsed"
 
-[ -n "$command" ] || exit 0
+# A single hash-only command never shows the content of what it reads.
+hash_only() {
+  case $plain in
+    *[\;\&\|\<\>\`]* | *'$('* | *'${'*) return 1 ;;
+  esac
+  local words
+  set -f
+  words=($plain)
+  set +f
+  set -- "${words[@]}"
+  case $1 in
+    Get-FileHash | get-filehash) return 0 ;;
+    sha256sum) shift ;;
+    shasum) [[ $2 == -a && $3 == 256 ]] || return 1; shift 3 ;;
+    git) [[ $2 == hash-object ]] || return 1; shift 2 ;;
+    *) return 1 ;;
+  esac
+  [[ $1 == -- ]] && shift
+  (($# > 0)) || return 1
+  local argument
+  for argument in "$@"; do
+    [[ $argument == -* ]] && return 1
+  done
+  return 0
+}
+
+# An exact commands.eval entry may read protected data: the agent runs it but
+# never reads the data itself.
+exact_eval() {
+  local entry
+  for entry in "${eval_entries[@]}"; do
+    [[ $plain == "$entry" ]] && return 0
+  done
+  return 1
+}
+
+if ! [[ -n $plain ]] || ! { hash_only || exact_eval; }; then
+  boundary='(^|[[:space:]/\\"'"'"'=:])'
+  for entry in "${protected[@]}"; do
+    is_dir=0
+    case $entry in
+      */\*\*) entry=${entry%/\*\*}; is_dir=1 ;;
+      */) entry=${entry%/}; is_dir=1 ;;
+    esac
+    regex_escape "$entry"
+    if ((is_dir)); then
+      pattern="${boundary}${REPLY}[/\\\\]"
+    else
+      pattern="${boundary}${REPLY}(\$|[^[:alnum:]_.-])"
+    fi
+    if [[ $target =~ $pattern ]]; then
+      block "the call touches the protected path '$entry' (spekko/config.yaml, protected_paths)"
+    fi
+  done
+fi
+
+[[ -n $command ]] || exit 0
 
 check() {
-  if printf '%s' "$command" | grep -Eq -- "$1"; then block "$2"; fi
+  if [[ $command =~ $1 ]]; then block "$2"; fi
 }
 
 check 'git[^|;&]*[[:space:]]push[^|;&]*([[:space:]]--force|[[:space:]]-f([[:space:]]|$)|[[:space:]]\+[^[:space:]])' \
@@ -72,16 +164,20 @@ check 'git[^|;&]*[[:space:]]stash[[:space:]]+(drop|clear)' "dropping stashes dis
 check '(^|[[:space:];&|])rm[[:space:]]+-[[:alpha:]]*r' "recursive deletion is not allowed"
 check '[Rr][Ee][Mm][Oo][Vv][Ee]-[Ii][Tt][Ee][Mm][^|;&]*-[Rr][Ee][Cc][Uu][Rr][Ss][Ee]' "recursive deletion is not allowed"
 
-main=$(sed -nE 's/^[[:space:]]+main_branch:[[:space:]]*"?([^"#[:space:]]+)"?.*/\1/p' "$config" | head -n 1)
-main=${main:-main}
-current=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null)
+regex_escape "$main"
+main_pattern=$REPLY
+check "git[^|;&]*[[:space:]]push[^|;&]*[[:space:]:]${main_pattern}([[:space:]]|\$)" \
+  "pushing to '$main' is the maintainer's action; push the slice branch instead"
 
-if printf '%s' "$command" | grep -Eq -- "git[^|;&]*[[:space:]]push[^|;&]*[[:space:]:]$main([[:space:]]|\$)"; then
-  block "pushing to '$main' is the maintainer's action; push the slice branch instead"
-fi
-
-if [ "$current" = "$main" ]; then
-  if printf '%s' "$command" | grep -Eq -- 'git[^|;&]*[[:space:]](commit|merge|rebase|cherry-pick|push|revert)([[:space:]]|$)'; then
+if [[ $command =~ git[^|\;\&]*[[:space:]](commit|merge|rebase|cherry-pick|push|revert)([[:space:]]|$) ]]; then
+  current=''
+  if [[ -f $dir/.git/HEAD ]]; then
+    IFS= read -r head < "$dir/.git/HEAD"
+    [[ $head == 'ref: refs/heads/'* ]] && current=${head#ref: refs/heads/}
+  else
+    current=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null)
+  fi
+  if [[ $current == "$main" ]]; then
     block "the current branch is '$main'; create or switch to a slice or work branch first (in a separate command)"
   fi
 fi

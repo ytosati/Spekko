@@ -8,10 +8,11 @@
 
 ## Greenfield: a new project
 
-1. **Set up.** Run `/spekko:init`. It asks up to four questions (languages,
-   profile, control level and Git autonomy, critical areas, and the product
-   goal), then writes `spekko/`, the `CLAUDE.md` block and the permissions,
-   and commits them on `chore/setup-spekko`.
+1. **Set up.** Run `/spekko:init`. It proposes a preset (`study`, `product`
+   or `commercial`) and the packs it detected, asks what it could not detect
+   (languages, critical areas, the product goal), then writes `spekko/`, the
+   `CLAUDE.md` block, the permissions and, depending on the preset, a CI
+   workflow, and commits them on `chore/setup-spekko`.
 2. **Merge the setup** pull request.
 3. **First slice: the walking skeleton.** Run `/spekko:shape`. The first slice
    is the thinnest end-to-end path through the real stack (for example: one
@@ -59,6 +60,8 @@ request.
 | understand a change | `/spekko:explain S4` |
 | check coverage | `/spekko:trace` |
 | check for leaked secrets | `/spekko:sweep` |
+| check the spec structure (IDs, citations) | `bash spekko/bin/spekko-lint.sh` |
+| bring a project up to a new Spekko version | `/spekko:init upgrade` |
 
 ## Coming from a monolithic spec
 

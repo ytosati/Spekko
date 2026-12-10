@@ -9,6 +9,9 @@ vertical slices, for greenfield and brownfield projects. See `README.md` and
 - `skills/<name>/SKILL.md`: the `/spekko:<name>` skills.
 - `agents/<name>.md`: the agents (`spekko:<name>`).
 - `hooks/`: the guard hook (`hooks.json`, `guard.sh`).
+- `bin/spekko-lint.sh`: the structural check; `/spekko:init` copies it into
+  each project.
+- `reference/packs/`: optional modules; `reference/presets.md`: init presets.
 - `reference/`: rules the skills follow. A rule lives in one file there; skills
   point to it with `${CLAUDE_PLUGIN_ROOT}/reference/...` instead of repeating it.
 - `templates/`: files `/spekko:init` writes into a project.
@@ -31,9 +34,18 @@ vertical slices, for greenfield and brownfield projects. See `README.md` and
 ## Checks
 
 - `bash tests/guard_test.sh`: the guard hook's cases. Any change to
-  `hooks/guard.sh` adds or updates a case.
-- CI (`.github/workflows/checks.yml`) runs the guard tests on Linux, macOS and
-  Windows and parses every JSON file.
+  `hooks/guard.sh` adds or updates a case. The guard runs before every tool
+  call: keep the common path free of extra processes (bash regular
+  expressions, not grep or sed).
+- `bash tests/lint_test.sh`: the lint script's cases. Any change to
+  `bin/spekko-lint.sh` adds or updates a case and bumps its
+  `spekko-lint-version` line.
+- `claude plugin validate .` before every commit.
+- CI (`.github/workflows/checks.yml`) runs both suites on Linux, macOS and
+  Windows, parses every JSON file, and checks that every skill the README
+  names is committed.
+- Scripts use only bash, git, awk and POSIX tools that behave the same on
+  GNU, BSD (macOS) and Git Bash.
 
 ## Git
 

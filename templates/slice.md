@@ -14,7 +14,31 @@ Numbered steps a person runs in the running system, each with what they see.
 
 ## Spec delta
 
-Rules and acceptance criteria added or changed, with the file they live in.
+The specs are edited on this branch; this is the summary to review. Leave out
+empty groups.
+
+### ADDED
+
+- 
+
+### MODIFIED
+
+- 
+
+### REMOVED
+
+- 
+
+<!-- ai pack: datasets and prompts this slice changes.
+### Tracked artifacts
+- <id>: <old version> → <new version> — why
+-->
+
+
+## Constitution check
+
+The constitution rules this slice puts at stake and how it keeps them. An
+exception needs a reason and approval at G1.
 
 - 
 
@@ -40,6 +64,13 @@ None.
 Assumptions made during the slice, marked `[ASSUMED]`, reviewed at the demo.
 
 ## Review findings
+
+<!-- ai pack: one row per evaluation run, kept for the next slice's baseline.
+## Eval results
+
+| Run | AC | Metric | Value | Threshold | Result | Dataset version | Date |
+|---|---|---|---|---|---|---|---|
+-->
 
 ## Learnings
 

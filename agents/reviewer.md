@@ -32,6 +32,11 @@ Look for, in this order:
 6. **Scope:** work outside the slice, or built ahead for a later slice.
 7. **Structure and standards:** rules outside their layer, duplication,
    needless abstraction, comments against the code standards.
+8. **Pack checks:** the checklists the brief passes from the enabled packs.
+   For model work: prompt and retrieval changes read like code (untrusted text
+   injected into prompts, secrets in prompts, model output used without
+   validation, evaluation data leaking into prompts or training); a tracked
+   dataset or prompt changed but not listed in the slice's delta.
 
 For each finding: file and line, the risk in plain language, severity (high,
 medium, low), and how to reproduce or test it. Report only high and medium

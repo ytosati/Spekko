@@ -10,6 +10,9 @@ repeating them.
 2. `spekko/constitution.md`.
 3. Only the parts of the specs a task cites: search by ID or heading; never read
    every spec whole.
+4. For each pack under `packs:`, `${CLAUDE_PLUGIN_ROOT}/reference/packs/<pack>.md`,
+   and apply its "Steps by skill" entry for the current skill. Pass the
+   relevant pack checks to subagents in their briefs.
 
 If `spekko/config.yaml` does not exist, stop and suggest `/spekko:init`.
 
@@ -45,12 +48,28 @@ shown at gate G2 or in the pull request.
 Questions are batched: one round of up to four, each with options and the
 recommended one first.
 
-## The automatic gate
+## The automatic gates
 
-Before every commit, run the commands in `commands.test`, `commands.typecheck`
-and `commands.lint` that apply to the changed areas (all of them before the
-last commit of a slice). Never weaken, skip or delete a test to make the gate
-pass; when a test looks wrong, record it as a review finding.
+- **Fast gate**, before every commit: the commands in `commands.test`,
+  `commands.typecheck`, `commands.lint` and `commands.migrations` that apply
+  to the changed areas (all of them before the last commit of a slice).
+- **Slow gate**, at Prove and at Close only: `commands.e2e`, `commands.eval`,
+  `commands.audit`, `commands.build` and `commands.smoke`, when set. They are
+  slow or cost money, so they never run per commit.
+
+Never weaken, skip or delete a test, lower a threshold or change an evaluation
+set to make a gate pass; when a test looks wrong, record it as a review
+finding.
+
+The structural check is `bash spekko/bin/spekko-lint.sh`, or
+`bash ${CLAUDE_PLUGIN_ROOT}/bin/spekko-lint.sh .` when the project has no copy
+yet (offer `/spekko:init upgrade` to add it).
+
+## Done is the maintainer's
+
+The agent finishes a slice as `closed`: gates passed, pull request open. A
+slice is `done` only when it is merged into the main branch, which the agent
+never does; the next `/spekko:shape` records it.
 
 ## Scope
 

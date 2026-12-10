@@ -3,6 +3,56 @@
 All notable changes to Spekko. The format follows Keep a Changelog and the
 version follows Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- Packs: optional modules enabled under `packs:`; each adds steps and checks
+  only when listed.
+- `ai` pack: metric acceptance criteria
+  (`metric <name> <op> <threshold> on eval "<dataset id>"`), a slow evaluation
+  gate (`commands.eval`, at Prove and Close only, with `limits.eval_rounds`
+  and the `paid-eval` and `tracked-artifact` kinds of `control.ask_on`),
+  `demo.kind: model`, evaluation results kept in the slice file, and tracked
+  datasets and prompts.
+- `init` detects machine learning and LLM projects and proposes the `ai` pack.
+- `security`, `data` and `delivery` packs: threats as acceptance criteria and
+  audits; migrations, expand and contract and upgrade tests; container and CI
+  rules, build and smoke tests, rollback notes.
+- Presets for `init`: `study`, `product` and `commercial`.
+- `prove.explain`: the demo guide explains how each slice works.
+- Slow gate commands `e2e`, `audit`, `build` and `smoke`, fast gate command
+  `migrations`, and the `destructive-migration` and `deploy` kinds of
+  `control.ask_on`.
+- A CI workflow template with the fast and slow gates.
+- `spekko-lint`: a deterministic check of spec IDs, their citations, metric
+  criteria and open decisions; `init` copies it into each project and
+  `init upgrade` refreshes it.
+- Slice files: the spec delta grouped as ADDED, MODIFIED and REMOVED, a
+  constitution check with justified exceptions, and a consistency check at the
+  end of the shape.
+- Slice status `done`, set only after the merge: the agent finishes a slice as
+  `closed`.
+- `limits.slice_max_changed_lines`: past it, the build proposes moving the
+  remaining tasks to the next slice.
+- The method's related work: what Spekko takes from OpenSpec, GitHub Spec Kit,
+  the BMad Method and GAAI.
+
+### Fixed
+
+- `skills/build/` was missing from the repository: the Python `.gitignore`
+  template ignored every `build/` folder. CI now checks that every skill the
+  README names is committed.
+
+### Changed
+
+- Gates split into a fast gate (before every commit) and a slow gate (at Prove
+  and Close).
+- The guard hook allows a single hash-only command and an exact
+  `commands.eval` entry to name a protected path.
+- The guard hook starts no extra process on the common path: about 0.1 s per
+  tool call on Windows instead of more than 1 s.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added

@@ -80,6 +80,8 @@ em `spekko/decisions.md`. O resto é decidido quando for preciso.
 | O agente para a cada dúvida | Decide, registra e segue; as dúvidas aparecem na demo |
 | Ciclos de ajuste sem fim | No máximo duas rodadas; o resto vira próxima fatia |
 | Review só por leitura humana | Review automático por risco: área crítica tem teste antes e review próprio |
+| Fatias que só crescem | Orçamento de tamanho (`limits.slice_max_changed_lines`): passou dele, o resto vai para a próxima fatia |
+| Referência quebrada achada por gente | `spekko-lint` acha ID duplicado, inexistente ou removido em segundos, no Close e no CI |
 
 ## Os três ajustes
 
@@ -121,6 +123,67 @@ Em `spekko/config.yaml`. São independentes, e qualquer combinação funciona.
 | Rastreabilidade no fechamento | não | informa | bloqueia se faltar teste |
 | Varredura de segurança | não | se tocou área crítica | sempre |
 
+## Packs
+
+O núcleo é igual para todo projeto. O que só alguns projetos precisam vem em
+*packs*, listados em `packs:` no config. Um pack só acrescenta passos e
+verificações quando está ligado, então quem não usa não carrega peso nenhum.
+
+### Pack `ai`
+
+Para machine learning, aplicações com LLM, RAG e agentes. Comportamento de
+modelo é medido, não afirmado.
+
+- **Critério de aceite do tipo métrica.** Além do Given/When/Then:
+  `IRRIG-AC4 (IRRIG-R2): metric recall >= 0.85 on eval "harvest-2025-val"`.
+  A gramática é `metric <nome> <op> <limiar> on eval "<id do dataset>"`, e o
+  dataset precisa estar declarado em `tracked.datasets`. Uma avaliação que
+  cita o ID conta como cobertura no `trace`.
+- **Portão lento de avaliação.** `commands.eval` roda no Prove e no Close,
+  nunca a cada commit. Cada entrada diz se é paga (`paid: true`); avaliação
+  paga é perguntada antes quando `paid-eval` está em `control.ask_on`. Os
+  resultados ficam em "Eval results" no arquivo da fatia. Métrica abaixo do
+  limiar é portão falhando: até `limits.eval_rounds` tentativas, depois
+  parada obrigatória. Baixar limiar ou trocar o conjunto de avaliação é
+  mudança de spec, aprovada por você.
+- **`demo.kind: model`.** O Prove mostra a tabela antes/depois de cada
+  métrica contra o limiar, e exemplos de acerto e de erro tirados do relatório
+  da avaliação (`evals.report`), nunca do dataset.
+- **Datasets e prompts rastreáveis.** `tracked.datasets` e `tracked.prompts`
+  declaram `id`, `path` e `version`. Mudar um deles é mudar comportamento:
+  aparece no delta da fatia, o review lê o diff do prompt como código, e o
+  Close recalcula os hashes e acusa mudança não declarada.
+- **Dados sensíveis.** Datasets brutos podem ficar em `protected_paths`: o
+  agente roda o comando de avaliação, que lê os dados, mas nunca os lê. O hook
+  permite só um comando de hash isolado e o comando de avaliação exatamente
+  como está no config.
+
+Detalhes: [`reference/packs/ai.md`](../../reference/packs/ai.md).
+
+### Packs `security`, `data` e `delivery`
+
+| Pack | Para | O que acrescenta |
+|---|---|---|
+| `security` | usuários, contas, pagamentos, dados pessoais | seção "Threats" na fatia que toca área crítica, com cada abuso virando critério de aceite; `commands.audit` (dependências e segredos) no portão lento; checklist de review (autorização, injeção, XSS/CSRF, SSRF, segredos em log); `sweep` sempre que uma área crítica muda |
+| `data` | banco de dados | migração junto com cada mudança de modelo; migração aplicada nunca é editada; expand/contract para renomear ou remover com dados vivos; `commands.migrations` no portão rápido; teste de upgrade a partir da última release |
+| `delivery` | serviços e containers | imagem com base fixada, usuário não root e healthcheck; CI com portão rápido em todo push e lento em todo PR; `commands.build` e `commands.smoke` no portão lento; nota de rollback; o agente nunca faz deploy em produção |
+
+Detalhes em [`reference/packs/`](../../reference/packs/).
+
+## Presets: do projeto de estudo ao comercial
+
+O mesmo método serve para um experimento de fim de semana e para um produto
+com usuários. O `/spekko:init` propõe um preset como ponto de partida, e tudo
+pode ser ajustado depois:
+
+| Preset | Para | Combinação |
+|---|---|---|
+| `study` | estudo, cursos, experimentos | lite + auto, poucos arquivos, sem CI, e `prove.explain: true`: o guia de demo ganha uma seção "How it works" explicando o caminho pelo código e os conceitos usados |
+| `product` | produto em desenvolvimento | standard + recommended, CI oferecido |
+| `commercial` | software profissional com usuários, dados e deploy | strict + recommended, autonomia `commit`, packs `security`, `data` e `delivery`, CI escrito |
+
+Os packs detectados no projeto (por exemplo o `ai`) entram em qualquer preset.
+
 ## Instalação
 
 ```
@@ -132,8 +195,9 @@ Depois, no projeto: `/spekko:init`.
 
 ## Projeto novo (greenfield)
 
-1. `/spekko:init`: até quatro perguntas, depois cria `spekko/`, o bloco no
-   `CLAUDE.md` e as permissões, e faz commit em `chore/setup-spekko`.
+1. `/spekko:init`: propõe um preset e os packs detectados, pergunta o que não
+   conseguiu detectar, depois cria `spekko/`, o bloco no `CLAUDE.md`, as
+   permissões e, conforme o preset, o CI, e faz commit em `chore/setup-spekko`.
 2. Faça o merge do PR de setup.
 3. `/spekko:shape`: a primeira fatia é o *walking skeleton*, o caminho de ponta
    a ponta mais fino possível pela stack real, com testes e CI rodando.
@@ -229,12 +293,57 @@ spekko/
 Os IDs são estáveis: item removido vira `Removed.` e o número nunca é reusado.
 Os commits citam a tarefa no rodapé (`Refs: S4-T2`).
 
+## O arquivo da fatia
+
+- **Delta de spec em três grupos.** As specs são editadas na branch da fatia;
+  o delta é o resumo para revisar, em ADDED, MODIFIED e REMOVED, com o arquivo
+  de cada ID.
+- **Checagem da constituição.** As regras inegociáveis que a fatia coloca em
+  jogo e como ela as mantém. Exceção só com motivo e aprovação no G1,
+  registrada em `spekko/decisions.md`.
+- **Análise de consistência** no fim do Shape: toda tarefa cobre um ID, todo
+  critério novo tem tarefa, e a estrutura passa no `spekko-lint`.
+- **Construído não é concluído.** O agente termina a fatia como `closed`
+  (portões verdes, PR aberto). Ela só vira `done` quando você faz o merge, e
+  o próximo `/spekko:shape` registra isso.
+
+## spekko-lint
+
+Um script determinístico (bash, git e awk), copiado para cada projeto em
+`spekko/bin/spekko-lint.sh`, que roda no Close e no CI sem precisar do plugin
+nem de rede. Ele aponta:
+
+- ID definido duas vezes, ou com prefixo diferente do arquivo;
+- prefixo usado por duas capabilities;
+- citação, em qualquer arquivo, de ID que não existe (ID removido gera aviso);
+- critério de métrica fora da gramática, ou com conjunto de avaliação não
+  declarado;
+- `[DECIDE]` aberto em fatia já aprovada;
+- spec acima do limite de linhas (aviso).
+
+Só são checados IDs em maiúsculas com prefixo declarado nas specs, então
+tokens que não têm nada a ver com specs nunca são acusados. Para atualizar a
+cópia de um projeto: `/spekko:init upgrade`.
+
+## Referências
+
+O Spekko aproveita ideias de outros métodos spec-driven e deixa de fora o que
+traria cerimônia ou cascata de volta:
+
+| Método | Aproveitado | Deixado de fora |
+|---|---|---|
+| OpenSpec | specs por capability como fonte da verdade; delta em ADDED/MODIFIED/REMOVED; foco em brownfield | requisitos identificados por título, sem ID estável |
+| GitHub Spec Kit | constituição checada no planejamento com exceções justificadas; análise de consistência antes de construir; marcadores de esclarecimento | documentos separados de research, data model, contracts e quickstart por feature |
+| BMad Method | profundidade proporcional ao risco; suposições marcadas para uma pessoa confirmar; construído ≠ concluído; orçamento de tamanho; retrospectiva | árvore de iniciativas, épicos e histórias, e o elenco de personas |
+| GAAI | checagem estrutural determinística no CI; contexto carregado sob demanda | daemon de entrega paralela e memória em várias categorias |
+
 ## Segurança
 
 O hook de guarda do plugin roda antes das ferramentas de shell e de arquivo,
 nos projetos que usam Spekko. Ele bloqueia commit, merge e push na main, force
 push, comandos destrutivos de Git e shell, e qualquer acesso aos caminhos
-protegidos do config.
+protegidos do config. Ele leva cerca de 0,1 s por chamada, sem processos
+extras no caso comum.
 
 ## Licença
 

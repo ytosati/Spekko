@@ -28,8 +28,10 @@ adapts its process, the AI's autonomy and its Git permissions to each project.
 | Close | traceability, specs reconciled, decisions recorded, roadmap updated, pull request | `/spekko:close` |
 
 Why it is fast and still reliable: reliability comes from automatic gates
-(tests, type checks, a guard hook, an automatic review, CI), not from asking a
-person at every step. Read [the method](docs/methodology.md).
+(tests, type checks, a structural check, a guard hook, an automatic review,
+CI), not from asking a person at every step. Read [the method](docs/methodology.md),
+which also says what Spekko takes from OpenSpec, GitHub Spec Kit, the BMad
+Method and GAAI.
 
 ## Install
 
@@ -98,6 +100,19 @@ The control level can also be changed for one run with a flag:
 `/spekko:build --guided`, `/spekko:shape --auto`. Personal preferences go in
 `spekko/config.local.yaml`, which is not committed.
 
+What only some projects need comes in **packs**, enabled under `packs:`:
+
+| Pack | For |
+|---|---|
+| `ai` | machine learning, LLM apps, RAG, agents: metric acceptance criteria (`metric recall >= 0.85 on eval "val-2025"`), a slow evaluation gate, a model demo with metrics before and after, traceable datasets and prompts |
+| `security` | users, accounts, payments, personal data: threats as acceptance criteria, dependency and secret audits, a review checklist |
+| `data` | databases: migrations with every model change, expand and contract, upgrade tests |
+| `delivery` | services and containers: CI with fast and slow gates, build and smoke tests, releases and rollback |
+
+`/spekko:init` proposes a preset as the starting point: `study` (learning and
+experiments, with a demo guide that explains how each slice works), `product`,
+or `commercial` (strict, with the security, data and delivery packs and CI).
+
 More in [Getting started](docs/getting-started.md) and
 [Customization](docs/customization.md).
 
@@ -124,8 +139,15 @@ optionally, area agents and a CI workflow.
 The plugin's guard hook runs before shell and file tools in projects that use
 Spekko. It blocks commits, merges and pushes on the main branch, force-pushes,
 destructive Git and shell commands, and any access to the protected paths
-listed in the config. Merging into the main branch is always a person's
-action.
+listed in the config. Two kinds of command may name a protected path because
+they never show its content: a single hash-only command, and an exact
+evaluation command from the config. Merging into the main branch is always a
+person's action, and only the merge makes a slice done.
+
+`spekko-lint` (copied into each project as `spekko/bin/spekko-lint.sh`) checks
+the spec structure in seconds, at Close and in CI: duplicate or misplaced IDs,
+citations of IDs that do not exist or were removed, malformed metric criteria,
+and open decisions in slices already approved.
 
 ## Repository layout
 
@@ -135,10 +157,11 @@ action.
 | `skills/` | the skills (`/spekko:*`) |
 | `agents/` | the agents |
 | `hooks/` | the guard hook |
-| `reference/` | rules the skills follow: profiles, control levels, formats, git, operating rules |
+| `bin/` | `spekko-lint.sh`, the structural check |
+| `reference/` | rules the skills follow: profiles, control levels, formats, git, operating rules, packs |
 | `templates/` | files `/spekko:init` writes into a project |
 | `docs/` | the method and guides |
-| `tests/` | tests of the guard hook |
+| `tests/` | tests of the guard hook and of the lint script |
 
 ## License
 
