@@ -1,0 +1,46 @@
+# Checks the plugin on every push and pull request: the guard hook's tests on
+# Linux, macOS and Windows (Git Bash), and that every JSON file parses.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Guard hook (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Guard tests
+        shell: bash
+        run: bash tests/guard_test.sh
+
+  manifests:
+    name: Manifests and JSON files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Parse every JSON file
+        run: |
+          find . -name '*.json' -not -path './.git/*' -print0 |
+            xargs -0 -n1 sh -c 'python3 -m json.tool "$0" > /dev/null || { echo "invalid JSON: $0"; exit 1; }'
+      - name: Every skill and agent has a name and a description
+        run: |
+          status=0
+          for f in skills/*/SKILL.md agents/*.md; do
+            head -n 12 "$f" | grep -q '^name: ' || { echo "missing name: $f"; status=1; }
+            head -n 12 "$f" | grep -q '^description: ' || { echo "missing description: $f"; status=1; }
+          done
+          exit $status
