@@ -139,3 +139,7 @@ action.
 | `templates/` | files `/spekko:init` writes into a project |
 | `docs/` | the method and guides |
 | `tests/` | tests of the guard hook |
+
+## License
+
+[MIT](LICENSE)

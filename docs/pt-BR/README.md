@@ -235,3 +235,7 @@ O hook de guarda do plugin roda antes das ferramentas de shell e de arquivo,
 nos projetos que usam Spekko. Ele bloqueia commit, merge e push na main, force
 push, comandos destrutivos de Git e shell, e qualquer acesso aos caminhos
 protegidos do config.
+
+## Licença
+
+[MIT](../../LICENSE)
