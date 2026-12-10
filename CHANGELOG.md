@@ -5,6 +5,8 @@ version follows Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-10
+
 ### Added
 
 - `spekko_version` in `spekko/config.yaml`: the plugin version that set up
