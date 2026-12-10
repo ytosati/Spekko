@@ -1,8 +1,4 @@
-<p align="center">
-  <img src="../../assets/logo.png" alt="Logo do Spekko: uma lagartixa feita de cubos" width="140">
-</p>
-
-# Spekko: guia em português
+# <img src="../../assets/logo.png" alt="" width="36" align="top"> Spekko: guia em português
 
 > **Começando agora?** Veja os [exemplos](exemplos.md): um quick start e
 > projetos greenfield e brownfield de vários tipos, do estudo ao comercial.
