@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # spekko-lint: checks the structure of a Spekko project - spec IDs, their
-# citations in code, tests and slices, metric criteria, and open decisions in
-# slices that are already approved. Needs bash, git and awk.
+# citations in code, tests and slices, metric criteria, open decisions in
+# slices that are already approved, and the milestones slices name. Needs bash,
+# git and awk.
 #
 # Usage: bash spekko-lint.sh [project root]
 # Exit: 0 clean or warnings only, 1 errors, 2 not a Spekko project.
 #
-# spekko-lint-version: 0.2.0
+# spekko-lint-version: 0.3.0
 
 root=${1:-.}
 cd "$root" 2> /dev/null || { echo "spekko-lint: cannot open $root" >&2; exit 2; }
@@ -21,6 +22,8 @@ while IFS= read -r file; do
     spekko/slices/*.md) slices+=("$file") ;;
   esac
 done < <(git ls-files --cached --others --exclude-standard -- spekko/specs spekko/slices | sort -u)
+roadmap=()
+[[ -f spekko/roadmap.md ]] && roadmap=(spekko/roadmap.md)
 
 # Every uppercase ID-like token in tracked and new files; awk keeps only the
 # prefixes the specs declare, so unrelated tokens are never reported.
@@ -35,6 +38,7 @@ awk -v cfg=spekko/config.yaml -v cites="$citations" '
   FNR == 1 {
     if (FILENAME == cfg) kind = "config"
     else if (FILENAME == cites) kind = "cites"
+    else if (FILENAME == "spekko/roadmap.md") { kind = "roadmap"; has_roadmap = 1; msect = 0 }
     else if (FILENAME ~ /^spekko\/slices\//) { kind = "slice"; status = "" }
     else {
       kind = "spec"; fileprefix = ""
@@ -84,7 +88,17 @@ awk -v cfg=spekko/config.yaml -v cites="$citations" '
     next
   }
 
+  kind == "roadmap" {
+    if ($0 ~ /^## /) msect = ($0 ~ /^## Milestones/)
+    else if (msect && match($0, /^- M[0-9]+/)) milestones[substr($0, 3, RLENGTH - 2)] = 1
+    next
+  }
+
   kind == "slice" {
+    if (match($0, /Milestone:[[:space:]]*M[0-9]+/)) {
+      m = substr($0, RSTART, RLENGTH); sub(/^Milestone:[[:space:]]*/, "", m)
+      named[FILENAME ":" FNR] = m
+    }
     if ($0 ~ /^Status:[[:space:]]*[a-z]/) { s = $0; sub(/^Status:[[:space:]]*/, "", s); sub(/[^a-z].*$/, "", s); status = s }
     if (index($0, "[DECIDE]") > 0 && status ~ /^(approved|building|proving|closed|done)$/)
       err(FILENAME ":" FNR, "open [DECIDE] in a slice whose status is " status)
@@ -102,10 +116,13 @@ awk -v cfg=spekko/config.yaml -v cites="$citations" '
   }
 
   END {
+    if (has_roadmap)
+      for (loc in named)
+        if (!(named[loc] in milestones)) err(loc, "milestone " named[loc] " is not listed under \"Milestones\" in spekko/roadmap.md")
     if (max_lines == 0) max_lines = 300
     for (f in speclines)
       if (speclines[f] > max_lines) warn(f, speclines[f] " lines, over limits.spec_max_lines (" max_lines "): split it into a folder")
     printf "spekko-lint: %d error(s), %d warning(s)\n", errors, warnings
     exit (errors > 0) ? 1 : 0
   }
-' spekko/config.yaml "${specs[@]}" "${slices[@]}" "$citations"
+' spekko/config.yaml "${roadmap[@]}" "${specs[@]}" "${slices[@]}" "$citations"

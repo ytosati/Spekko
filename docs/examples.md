@@ -59,14 +59,16 @@ Because the tutorial is on, it ends with a short tour:
 ```
 Tutorial
 - Created: spekko/product.md (goal and scope), constitution.md (rules that never bend),
-  roadmap.md (Now / Next / Later / Done), config.yaml (how Spekko works here) …
+  roadmap.md (milestones, Now / Next / Later / Done), config.yaml (how Spekko works here) …
 - Read first: product.md and constitution.md. Correct anything that is off.
 - The loop: Shape ▸ G1 · Build · Prove · G2 · Close
 - Next: merge the setup pull request, then run /spekko:shape. The first slice is a
   walking skeleton: POST /links returns a code, GET /<code> redirects.
 ```
 
-Merge it. The roadmap now has one item in "Next": `S1 Walking skeleton`.
+Merge it. The roadmap now has its first milestone, `M1 Short links — active —
+exit: a person shortens a link and the short link redirects`, and one item in
+"Next": `S1 Walking skeleton (M1)`.
 
 ### 2. Shape the first slice
 
@@ -158,7 +160,12 @@ When it is right:
 The specs are reconciled with what was built, the tests are traced to their
 IDs, `spekko-lint` checks the structure, the roadmap moves S1 forward, and the
 pull request is opened. Merge it. The next `/spekko:shape` records S1 as done
-and proposes S2.
+and proposes S2, the next step toward M1.
+
+The walking skeleton touches every layer at once, so its shape may have
+carried its own budget: `Budget: 900 lines — first route, storage, CI and
+test setup in one slice`, approved at G1 like the rest of the plan. Later
+slices stay under the default 600 reviewable lines (lockfiles do not count).
 
 ---
 

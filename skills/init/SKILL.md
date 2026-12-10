@@ -12,7 +12,7 @@ the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
 ## 1. Look before asking
 
 1. If `spekko/config.yaml` exists, stop: offer `/spekko:status`, or a re-run of
-   a single step (permissions, agents, CI) on request. Never overwrite spekko
+   a single step (the CLAUDE.md block, permissions, agents, CI) on request. Never overwrite spekko
    files. With `upgrade` as argument, refresh only `spekko/bin/spekko-lint.sh`
    from the plugin, add config keys the project lacks (as comments with their
    defaults, never changing existing values), list what changed, and commit on
@@ -100,10 +100,12 @@ Also create the empty folders `spekko/specs/` and `spekko/slices/` (with a
 CI needs neither the plugin nor the network.
 
 Roadmap seed:
-- greenfield: Next = `S1 Walking skeleton`: the thinnest end-to-end path
-  through the real stack, with the gate commands and CI running;
-- brownfield: Next = `/spekko:map` and then the first change the maintainer
-  wants.
+- greenfield: Milestones = `M1 <first usable version> — active`, with an exit
+  criterion taken from the goal (what a person can do when it is reached);
+  Next = `S1 Walking skeleton (M1)`: the thinnest end-to-end path through the
+  real stack, with the gate commands and CI running;
+- brownfield: Milestones = `None yet.`; Next = `/spekko:map` and then the
+  first change the maintainer wants.
 
 ## 4. Wire Claude Code
 

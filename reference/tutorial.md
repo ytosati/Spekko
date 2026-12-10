@@ -21,7 +21,7 @@ committed, so each person chooses for themselves. `/spekko:init` offers it.
    what this skill does now, and when it will stop for the maintainer.
 2. **Terms.** The first time a run uses a Spekko term (a rule or criterion
    ID, a lane, a gate, the fast or slow gate, `[DECIDE]`, `[ASSUMED]`,
-   `[AS-IS]`, `closed`, `done`), explain it in a few words in parentheses,
+   `[AS-IS]`, `closed`, `done`, a milestone, the size budget), explain it in a few words in parentheses,
    once per run.
 3. **Questions and gates.** With each question, one line on why it is asked
    and what each answer leads to.
@@ -41,7 +41,7 @@ committed, so each person chooses for themselves. `/spekko:init` offers it.
 | `shape` | How to read the slice file section by section; what to check at G1 (the demo, the spec delta, the `[DECIDE]` and `[ASSUMED]` lines, the tasks); how to correct the plan in plain words. |
 | `build` | What happens while lanes run; how to follow the demo guide; how to answer an `[ASSUMED]` (keep or change); how to send notes in one batch with `/spekko:adjust`. |
 | `adjust` | How the notes were classified, and why some went to the roadmap instead. |
-| `close` | What reconciling the specs means; where the decisions went; what to check in the pull request; that only the merge makes the slice done, and what the next `/spekko:shape` will do. |
+| `close` | What reconciling the specs means; where the decisions went; what to check in the pull request; that only the merge makes the slice done, and what the next `/spekko:shape` will do. When a milestone is met, what its demo and retrospective are for. |
 | `quick` | Why this change did not need a slice, and when one would. |
 | `status` | What each line of the report means. |
 | `spec`, `trace`, `explain`, `sweep`, `commit` | When this skill is the right tool, and what to do with its result. |
@@ -53,7 +53,8 @@ into close) and that the demo guide arrives in the pull request.
 
 Pick one when it fits the moment:
 
-- `/spekko:status` says where things stand and the next command.
+- `/spekko:status` says where things stand, the milestone's progress, and the
+  next command.
 - `--guided` or `--auto` changes the control level for one run.
 - `/spekko:quick` handles small fixes without a slice.
 - `/spekko:explain S<n>` walks through what a slice changed.

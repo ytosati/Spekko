@@ -67,6 +67,26 @@ planejamento usa três horizontes:
 | Próximo | uma ou duas fatias: objetivo e demo em uma linha | `spekko/roadmap.md` |
 | Depois | lista de ideias, uma linha cada | `spekko/roadmap.md` |
 
+Acima dos horizontes ficam as **milestones** (opcionais): cada uma agrupa as
+fatias que levam a um objetivo, com um critério de saída que uma pessoa
+consegue conferir de ponta a ponta ("todo card salvo mostra uma arte feita
+para ele"). Só uma fica ativa por vez: as fatias dela ocupam o Agora e o
+Próximo, e as milestones seguintes ficam numa linha. O `/spekko:status`
+mostra o progresso (por exemplo, 2 de 4 fatias). Quando fecha a fatia que
+cumpre o critério, o close acrescenta uma demo da milestone inteira e uma
+retrospectiva curta, e sugere uma tag de release. É um objetivo com saída,
+não uma árvore de épicos e histórias.
+
+```markdown
+## Milestones
+- M1 First card — done (2026-11-29) — exit: a person creates and saves a card
+- M2 Cards with art — active — exit: every saved card shows art made for it
+## Now
+- S5 Art prompt (M2) — building
+## Next
+- S6 Art storage (M2) — demo: the art survives a restart
+```
+
 Decisões de arquitetura caras de mudar (modelo de dados, formatos gravados,
 contratos públicos) são tomadas na primeira fatia que as exercita e registradas
 em `spekko/decisions.md`. O resto é decidido quando for preciso.
@@ -83,7 +103,8 @@ em `spekko/decisions.md`. O resto é decidido quando for preciso.
 | O agente para a cada dúvida | Decide, registra e segue; as dúvidas aparecem na demo |
 | Ciclos de ajuste sem fim | No máximo duas rodadas; o resto vira próxima fatia |
 | Review só por leitura humana | Review automático por risco: área crítica tem teste antes e review próprio |
-| Fatias que só crescem | Orçamento de tamanho (`limits.slice_max_changed_lines`): passou dele, o resto vai para a próxima fatia |
+| Fatias que só crescem | Orçamento de linhas revisáveis (`limits.slice_max_changed_lines`; lockfiles, snapshots e código gerado não contam). Fatia que não dá para diminuir sem perder a demo declara o próprio orçamento no G1; passou do orçamento, o build pergunta antes de mover as lanes restantes para a próxima fatia |
+| Muitas fatias soltas, sem noção de progresso | Milestones opcionais agrupam fatias em torno de um objetivo com critério de saída; o `/spekko:status` mostra o andamento |
 | Referência quebrada achada por gente | `spekko-lint` acha ID duplicado, inexistente ou removido em segundos, no Close e no CI |
 
 ## Setup claro e modo tutorial
@@ -119,6 +140,15 @@ O tutorial só acrescenta explicações: não muda o que as skills fazem e não
 escreve nada no repositório. É pessoal (cada pessoa liga para si). Quando a
 sua primeira fatia fecha, o Spekko oferece desligar. Detalhes em
 [`reference/tutorial.md`](../../reference/tutorial.md).
+
+## Pode chamar de Spekko
+
+Num projeto com Spekko, o agente principal da sessão se chama **Spekko**
+(está no bloco do `CLAUDE.md`). Dá para falar com ele pelo nome: "Spekko, o
+que vem agora?". Quando o pedido corresponde a um comando, ele roda o comando
+ou diz qual é. Os subagentes mantêm o nome do papel (`spekko:qa`,
+`spekko:reviewer`…). Projetos que já usam o Spekko ganham isso pedindo ao
+`/spekko:init` para reescrever o bloco do `CLAUDE.md`.
 
 ## Os três ajustes
 
@@ -284,8 +314,9 @@ o PR.
 1. `/spekko:init` mantendo os arquivos atuais.
 2. `/spekko:spec split <arquivo>`: as regras vão para uma spec por capability,
    com uma tabela de IDs antigos → novos em `spekko/decisions.md`.
-3. As tarefas abertas viram roadmap: a milestone atual vira "Now", a próxima
-   vira "Next" e o resto vira "Later", uma linha cada.
+3. As tarefas abertas viram roadmap: cada milestone ou fase vira uma
+   milestone do roadmap, a atual ativa com as tarefas abertas como fatias em
+   "Next", e o resto uma linha cada.
 
 ## Skills
 
@@ -299,7 +330,7 @@ o PR.
 | `/spekko:close` | fecha a fatia, registra o aprendizado e abre o PR |
 | `/spekko:quick` | via rápida para correções pequenas fora de fatias |
 | `/spekko:spec` | escreve, muda ou divide specs fora do ciclo |
-| `/spekko:status` | onde estamos e qual é a próxima ação |
+| `/spekko:status` | onde estamos, o progresso da milestone e qual é a próxima ação |
 | `/spekko:trace` | cobertura regra → teste → código, derivada do código |
 | `/spekko:explain` | explica um diff, uma tarefa ou uma fatia |
 | `/spekko:sweep` | varredura de segredos e de áreas críticas |
@@ -329,7 +360,7 @@ spekko/
   constitution.md      regras inegociáveis e a stack
   product.md           objetivo, escopo e capabilities
   context.md           o sistema existente (brownfield)
-  roadmap.md           Now / Next / Later / Done
+  roadmap.md           Milestones / Now / Next / Later / Done
   decisions.md         por que proteções e convenções existem
   standards/           padrões de código e de git
   specs/               uma spec por capability
@@ -344,6 +375,7 @@ spekko/
 | Critério de aceite | `<PREFIXO>-AC<n>` | `AUTH-AC7` |
 | Fatia | `S<n>` | `S4` |
 | Tarefa | `S<n>-T<m>` | `S4-T2` |
+| Milestone (opcional) | `M<n>` | `M2` |
 
 Os IDs são estáveis: item removido vira `Removed.` e o número nunca é reusado.
 Os commits citam a tarefa no rodapé (`Refs: S4-T2`).
@@ -358,6 +390,13 @@ Os commits citam a tarefa no rodapé (`Refs: S4-T2`).
   registrada em `spekko/decisions.md`.
 - **Análise de consistência** no fim do Shape: toda tarefa cobre um ID, todo
   critério novo tem tarefa, e a estrutura passa no `spekko-lint`.
+- **Milestone e orçamento.** O cabeçalho diz a milestone da fatia
+  (`Milestone: M2`, ou `none`). Quando a fatia não dá para ser menor sem
+  perder a demo (o walking skeleton, um scaffolding), o shape escreve
+  `Budget: 1400 lines — <motivo>` e pergunta no G1. O tamanho conta só
+  linhas revisáveis (`limits.size_exclude` tira lockfiles, snapshots e código
+  gerado). O build mede depois de cada lane, nunca divide uma tarefa nem um
+  arquivo e, passando do orçamento, pergunta antes de mover o resto.
 - **Construído não é concluído.** O agente termina a fatia como `closed`
   (portões verdes, PR aberto). Ela só vira `done` quando você faz o merge, e
   o próximo `/spekko:shape` registra isso.
@@ -374,6 +413,7 @@ nem de rede. Ele aponta:
 - critério de métrica fora da gramática, ou com conjunto de avaliação não
   declarado;
 - `[DECIDE]` aberto em fatia já aprovada;
+- fatia que cita uma milestone que o roadmap não lista;
 - spec acima do limite de linhas (aviso).
 
 Só são checados IDs em maiúsculas com prefixo declarado nas specs, então
