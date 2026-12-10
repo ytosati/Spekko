@@ -51,7 +51,8 @@ Close the slice in "Now" (or $ARGUMENTS). Follow
 1. Commit (`docs(spec): close S<n> <name>`, `Refs: S<n>`) and push per
    autonomy.
 2. Open the pull request into the main branch (strict and standard; optional
-   in lite) with the body from the git reference. When the slice ran at
+   in lite) with the body from the git reference; without a remote, the merge
+   hand-off of that reference instead. When the slice ran at
    control level `auto`, the body also carries the demo guide and every
    `[ASSUMED]` decision, since the pull request is where the maintainer sees
    them first.

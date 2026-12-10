@@ -64,3 +64,36 @@ The guard hook blocks commits, merges and pushes on the main branch.
 Title in the commit format. Body: what and why, the slice and its capability
 IDs, how to run the demo, the decisions taken (`[ASSUMED]`), and the risks.
 Use `gh pr create` when available; otherwise give the compare URL.
+
+## Without a remote
+
+When `git remote` lists nothing, the project lives only on this computer.
+Nothing needs configuring: it is checked each time, and everything else works
+the same.
+
+- Nothing is fetched, pulled or pushed: "push per autonomy" does nothing, and
+  a slice branch starts from the local main branch.
+- There is no pull request. Where a skill would open one, it hands over
+  instead: the body it would have written goes into the report, followed by
+  the commands that merge the branch, with the real names, ready to copy, to
+  run in a terminal opened in the project folder:
+
+  ```
+  git switch main
+  git merge --no-ff slice/s4-name
+  ```
+
+  Merging stays the maintainer's action. A slice is `done` once its branch
+  is merged into the main branch, checked with `git branch --merged`.
+- At control level `auto`, the demo guide and the `[ASSUMED]` decisions that
+  would go into the pull request go into the report.
+- CI does not run until there is a remote.
+- The work exists only on this disk. Say so once, at setup and when the
+  first slice closes, with how to connect a remote later: create an empty
+  repository at a host such as GitHub, then
+  `git remote add origin <url>` and `git push -u origin main`. Pull requests
+  are used from then on. Creating the account or the repository is the
+  maintainer's action; run `gh repo create` only when they ask.
+
+With the simplified experience, the hand-off says "keep this version" rather
+than "merge", and explains the two commands in one line each.

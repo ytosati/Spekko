@@ -16,8 +16,8 @@ the first "Next" item of `spekko/roadmap.md`.
 1. `git status`: clean tree. If a slice is in "Now" and not closed, stop and
    say so (offer `/spekko:build` or `/spekko:close`).
 2. Built is not done. For each slice with status `closed`, check whether its
-   branch is merged into the main branch (`git branch --merged <main>` after a
-   fetch, or the pull request state). Merged: set it to `done` and move it to
+   branch is merged into the main branch (`git branch --merged <main>`, after a
+   fetch when there is a remote, or the pull request state). Merged: set it to `done` and move it to
    "Done" in the roadmap, in this shape's commit. Not merged: say so; the new
    slice may still start, from the main branch as it is.
 3. Read `spekko/product.md`, the roadmap, and the specs of the capabilities the

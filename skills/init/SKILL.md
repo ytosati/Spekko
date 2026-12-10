@@ -18,7 +18,11 @@ the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
    defaults, never changing existing values), list what changed, and commit on
    `chore/upgrade-spekko`.
 2. `git status`: a repository is required and the working tree must be clean.
-   If there is no repository, offer `git init`.
+   If there is no repository, offer `git init`. Commits need a name and an
+   email (`git config user.name`, `git config user.email`): when either is
+   missing, ask for them and set them for this repository only. Note whether
+   there is a remote (`git remote`); without one, Spekko works locally (the
+   git reference, "Without a remote").
 3. Detect the kind: **brownfield** when the repository has source files beyond
    documentation and configuration, otherwise **greenfield**. An argument wins.
 4. Detect what you can without asking: languages and frameworks (manifest
@@ -155,5 +159,7 @@ The guard hook ships with the plugin; it acts only in projects that have
 3. Commit the setup on a branch `chore/setup-spekko` following
    `${CLAUDE_PLUGIN_ROOT}/reference/git.md` (`chore(spekko): set up the
    spec-driven workflow`), push it per autonomy, and propose the pull request.
+   Without a remote: the merge hand-off of the git reference, and the note
+   that the work lives only on this computer.
 
 Report in the conversation language.

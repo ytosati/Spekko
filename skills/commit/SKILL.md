@@ -17,7 +17,8 @@ Commit the current changes for $ARGUMENTS, following
 5. Message in the artifact language, with `Refs:` (the task, the slice, or
    none for work outside slices). Stage the listed files by name and commit;
    with autonomy `ask`, show the message and the files first and wait.
-6. Push per autonomy. Show `git log -1 --stat`.
+6. Push per autonomy (nothing to push without a remote). Show
+   `git log -1 --stat`.
 
 When `tutorial: true` is set in `spekko/config.local.yaml` or
 `spekko/config.yaml`, also follow `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.
