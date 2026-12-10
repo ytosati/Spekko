@@ -6,7 +6,7 @@ the project are added to any preset.
 
 | Preset | For | profile | control | autonomy | packs | Also |
 |---|---|---|---|---|---|---|
-| `study` | learning, experiments, personal projects | `lite` | `auto` | `push` | as detected | `prove.explain: true`; no CI, no area agents, no `decisions.md` until the first decision |
+| `personal` | personal projects, learning, small tools | `lite` | `recommended` | `push` | as detected | `prove.explain: true`; no CI, no area agents, no `decisions.md` until the first decision |
 | `product` | products under active development | `standard` | `recommended` | `push` | as detected | CI offered |
 | `commercial` | professional software with users, data and deploys | `strict` | `recommended` | `commit` | `security`, `data`, `delivery`, plus detected | CI written; branch protection recommended; `paid-eval`, `deploy` and `destructive-migration` in `control.ask_on` |
 
@@ -14,9 +14,19 @@ the project are added to any preset.
 
 - `commercial` when the project has two or more of: authentication or
   payments, a database with migrations, containers or deploy workflows.
-- `study` when the repository is small and has no CI, no deploy files and no
-  database, or when the maintainer says it is for learning.
+- `personal` when the repository is small and has no CI, no deploy files and
+  no database, when the maintainer says it is for themselves or for
+  learning, or when they choose the simplified experience.
 - `product` otherwise.
+
+## With the simplified experience
+
+`personal` and the simplified experience ([`experience.md`](experience.md))
+fit together: someone who has never worked on a software project can build
+something small, and it is still far safer than asking an AI for code and
+hoping it works: there is always a short plan to agree on, tests that check
+the result, a demo to try, and a history in Git to go back to. Each works
+without the other.
 
 ## `prove.explain`
 
@@ -33,7 +43,7 @@ someone new to Spekko.
 
 | Preset | In plain words | Choose it when | Not when |
 |---|---|---|---|
-| `study` | Spekko stays out of the way: little process, the agent runs whole slices on its own, and each demo explains how the code works. | learning, a course, an experiment, a personal tool, a hackathon | other people depend on it, or it holds real users' data |
+| `personal` | The lightest way to work: you agree on a short plan, the agent builds it, and you try the result before it is kept. Each demo explains how it works. | something for yourself: a small tool, a game, a site, a course project, an experiment | other people depend on it, or it holds real users' data |
 | `product` | Balanced: the agent follows its own recommendations, stops for your approval of each plan and each demo, and writes tests first in critical areas. | a product under development, alone or in a team | you only want to learn (it is more than you need), or it handles payments or personal data in production |
 | `commercial` | Strict: more checks per slice, security, data and delivery rules, CI required, and the agent commits but asks before each push. | software with users, payments, personal data, deploys or contracts | an early prototype (it slows you down) |
 

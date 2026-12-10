@@ -19,7 +19,17 @@ version follows Semantic Versioning.
 - `security`, `data` and `delivery` packs: threats as acceptance criteria and
   audits; migrations, expand and contract and upgrade tests; container and CI
   rules, build and smoke tests, rollback notes.
-- Presets for `init`: `study`, `product` and `commercial`.
+- Presets for `init`: `personal`, `product` and `commercial`. `personal` is
+  the lightest (`lite`, `recommended`).
+- Two experiences, chosen first in `init` and kept per person in
+  `config.local.yaml`: `complete`, and `simplified`, a setup of one or two
+  questions and a conversation in everyday words with no code and Git done
+  quietly. A simplified experience can keep `git`, `code` or `advanced` in
+  full. The method is the same in both.
+- Local mode: without a remote, Spekko commits locally, skips pushes and pull
+  requests, and hands over a finished slice with the two merge commands ready
+  to copy. `init` creates the repository and sets the commit name and email
+  when missing.
 - `prove.explain`: the demo guide explains how each slice works.
 - Slow gate commands `e2e`, `audit`, `build` and `smoke`, fast gate command
   `migrations`, and the `destructive-migration` and `deploy` kinds of

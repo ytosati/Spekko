@@ -15,6 +15,12 @@ repeating them.
    relevant pack checks to subagents in their briefs.
 5. When `tutorial: true` is set, [`tutorial.md`](tutorial.md): explain the
    step as it says. Subagents never get tutorial instructions.
+6. When `experience.version: simplified` is set,
+   [`experience.md`](experience.md): ask and say only what it says, keeping
+   the parts listed under `experience.keep`. Subagents work as usual.
+6. When `experience.version: simplified` is set,
+   [`experience.md`](experience.md): ask and say only what it says, keeping
+   the parts listed under `experience.keep`. Subagents work as usual.
 
 If `spekko/config.yaml` does not exist, stop and suggest `/spekko:init`.
 

@@ -7,7 +7,11 @@ Full walkthroughs for different kinds of project are in
 
 - Claude Code with the Spekko plugin installed (see the README).
 - A Git repository with a clean working tree. On a new project, an empty
-  repository is enough.
+  repository is enough, and `/spekko:init` can create it.
+- A GitHub account (or another Git host) is optional. Without a remote,
+  Spekko works locally: instead of a pull request, it gives you the two
+  commands that keep a finished slice, ready to copy. Connect a remote
+  whenever you like.
 
 ## Tutorial mode
 
@@ -19,9 +23,27 @@ nothing in what the skills do, and it is personal: each person turns it on
 for themselves. After your first slice is closed, Spekko offers to turn it
 off. Details: [`reference/tutorial.md`](../reference/tutorial.md).
 
+## Simplified or complete
+
+The first question of `/spekko:init` is the version
+([`reference/experience.md`](../reference/experience.md)):
+
+- **complete**: every option explained and asked, and the full detail while
+  working (code, file names, rule IDs, Git);
+- **simplified**: a setup of one or two questions, and a conversation about
+  what the product does: everyday words, no code unless you keep it, every
+  command ready to copy, and, when the next step is yours, what to click or
+  type. Spekko still plans, tests, shows a demo and keeps every version in
+  Git.
+
+The simplified version can keep parts of the complete one: `git` (branches,
+commits and pull requests, explained), `code`, and `advanced` (the setup
+questions on preset, critical areas, packs, CI and control). The choice is
+personal and can be changed at any time.
+
 ## Greenfield: a new project
 
-1. **Set up.** Run `/spekko:init`. It proposes a preset (`study`, `product`
+1. **Set up.** Run `/spekko:init`. It proposes a preset (`personal`, `product`
    or `commercial`) and the packs it detected, explaining each option in
    plain words before it asks, then asks what it could not detect (critical
    areas, the product goal) and whether to turn on the tutorial. It writes

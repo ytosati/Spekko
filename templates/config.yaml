@@ -7,7 +7,7 @@ spekko: 1
 project:
   name: "{{PROJECT_NAME}}"
   kind: {{KIND}}            # greenfield | brownfield
-  preset: {{PRESET}}        # study | product | commercial (the starting point; values below rule)
+  preset: {{PRESET}}        # personal | product | commercial (the starting point; values below rule)
 
 profile: standard           # lite | standard | strict
 

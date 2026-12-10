@@ -32,5 +32,6 @@ Otherwise say why and offer `/spekko:shape`.
    the rule ID when there is one.
 4. Make the change, run the gate for the touched areas (at most
    `limits.fix_rounds` rounds), commit and push per autonomy.
-5. Open the pull request (or propose it with autonomy below `push`).
+5. Open the pull request (or propose it with autonomy below `push`); without
+   a remote, the merge hand-off of the git reference.
 6. Report in two or three lines: what changed, the test, the PR.

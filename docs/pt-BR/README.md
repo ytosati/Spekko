@@ -107,6 +107,35 @@ em `spekko/decisions.md`. O resto é decidido quando for preciso.
 | Muitas fatias soltas, sem noção de progresso | Milestones opcionais agrupam fatias em torno de um objetivo com critério de saída; o `/spekko:status` mostra o andamento |
 | Referência quebrada achada por gente | `spekko-lint` acha ID duplicado, inexistente ou removido em segundos, no Close e no CI |
 
+## Versão simplificada ou completa
+
+A primeira pergunta do `/spekko:init` é a versão
+([`experience.md`](../../reference/experience.md)). É uma escolha pessoal,
+salva em `spekko/config.local.yaml`, e dá para trocar a qualquer momento.
+
+| Versão | O que faz | Escolha quando |
+|---|---|---|
+| `complete` (padrão) | explica e pergunta todas as opções no setup, e mostra todo o detalhe no trabalho: código, nomes de arquivo, IDs, Git, saída dos testes | você quer acompanhar e conduzir cada parte |
+| `simplified` | setup de uma ou duas perguntas, e uma conversa sobre o que o produto faz, não sobre como o código faz: palavras do dia a dia, sem código, todo comando pronto para copiar e, quando a vez é sua, o que clicar ou digitar | você quer focar no resultado, ou projetos de software são novidade para você |
+
+A versão simplificada é personalizável. Dá para manter partes da completa:
+
+| Item | Mantém |
+|---|---|
+| `git` | branches, commits e pull requests pelo nome, cada um explicado na primeira vez |
+| `code` | código, nomes de arquivo e diffs nas respostas |
+| `advanced` | no setup, as perguntas de preset, áreas críticas, packs, CI e controle; no trabalho, os comandos avançados quando fizerem sentido |
+
+Na simplificada sem `advanced`, o setup usa o preset recomendado, os packs e
+as áreas críticas detectados e os padrões, e lista tudo no resumo. A única
+exceção: se o projeto parece comercial (usuários reais, dados), ele pergunta o
+preset.
+
+O método é o mesmo nas duas versões: plano curto que você aprova, testes que
+conferem o resultado, uma demo para você experimentar e um histórico no Git
+para voltar atrás. Por isso, mesmo a simplificada é muito melhor do que pedir
+código à IA e torcer.
+
 ## Setup claro e modo tutorial
 
 O `/spekko:init` foi feito para quem nunca usou o Spekko:
@@ -117,7 +146,7 @@ O `/spekko:init` foi feito para quem nunca usou o Spekko:
   quando escolher. A recomendação vem primeiro, com o motivo tirado do que
   ele detectou ("recomendado: product, porque o repositório tem testes e CI
   mas nenhum arquivo de deploy");
-- antes do preset, mostra uma tabela comparando `study`, `product` e
+- antes do preset, mostra uma tabela comparando `personal`, `product` e
   `commercial`. A opção **custom** pergunta perfil, controle e autonomia do
   Git um por um, cada um com sua própria tabela;
 - os textos vêm das tabelas "Choosing" de [`presets.md`](../../reference/presets.md),
@@ -249,7 +278,7 @@ Detalhes: [`reference/packs/ai.md`](../../reference/packs/ai.md).
 
 Detalhes em [`reference/packs/`](../../reference/packs/).
 
-## Presets: do projeto de estudo ao comercial
+## Presets: do projeto pessoal ao comercial
 
 O mesmo método serve para um experimento de fim de semana e para um produto
 com usuários. O `/spekko:init` propõe um preset como ponto de partida, e tudo
@@ -257,7 +286,7 @@ pode ser ajustado depois:
 
 | Preset | Para | Combinação |
 |---|---|---|
-| `study` | estudo, cursos, experimentos | lite + auto, poucos arquivos, sem CI, e `prove.explain: true`: o guia de demo ganha uma seção "How it works" explicando o caminho pelo código e os conceitos usados |
+| `personal` | projetos pessoais, estudo, ferramentas pequenas | lite + recommended, poucos arquivos, sem CI, e `prove.explain: true`: o guia de demo ganha uma seção "How it works" explicando como a fatia funciona. Combina com a versão simplificada |
 | `product` | produto em desenvolvimento | standard + recommended, CI oferecido |
 | `commercial` | software profissional com usuários, dados e deploy | strict + recommended, autonomia `commit`, packs `security`, `data` e `delivery`, CI escrito |
 
@@ -272,6 +301,21 @@ claude plugin install spekko@spekko
 
 Depois, no projeto: `/spekko:init`. Para compartilhar com todo mundo que
 trabalha no projeto, instale com `--scope project`.
+
+**GitHub é opcional.** Sem um remote, o Spekko trabalha localmente: faz os
+commits, pula push e pull request e, quando uma fatia fecha, te dá os dois
+comandos que guardam a versão na branch principal, prontos para copiar:
+
+```
+git switch main
+git merge --no-ff slice/s4-nome
+```
+
+O `/spekko:init` cria o repositório se ele não existir e pede nome e e-mail
+para os commits, se ainda não estiverem configurados. O Spekko avisa que o
+trabalho só existe neste computador e explica como conectar um remote depois
+(`git remote add origin <url>` e `git push -u origin main`); a partir daí, ele
+passa a usar pull requests.
 
 Um passo a passo completo, com o que aparece em cada comando, está nos
 [exemplos](exemplos.md#quick-start-um-encurtador-de-links).

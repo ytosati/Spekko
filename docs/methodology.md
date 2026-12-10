@@ -239,7 +239,7 @@ starting point ([`reference/presets.md`](../reference/presets.md)):
 
 | Preset | Starting point |
 |---|---|
-| `study` | `lite` + `auto`, few files, and a demo guide that explains how each slice works |
+| `personal` | `lite` + `recommended`, few files, and a demo guide that explains how each slice works |
 | `product` | `standard` + `recommended`, CI offered |
 | `commercial` | `strict` + `recommended`, Git commits only, the security, data and delivery packs, CI written |
 

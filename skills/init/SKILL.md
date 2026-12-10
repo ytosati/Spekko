@@ -2,7 +2,7 @@
 name: init
 description: Set up Spekko in the current project, greenfield or brownfield. Interviews the maintainer briefly, then writes spekko/ (config, constitution, product, roadmap, standards), the CLAUDE.md section, the project permissions and, optionally, one agent per code area. Use when the maintainer asks to start using Spekko in a project.
 disable-model-invocation: true
-argument-hint: "[optional: greenfield | brownfield] [optional: study | product | commercial] [or: upgrade]"
+argument-hint: "[optional: greenfield | brownfield] [optional: personal | product | commercial] [or: upgrade]"
 ---
 
 Set up Spekko in this project. Templates are in `${CLAUDE_PLUGIN_ROOT}/templates/`;
@@ -18,7 +18,11 @@ the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
    defaults, never changing existing values), list what changed, and commit on
    `chore/upgrade-spekko`.
 2. `git status`: a repository is required and the working tree must be clean.
-   If there is no repository, offer `git init`.
+   If there is no repository, offer `git init`. Commits need a name and an
+   email (`git config user.name`, `git config user.email`): when either is
+   missing, ask for them and set them for this repository only. Note whether
+   there is a remote (`git remote`); without one, Spekko works locally (the
+   git reference, "Without a remote").
 3. Detect the kind: **brownfield** when the repository has source files beyond
    documentation and configuration, otherwise **greenfield**. An argument wins.
 4. Detect what you can without asking: languages and frameworks (manifest
@@ -52,6 +56,20 @@ looking anything up.
    repository has tests and CI but no deploy files").
 
 The questions:
+- **Version.** First, since it shapes the rest. Show the "Choosing a
+  version" table of `${CLAUDE_PLUGIN_ROOT}/reference/experience.md`, and in
+  the same round, as a multi-select, the parts a simplified version can keep
+  (`git`, `code`, `advanced`), one line each from its "Keeping parts in full"
+  table. Recommend `complete` when the repository already has code or the
+  maintainer writes in technical terms, otherwise `simplified`. Saved under
+  `experience` in `spekko/config.local.yaml`. With `simplified` and without
+  `advanced`, follow that file's setup rules: of the questions below, only
+  the tutorial and the greenfield goal are asked.
+- **Tutorial.** One line on what it is: Spekko explains each step as the
+  maintainer works (where they are in the loop, what happened, what to look
+  at, the next command), following
+  `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`. On is recommended unless
+  the maintainer knows Spekko. Saved in `spekko/config.local.yaml`.
 - **Preset.** Show the "Choosing a preset" table of
   `${CLAUDE_PLUGIN_ROOT}/reference/presets.md` first, then ask, proposing a
   preset by the rules in that file. A fourth option, "custom", asks the
@@ -66,12 +84,6 @@ The questions:
   of its file), each with the options its "init" step proposes (for `ai`:
   the evaluation command and whether it is paid, `demo.kind: model`,
   protected raw data).
-- **Tutorial mode.** One line on what it is: Spekko explains each step as
-  the maintainer works (where they are in the loop, what happened, what to
-  look at, the next command), following
-  `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`. Options: on (recommended
-  unless the maintainer says they know Spekko) or off. It is saved in
-  `spekko/config.local.yaml`, so each person chooses for themselves.
 - **Languages**, only when the maintainer's messages and the existing code
   do not settle them: the conversation language (replies and reports) and
   the artifact language (everything written into the repository).
@@ -86,11 +98,11 @@ unknown, write a short `[DECIDE]` line instead.
 | Template | Destination |
 |---|---|
 | `config.yaml` | `spekko/config.yaml` |
-| `config.local.yaml` | `spekko/config.local.yaml` (conversation language and `tutorial` set) |
+| `config.local.yaml` | `spekko/config.local.yaml` (conversation language, `experience` and `tutorial` set) |
 | `constitution.md` | `spekko/constitution.md` (stack and rules detected or answered; existing project rules moved here, not duplicated) |
 | `product.md` | `spekko/product.md` (greenfield: from the interview; brownfield: goal and a first capability list, status `planned` or `as-is`) |
 | `roadmap.md` | `spekko/roadmap.md` |
-| `decisions.md` | `spekko/decisions.md` (not for the `study` preset; created at the first decision) |
+| `decisions.md` | `spekko/decisions.md` (not for the `personal` preset; created at the first decision) |
 | `standards/code.md`, `standards/git.md` | `spekko/standards/` (adapted to the stack and to conventions already in the project) |
 
 Also create the empty folders `spekko/specs/` and `spekko/slices/` (with a
@@ -124,11 +136,11 @@ Roadmap seed:
    and deny `Read` and `Edit` entries for each protected path. When
    `git.ai_attribution` is true, remove the `attribution` key.
 3. **.gitignore**: add `spekko/config.local.yaml` and `CLAUDE.local.md`.
-4. **Agents per area** (not for the `study` preset; offer, default yes when there are two or more areas
+4. **Agents per area** (not for the `personal` preset; offer, default yes when there are two or more areas
    with different stacks): for each area, write `.claude/agents/<area>-dev.md`
    from `agent-area.md`, with the stack conventions detected, and set the
    area's `agent:` in the config.
-5. **CI** (by preset: none for `study`, offered for `product`, written for
+5. **CI** (by preset: none for `personal`, offered for `product`, written for
    `commercial`): fill `${CLAUDE_PLUGIN_ROOT}/templates/ci/github-actions.yml`
    with the setup steps and the fast and slow gate commands, or write the
    equivalent for the hosting the remote uses.
@@ -140,13 +152,16 @@ The guard hook ships with the plugin; it acts only in projects that have
 ## 5. Finish
 
 1. Show the files created and changed, the choices made (preset, profile,
-   control level, Git autonomy, packs, critical areas, tutorial) with one
-   line each on what they mean, the open `[DECIDE]` lines, and the next step:
+   control level, Git autonomy, packs, critical areas, experience,
+   tutorial) with one line each on what they mean, the open `[DECIDE]`
+   lines, and the next step:
    `/spekko:shape` (greenfield) or `/spekko:map` (brownfield).
 2. With the tutorial on, add the tour from the "init" entry of
    `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.
 3. Commit the setup on a branch `chore/setup-spekko` following
    `${CLAUDE_PLUGIN_ROOT}/reference/git.md` (`chore(spekko): set up the
    spec-driven workflow`), push it per autonomy, and propose the pull request.
+   Without a remote: the merge hand-off of the git reference, and the note
+   that the work lives only on this computer.
 
 Report in the conversation language.

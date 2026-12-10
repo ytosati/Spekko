@@ -15,8 +15,10 @@ Report the state of the project. Read-only: change nothing.
    Active milestone (when the roadmap has them): its exit criterion and its
    progress, slices done out of planned.
 3. Git: current branch, whether it matches the slice branch, uncommitted
-   changes, commits not pushed, whether it is behind the main branch.
-4. Slices `closed` but not merged (built, not done), with their pull requests.
+   changes, commits not pushed, whether it is behind the main branch. Without
+   a remote, say the project is local and skip what needs one.
+4. Slices `closed` but not merged (built, not done), with their pull requests
+   or, without a remote, the commands that merge them.
 5. Next one or two roadmap items.
 6. The next action, as one command: `/spekko:shape`, `/spekko:build`,
    `/spekko:adjust`, `/spekko:close`, or the maintainer's gate (G1 or G2).
@@ -25,3 +27,5 @@ Reply in the conversation language, in at most fifteen lines.
 
 When `tutorial: true` is set in `spekko/config.local.yaml` or
 `spekko/config.yaml`, also follow `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.
+With `experience.version: simplified`, follow
+`${CLAUDE_PLUGIN_ROOT}/reference/experience.md`.

@@ -28,7 +28,7 @@ between:
   accept the demo (G2). Tests, type checks, a structural check, an automatic
   review and a guard hook cover the rest.
 - **It fits the project.** Use it for a weekend experiment or for commercial
-  software, on a new repository or on years of existing code, and decide how
+  software, in a simplified or a complete version, on a new repository or on years of existing code, and decide how
   much the AI may do on its own.
 
 ## Quick start
@@ -45,7 +45,8 @@ claude plugin install spekko@spekko
 To share it with everyone who works on a project, add `--scope project` to the
 install: the choice is saved in the project's `.claude/settings.json`.
 
-**2. Set up a project.** Run this inside a Git repository, new or existing:
+**2. Set up a project.** Run this inside a Git repository, new or existing
+(GitHub is optional: without it, Spekko works locally):
 
 ```
 /spekko:init
@@ -53,10 +54,15 @@ install: the choice is saved in the project's `.claude/settings.json`.
 
 Spekko looks at the repository first, then asks a few questions, each with a
 recommended answer and a plain explanation of every option: the preset
-(study, product or commercial), the critical areas and, for a new project,
+(personal, product or commercial), the critical areas and, for a new project,
 the goal in two sentences. It writes a `spekko/` folder and commits it on its
 own branch.
 
+> **Want to focus on the result?** Choose the **simplified** version during
+> setup: one or two questions, then a conversation about what the product
+> does, in everyday words, with every command ready to copy. Keep Git, code
+> or the advanced options in full if you want them.
+>
 > **New to Spekko?** Say yes to the **tutorial** during setup. Every command
 > then explains where you are in the loop, what just happened, what to look
 > at, and the next command, until your first slice is done.
@@ -125,7 +131,7 @@ Spec Kit, the BMad Method and GAAI, are in [the method](docs/methodology.md).
 
 | Preset | For | In short |
 |---|---|---|
-| `study` | courses, experiments, personal projects | light process, the AI runs whole slices, and each demo guide explains how the code works |
+| `personal` | something for yourself, learning, small tools | the lightest process: agree on a short plan, try the result; each demo explains how it works |
 | `product` | products under active development | balanced process, the AI follows its recommendations and asks about the important choices, CI offered |
 | `commercial` | software with users, data and deploys | strict checks, commits without pushing, security, data and delivery packs, CI written |
 
