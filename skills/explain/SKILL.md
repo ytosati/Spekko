@@ -26,3 +26,5 @@ code" when it is not. Reply in the conversation language.
 
 When `tutorial: true` is set in `spekko/config.local.yaml` or
 `spekko/config.yaml`, also follow `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.
+With `experience.version: simplified`, follow
+`${CLAUDE_PLUGIN_ROOT}/reference/experience.md`.

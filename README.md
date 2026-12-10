@@ -28,7 +28,7 @@ between:
   accept the demo (G2). Tests, type checks, a structural check, an automatic
   review and a guard hook cover the rest.
 - **It fits the project.** Use it for a weekend experiment or for commercial
-  software, whether you write code or not, on a new repository or on years of existing code, and decide how
+  software, in a simplified or a complete version, on a new repository or on years of existing code, and decide how
   much the AI may do on its own.
 
 ## Quick start
@@ -57,8 +57,10 @@ recommended answer and a plain explanation of every option: the preset
 the goal in two sentences. It writes a `spekko/` folder and commits it on its
 own branch.
 
-> **Don't write code?** Say so during setup: Spekko proposes the `personal`
-> preset and answers in everyday words, with every command ready to copy.
+> **Want to focus on the result?** Choose the **simplified** version during
+> setup: one or two questions, then a conversation about what the product
+> does, in everyday words, with every command ready to copy. Keep Git, code
+> or the advanced options in full if you want them.
 >
 > **New to Spekko?** Say yes to the **tutorial** during setup. Every command
 > then explains where you are in the loop, what just happened, what to look
@@ -122,7 +124,7 @@ Spec Kit, the BMad Method and GAAI, are in [the method](docs/methodology.md).
 
 | Preset | For | In short |
 |---|---|---|
-| `personal` | something for yourself, learning, and people who do not program | the lightest process: agree on a short plan, try the result; each demo explains how it works, in everyday words if you do not program |
+| `personal` | something for yourself, learning, small tools | the lightest process: agree on a short plan, try the result; each demo explains how it works |
 | `product` | products under active development | balanced process, the AI follows its recommendations and asks about the important choices, CI offered |
 | `commercial` | software with users, data and deploys | strict checks, commits without pushing, security, data and delivery packs, CI written |
 

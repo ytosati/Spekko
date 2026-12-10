@@ -4,6 +4,11 @@
 language:
   conversation: en
 
+# How Spekko works with you (reference/experience.md in the plugin).
+experience:
+  version: complete         # complete | simplified (short setup, everyday words)
+  keep: []                  # with simplified, parts kept in full: git, code, advanced
+
 # true: every skill explains what it does, where you are in the loop and the
 # next step. For your first slices; turn it off at any time.
 tutorial: false

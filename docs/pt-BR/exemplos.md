@@ -37,7 +37,7 @@ cada preset significa:
 ```
 Preset      Em palavras simples                                   Escolha quando
 personal    o processo mais leve: você aprova um plano e testa o    algo para você, estudo;
-            resultado; cada demo explica como funciona            também se você não programa
+            resultado; cada demo explica como funciona            ferramentas pequenas
 product     a IA segue as próprias recomendações e para para      produto em desenvolvimento
             você aprovar cada plano e cada demo
 commercial  checagens rígidas, regras de segurança, dados e       usuários, pagamentos, dados
@@ -50,7 +50,8 @@ Depois, uma rodada de perguntas:
 1. Preset: product (recomendado: o repositório é novo, sem deploy nem usuários ainda).
    Ou personal, commercial, ou custom (perfil, controle e Git um por um).
 2. Stack: nada detectado. Linguagens e frameworks?        → TypeScript, Fastify, SQLite
-3. Você programa? Conhece o Spekko? Tutorial (explicar cada passo até a primeira fatia fechar)? → sim, não, sim
+3. Versão: completa (todas as opções, todo o detalhe) ou simplificada (uma ou duas perguntas,
+   palavras do dia a dia; mantenha git, code ou advanced se quiser)? Tutorial? → completa, sim
 4. O objetivo em duas frases, os usuários e o que fica fora do escopo.
 ```
 

@@ -20,9 +20,12 @@ version follows Semantic Versioning.
   audits; migrations, expand and contract and upgrade tests; container and CI
   rules, build and smoke tests, rollback notes.
 - Presets for `init`: `personal`, `product` and `commercial`. `personal` is
-  the lightest (`lite`, `recommended`) and also serves people who do not
-  program: `language.plain: true` makes every reply use everyday words, give
-  commands whole, and say where to click when the next step is theirs.
+  the lightest (`lite`, `recommended`).
+- Two experiences, chosen first in `init` and kept per person in
+  `config.local.yaml`: `complete`, and `simplified`, a setup of one or two
+  questions and a conversation in everyday words with no code and Git done
+  quietly. A simplified experience can keep `git`, `code` or `advanced` in
+  full. The method is the same in both.
 - `prove.explain`: the demo guide explains how each slice works.
 - Slow gate commands `e2e`, `audit`, `build` and `smoke`, fast gate command
   `migrations`, and the `destructive-migration` and `deploy` kinds of

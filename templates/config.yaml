@@ -26,7 +26,6 @@ control:
 language:
   conversation: en          # replies and reports
   artifacts: en             # everything written into the repository
-  plain: false              # true: replies in everyday words, for someone who does not program
 
 # Commands of the automatic gates. Leave a list empty when it does not apply.
 commands:

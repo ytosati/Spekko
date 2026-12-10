@@ -52,16 +52,20 @@ looking anything up.
    repository has tests and CI but no deploy files").
 
 The questions:
-- **Experience and tutorial.** Ask whether the maintainer writes code and
-  whether they know Spekko. Tutorial mode, in one line: Spekko explains each
-  step as the maintainer works (where they are in the loop, what happened,
-  what to look at, the next command), following
-  `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`; on is recommended unless
-  they know Spekko, and it is saved in `spekko/config.local.yaml`, so each
-  person chooses for themselves. Someone who does not program gets
-  `language.plain: true` and the `personal` preset is proposed, unless
-  detection points to more. It comes first: with `language.plain`, the rest of
-  the round is asked in everyday words.
+- **Version.** First, since it shapes the rest. Show the "Choosing a
+  version" table of `${CLAUDE_PLUGIN_ROOT}/reference/experience.md`, and in
+  the same round, as a multi-select, the parts a simplified version can keep
+  (`git`, `code`, `advanced`), one line each from its "Keeping parts in full"
+  table. Recommend `complete` when the repository already has code or the
+  maintainer writes in technical terms, otherwise `simplified`. Saved under
+  `experience` in `spekko/config.local.yaml`. With `simplified` and without
+  `advanced`, follow that file's setup rules: of the questions below, only
+  the tutorial and the greenfield goal are asked.
+- **Tutorial.** One line on what it is: Spekko explains each step as the
+  maintainer works (where they are in the loop, what happened, what to look
+  at, the next command), following
+  `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`. On is recommended unless
+  the maintainer knows Spekko. Saved in `spekko/config.local.yaml`.
 - **Preset.** Show the "Choosing a preset" table of
   `${CLAUDE_PLUGIN_ROOT}/reference/presets.md` first, then ask, proposing a
   preset by the rules in that file. A fourth option, "custom", asks the
@@ -90,7 +94,7 @@ unknown, write a short `[DECIDE]` line instead.
 | Template | Destination |
 |---|---|
 | `config.yaml` | `spekko/config.yaml` |
-| `config.local.yaml` | `spekko/config.local.yaml` (conversation language and `tutorial` set) |
+| `config.local.yaml` | `spekko/config.local.yaml` (conversation language, `experience` and `tutorial` set) |
 | `constitution.md` | `spekko/constitution.md` (stack and rules detected or answered; existing project rules moved here, not duplicated) |
 | `product.md` | `spekko/product.md` (greenfield: from the interview; brownfield: goal and a first capability list, status `planned` or `as-is`) |
 | `roadmap.md` | `spekko/roadmap.md` |
@@ -142,8 +146,9 @@ The guard hook ships with the plugin; it acts only in projects that have
 ## 5. Finish
 
 1. Show the files created and changed, the choices made (preset, profile,
-   control level, Git autonomy, packs, critical areas, tutorial) with one
-   line each on what they mean, the open `[DECIDE]` lines, and the next step:
+   control level, Git autonomy, packs, critical areas, experience,
+   tutorial) with one line each on what they mean, the open `[DECIDE]`
+   lines, and the next step:
    `/spekko:shape` (greenfield) or `/spekko:map` (brownfield).
 2. With the tutorial on, add the tour from the "init" entry of
    `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.

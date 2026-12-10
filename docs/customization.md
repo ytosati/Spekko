@@ -14,7 +14,7 @@ personal and not committed; any key set there wins.
 | `project.preset` | the starting point `/spekko:init` used: `personal`, `product` or `commercial` ([reference](../reference/presets.md)); the values below rule |
 | `packs` | optional modules: `ai`, `security`, `data`, `delivery` ([reference](../reference/packs/)) |
 | `control.level` | `guided`, `recommended` or `auto` ([reference](../reference/control.md)) |
-| `language.plain` | replies in everyday words, for a maintainer who does not program; the repository is written as usual |
+| `experience.version`, `experience.keep` | `complete` or `simplified`, and the parts a simplified version keeps in full (`git`, `code`, `advanced`); personal, in `config.local.yaml` ([reference](../reference/experience.md)) |
 | `control.ask_on` | kinds of decision always asked, whatever the level |
 | `language.conversation` | language of replies and reports |
 | `language.artifacts` | language of everything written into the repository |
@@ -45,7 +45,7 @@ Presets give these as a starting point; the table adds the common cases.
 
 | Project | profile | control | autonomy |
 |---|---|---|---|
-| personal project, course, small tool, or a maintainer who does not program (`personal` preset, `prove.explain: true`, `language.plain: true` for non-programmers) | `lite` | `recommended` | `push` |
+| personal project, course, small tool (`personal` preset, `prove.explain: true`; pairs well with the simplified experience) | `lite` | `recommended` | `push` |
 | prototype, spike, hackathon | `lite` | `auto` | `push` |
 | AI/ML project (models, LLM apps, RAG, agents): add the `ai` pack, `demo.kind: model` when the model is the product, and `paid-eval` in `control.ask_on` | `standard` | `recommended` | `push` |
 | product under active development | `standard` | `recommended` | `push` |

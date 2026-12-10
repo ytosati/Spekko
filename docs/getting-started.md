@@ -19,10 +19,23 @@ nothing in what the skills do, and it is personal: each person turns it on
 for themselves. After your first slice is closed, Spekko offers to turn it
 off. Details: [`reference/tutorial.md`](../reference/tutorial.md).
 
-If you do not write code, say so when `/spekko:init` asks. It proposes the
-`personal` preset and sets `language.plain: true`: replies in everyday words,
-no code unless you ask, every command given whole, and, when the next step is
-yours, where to click or what to type.
+## Simplified or complete
+
+The first question of `/spekko:init` is the version
+([`reference/experience.md`](../reference/experience.md)):
+
+- **complete**: every option explained and asked, and the full detail while
+  working (code, file names, rule IDs, Git);
+- **simplified**: a setup of one or two questions, and a conversation about
+  what the product does: everyday words, no code unless you keep it, every
+  command ready to copy, and, when the next step is yours, what to click or
+  type. Spekko still plans, tests, shows a demo and keeps every version in
+  Git.
+
+The simplified version can keep parts of the complete one: `git` (branches,
+commits and pull requests, explained), `code`, and `advanced` (the setup
+questions on preset, critical areas, packs, CI and control). The choice is
+personal and can be changed at any time.
 
 ## Greenfield: a new project
 

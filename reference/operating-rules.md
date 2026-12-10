@@ -15,19 +15,18 @@ repeating them.
    relevant pack checks to subagents in their briefs.
 5. When `tutorial: true` is set, [`tutorial.md`](tutorial.md): explain the
    step as it says. Subagents never get tutorial instructions.
+6. When `experience.version: simplified` is set,
+   [`experience.md`](experience.md): ask and say only what it says, keeping
+   the parts listed under `experience.keep`. Subagents work as usual.
+6. When `experience.version: simplified` is set,
+   [`experience.md`](experience.md): ask and say only what it says, keeping
+   the parts listed under `experience.keep`. Subagents work as usual.
 
 If `spekko/config.yaml` does not exist, stop and suggest `/spekko:init`.
 
 ## Language
 
 - Reply and report in `language.conversation`.
-- With `language.plain: true`, write for someone who does not program:
-  everyday words; a rule named by what it says, with its ID in parentheses;
-  no code in replies unless asked; every command the maintainer must run,
-  given whole, ready to copy; demo steps as things a person does on screen;
-  and, when the next step is theirs (approving a plan, trying a demo,
-  merging a pull request), exactly where to click or what to type. The
-  repository is written as usual.
 - Write everything that goes into the repository (code, comments, specs, slice
   files, commit messages, pull requests) in `language.artifacts`.
 

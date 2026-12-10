@@ -86,23 +86,34 @@ em `spekko/decisions.md`. O resto é decidido quando for preciso.
 | Fatias que só crescem | Orçamento de tamanho (`limits.slice_max_changed_lines`): passou dele, o resto vai para a próxima fatia |
 | Referência quebrada achada por gente | `spekko-lint` acha ID duplicado, inexistente ou removido em segundos, no Close e no CI |
 
-## Para quem não programa
+## Versão simplificada ou completa
 
-O Spekko também serve para quem nunca escreveu código e quer fazer um projeto
-pequeno: um site, um jogo, uma ferramenta para si. No `/spekko:init`, diga
-que não programa: ele propõe o preset `personal`, liga o tutorial e ativa
-`language.plain: true`. A partir daí:
+A primeira pergunta do `/spekko:init` é a versão
+([`experience.md`](../../reference/experience.md)). É uma escolha pessoal,
+salva em `spekko/config.local.yaml`, e dá para trocar a qualquer momento.
 
-- as respostas vêm em palavras do dia a dia, sem código (a não ser que você
-  peça), e as regras aparecem pelo que dizem, com o ID entre parênteses;
-- todo comando que você precisa rodar vem inteiro, pronto para copiar;
-- a demo vira passos que você faz na tela, e, quando a vez é sua (aprovar o
-  plano, testar a demo, fazer o merge), ele diz onde clicar.
+| Versão | O que faz | Escolha quando |
+|---|---|---|
+| `complete` (padrão) | explica e pergunta todas as opções no setup, e mostra todo o detalhe no trabalho: código, nomes de arquivo, IDs, Git, saída dos testes | você quer acompanhar e conduzir cada parte |
+| `simplified` | setup de uma ou duas perguntas, e uma conversa sobre o que o produto faz, não sobre como o código faz: palavras do dia a dia, sem código, todo comando pronto para copiar e, quando a vez é sua, o que clicar ou digitar | você quer focar no resultado, ou projetos de software são novidade para você |
 
-O processo continua o mais leve possível, mas mantém o que torna isso muito
-melhor do que pedir código à IA e torcer: um plano curto que você aprova,
-testes que conferem o resultado, uma demo para você experimentar e um
-histórico no Git para voltar atrás.
+A versão simplificada é personalizável. Dá para manter partes da completa:
+
+| Item | Mantém |
+|---|---|
+| `git` | branches, commits e pull requests pelo nome, cada um explicado na primeira vez |
+| `code` | código, nomes de arquivo e diffs nas respostas |
+| `advanced` | no setup, as perguntas de preset, áreas críticas, packs, CI e controle; no trabalho, os comandos avançados quando fizerem sentido |
+
+Na simplificada sem `advanced`, o setup usa o preset recomendado, os packs e
+as áreas críticas detectados e os padrões, e lista tudo no resumo. A única
+exceção: se o projeto parece comercial (usuários reais, dados), ele pergunta o
+preset.
+
+O método é o mesmo nas duas versões: plano curto que você aprova, testes que
+conferem o resultado, uma demo para você experimentar e um histórico no Git
+para voltar atrás. Por isso, mesmo a simplificada é muito melhor do que pedir
+código à IA e torcer.
 
 ## Setup claro e modo tutorial
 
@@ -245,7 +256,7 @@ pode ser ajustado depois:
 
 | Preset | Para | Combinação |
 |---|---|---|
-| `personal` | projetos pessoais, estudo, ferramentas pequenas, e quem não programa | lite + recommended, poucos arquivos, sem CI, e `prove.explain: true`: o guia de demo ganha uma seção "How it works" explicando como a fatia funciona. Para quem não programa, `language.plain: true`: o Spekko fala em palavras do dia a dia, sem código nas respostas, e diz exatamente onde clicar ou o que digitar |
+| `personal` | projetos pessoais, estudo, ferramentas pequenas | lite + recommended, poucos arquivos, sem CI, e `prove.explain: true`: o guia de demo ganha uma seção "How it works" explicando como a fatia funciona. Combina com a versão simplificada |
 | `product` | produto em desenvolvimento | standard + recommended, CI oferecido |
 | `commercial` | software profissional com usuários, dados e deploy | strict + recommended, autonomia `commit`, packs `security`, `data` e `delivery`, CI escrito |
 

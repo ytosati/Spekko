@@ -35,7 +35,7 @@ each preset means:
 ```
 Preset      In plain words                                           Choose it when
 personal    the lightest process: agree on a plan, try the result;  something for yourself,
-            each demo explains how it works                         learning; also if you do not code
+            each demo explains how it works                         learning, small tools
 product     the agent follows its recommendations and stops for     a product under development
             your approval of each plan and each demo
 commercial  strict checks, security, data and delivery rules, CI;   users, payments, personal data,
@@ -48,7 +48,8 @@ Then one round of questions:
 1. Preset: product (recommended: the repository is new, with no deploy files or users yet).
    Or personal, commercial, or custom (choose profile, control and Git autonomy one by one).
 2. Stack: none detected. Which languages and frameworks?        → TypeScript, Fastify, SQLite
-3. Do you write code? Do you know Spekko? Tutorial (explain each step until your first slice is done)? → yes, no, yes
+3. Version: complete (every option, full detail) or simplified (one or two questions,
+   everyday words; keep git, code or advanced if you like)? Tutorial?       → complete, yes
 4. The goal in two sentences, the users, and what is out of scope.
 ```
 
