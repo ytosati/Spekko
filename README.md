@@ -1,29 +1,16 @@
-<p align="center">
-  <img src="assets/logo.png" alt="Spekko logo: a gecko built from cubes" width="160">
-</p>
+# <img src="assets/logo.png" alt="" width="36" align="top"> Spekko
 
-<h1 align="center">Spekko</h1>
+[![Checks](https://github.com/ytosati/Spekko/actions/workflows/checks.yml/badge.svg)](https://github.com/ytosati/Spekko/actions/workflows/checks.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Documentação em português](https://img.shields.io/badge/docs-português-green.svg)](docs/pt-BR/README.md)
 
-<p align="center">
-  <strong>Spekko is a Spec-driven AI development kit, for Claude Code.</strong><br>
-  Small vertical slices, living specs, and an AI that works fast where it is safe and asks where it matters.
-</p>
+**Spekko is a Spec-driven AI development kit, for Claude Code.**
+Small vertical slices, living specs, and an AI that works fast where it is
+safe and asks where it matters.
 
-<p align="center">
-  <a href="https://github.com/ytosati/Spekko/actions/workflows/checks.yml"><img src="https://github.com/ytosati/Spekko/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
-  <a href="docs/pt-BR/README.md"><img src="https://img.shields.io/badge/docs-português-green.svg" alt="Documentação em português"></a>
-</p>
-
-<p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="docs/examples.md">Examples</a> ·
-  <a href="docs/methodology.md">The method</a> ·
-  <a href="docs/customization.md">Customization</a> ·
-  <a href="docs/pt-BR/README.md">Português</a>
-</p>
-
----
+[Quick start](#quick-start) · [Examples](docs/examples.md) ·
+[The method](docs/methodology.md) · [Customization](docs/customization.md) ·
+[Português](docs/pt-BR/README.md)
 
 ## Why Spekko
 
