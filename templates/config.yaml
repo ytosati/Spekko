@@ -3,6 +3,7 @@
 # Keep lists in the simple "- item" form: the guard hook reads them line by line.
 
 spekko: 1
+spekko_version: {{SPEKKO_VERSION}}    # plugin version that set up or last upgraded this project
 
 project:
   name: "{{PROJECT_NAME}}"

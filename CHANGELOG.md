@@ -5,6 +5,18 @@ version follows Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- `spekko_version` in `spekko/config.yaml`: the plugin version that set up
+  or last upgraded the project. `/spekko:init upgrade` reads it to list the
+  changes since, and updates it.
+
+### Fixed
+
+- `/spekko:init` writes its commit messages in `language.artifacts`; the
+  empty first commit of a repository with no commits is made after the
+  interview, once that language is known.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

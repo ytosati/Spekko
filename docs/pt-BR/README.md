@@ -327,8 +327,9 @@ claude plugin update spekko@spekko
 
 ou, numa sessão, `/plugin` → Marketplaces → spekko → Update marketplace.
 Rode `/reload-plugins` (ou abra uma sessão nova) para carregar, e depois
-`/spekko:init upgrade` em cada projeto, para atualizar a cópia do
-`spekko-lint.sh` e acrescentar as chaves novas do config.
+`/spekko:init upgrade` em cada projeto: ele lista o que mudou desde a versão
+gravada em `spekko_version` no config, atualiza a cópia do `spekko-lint.sh`,
+acrescenta as chaves novas do config e grava a versão nova.
 
 **GitHub é opcional.** Sem um remote, o Spekko trabalha localmente: faz os
 commits, pula push e pull request e, quando uma fatia fecha, te dá os dois
