@@ -48,6 +48,7 @@ tool() { printf '{"tool_name":"%s","tool_input":{"%s":"%s"}}' "$1" "$2" "$3"; }
 expect block "commit on main" "$(shell 'git commit -m \"feat: x\"')"
 expect block "push from main" "$(shell 'git push')"
 expect block "merge on main" "$(shell 'git merge slice/s1-x')"
+expect block "slice merge on main, merge by the maintainer" "$(shell 'git merge --no-ff --no-edit slice/s1-x')"
 expect allow "fast-forward pull on main" "$(shell 'git pull --ff-only')"
 expect allow "create a slice branch" "$(shell 'git switch -c slice/s1-x')"
 
@@ -109,6 +110,26 @@ expect allow "eval command with surrounding spaces" "$(shell '  python -m evals.
 expect block "eval command with something appended" "$(shell 'python -m evals.run --data data/raw/harvest.parquet && cat data/raw/harvest.parquet')"
 expect block "another command on the eval data" "$(shell 'head data/raw/harvest.parquet')"
 expect block "eval command still cannot force-push" "$(shell 'git push --force')"
+
+# The pilot's local merge (git.merge: agent-local, no remote)
+pilot="$work/pilot"
+mkdir -p "$pilot/spekko"
+git -C "$pilot" init -q -b main
+git -C "$pilot" -c user.name=test -c user.email=test@example.com commit -q --allow-empty -m init
+cat > "$pilot/spekko/config.yaml" <<'EOF'
+git:
+  main_branch: main
+  slice_branch: "slice/s{n}-{name}"
+  merge: agent-local   # the pilot merges locally
+EOF
+expect allow "pilot merges a slice on main" "$(shell 'git merge --no-ff --no-edit slice/s1-x')" "$pilot"
+expect block "pilot merge without --no-edit" "$(shell 'git merge --no-ff slice/s1-x')" "$pilot"
+expect block "pilot merge of another branch" "$(shell 'git merge --no-ff --no-edit feat/x')" "$pilot"
+expect block "pilot merge chained with a push" "$(shell 'git merge --no-ff --no-edit slice/s1-x && git push')" "$pilot"
+expect block "pilot commit on main" "$(shell 'git commit -m \"feat: x\"')" "$pilot"
+expect block "pilot still cannot reset" "$(shell 'git reset --hard HEAD~1')" "$pilot"
+git -C "$pilot" remote add origin https://example.com/repo.git
+expect block "pilot merge with a remote" "$(shell 'git merge --no-ff --no-edit slice/s1-x')" "$pilot"
 
 # Projects without Spekko are left alone
 expect allow "project without spekko/config.yaml" "$(shell 'git push --force')" "$work"

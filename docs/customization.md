@@ -14,7 +14,7 @@ personal and not committed; any key set there wins.
 | `spekko_version` | the plugin version that set up or last upgraded the project; `/spekko:init upgrade` reads it to list what changed since, and updates it |
 | `project.preset` | the starting point `/spekko:init` used: `personal`, `product` or `commercial` ([reference](../reference/presets.md)); the values below rule |
 | `packs` | optional modules: `ai`, `security`, `data`, `delivery` ([reference](../reference/packs/)) |
-| `control.level` | `guided`, `recommended` or `auto` ([reference](../reference/control.md)) |
+| `control.level` | `guided`, `recommended`, `auto` or `pilot` ([reference](../reference/control.md)) |
 | `experience.version`, `experience.keep` | `complete` or `simplified`, and the parts a simplified version keeps in full (`git`, `code`, `advanced`); personal, in `config.local.yaml` ([reference](../reference/experience.md)) |
 | `control.ask_on` | kinds of decision always asked, whatever the level |
 | `language.conversation` | language of replies and reports |
@@ -25,7 +25,7 @@ personal and not committed; any key set there wins.
 | `areas` | paths per area and the agent that changes them; lanes run in parallel when paths do not overlap |
 | `critical_areas` | areas that get tests first and their own review |
 | `protected_paths` | never read or written by the agent; enforced by the guard hook |
-| `git.*` | main branch, slice branch pattern, autonomy, AI attribution |
+| `git.*` | main branch, slice branch pattern, autonomy, who merges a closed slice (`merge`: `maintainer`, or `agent-local` for the pilot in a project without a remote; [reference](../reference/git.md#merge-by-the-agent)), AI attribution |
 | `limits.*` | fix rounds, evaluation rounds, adjustment rounds, tasks per slice, reviewable lines per slice (`slice_max_changed_lines`) and the files left out of that count (`size_exclude`), lines per spec |
 | `prove.extra_checks` | extra commands or skills run at the Prove step |
 | `prove.explain` | the demo guide explains how each slice works, for learning |
@@ -47,6 +47,7 @@ Presets give these as a starting point; the table adds the common cases.
 | Project | profile | control | autonomy |
 |---|---|---|---|
 | personal project, course, small tool (`personal` preset, `prove.explain: true`; pairs well with the simplified experience) | `lite` | `recommended` | `push` |
+| personal project on autopilot: the agent goes along the milestone and asks only business questions (`git.merge: agent-local` without a remote) | `lite` | `pilot` | `push` |
 | prototype, spike, hackathon | `lite` | `auto` | `push` |
 | AI/ML project (models, LLM apps, RAG, agents): add the `ai` pack, `demo.kind: model` when the model is the product, and `paid-eval` in `control.ask_on` | `standard` | `recommended` | `push` |
 | product under active development | `standard` | `recommended` | `push` |

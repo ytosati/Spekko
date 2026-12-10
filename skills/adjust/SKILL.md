@@ -1,9 +1,12 @@
 ---
 name: adjust
-description: Apply the maintainer's notes after the demo of a slice (gate G2) as one batch, check them in the running system, commit and push, and show the demo steps they touch again. Use when the maintainer gives notes on a demo or asks for adjustments.
-disable-model-invocation: true
-argument-hint: "[the notes, free text] [--guided | --recommended | --auto]"
+description: Apply the maintainer's notes after the demo of a slice (gate G2) as one batch, check them in the running system, commit and push, and show the demo steps they touch again. Use when the maintainer gives notes on a demo or asks for adjustments. Runs when the maintainer asks, or when another Spekko skill chains into it at control level auto or pilot.
+argument-hint: "[the notes, free text] [--guided | --recommended | --auto | --pilot]"
 ---
+
+First, the chaining check of `${CLAUDE_PLUGIN_ROOT}/reference/control.md`
+("Chaining"): when this skill was chained and the resolved level does not
+chain into it, stop and show the command.
 
 Apply notes on the slice in "Now". Follow
 `${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md` and the control level in

@@ -98,8 +98,8 @@ The shape is small enough to read in about five minutes. If it has more tasks
 than the limit (`limits.slice_max_tasks`), it is split.
 
 **G1:** the maintainer approves the shape, or corrects it. Open `[DECIDE]` items
-that block the demo are answered here. (At control level `auto`, the shape is
-shown and the build starts.)
+that block the demo are answered here. (At control level `auto` or `pilot`,
+the shape is shown and the build starts.)
 
 ### Build
 
@@ -127,8 +127,8 @@ shown and the build starts.)
 **G2:** the maintainer accepts the demo or sends notes. Notes are applied as one
 batch (`/spekko:adjust`), at most `limits.adjust_rounds` times. Anything beyond
 that, or anything that is new scope, becomes an item in the roadmap. (At
-control level `auto`, the slice closes and the pull request carries the demo
-guide; notes arrive on the pull request.)
+control level `auto` or `pilot`, the slice closes and the pull request, or the
+local hand-off, carries the demo guide; notes arrive afterwards.)
 
 ### Close
 
@@ -177,7 +177,7 @@ Spekko adapts along three axes, each set in `spekko/config.yaml`:
 | Setting | Decides | Values |
 |---|---|---|
 | `profile` | how much process and verification a slice gets | lite, standard, strict |
-| `control.level` | how much the agent decides on its own | guided, recommended, auto |
+| `control.level` | how much the agent decides on its own | guided, recommended, auto, pilot |
 | `git.autonomy` | what the agent does in Git without asking | push, commit, ask |
 
 A prototype can run `lite` + `auto`; a payment system `strict` + `guided`; most
@@ -190,16 +190,27 @@ combination works.
   recommendation first; both gates wait; the build pauses after each lane.
 - **recommended** (default): the agent takes its recommendation, logs it as an
   assumption, and continues; it stops at the two gates.
-- **auto**: the agent runs shape, build and close in one go and opens the pull
-  request with the demo guide and every assumption. The pull request is where
-  the maintainer reviews.
+- **auto**: the agent runs shape, build and close of one slice in one go and
+  opens the pull request (or the local hand-off) with the demo guide and
+  every assumption. That is where the maintainer reviews.
+- **pilot**: the agent goes on slice after slice along the milestone's route
+  and stops only for business decisions: a rule the product and the specs do
+  not settle (what the system does, for whom, in what order, with what
+  limit), a change of scope, a hard stop, or a kind in `control.ask_on`.
+  Technical choices become `[ASSUMED:technical]`. In a project without a
+  remote and with `git.merge: agent-local`, the close merges the slice and
+  shapes the next one; with a remote, the pilot stops at each pull request.
+  The maintainer reviews everything at once, in one report at the end of the
+  milestone.
 
+The skills of the loop chain into each other only at `auto` and `pilot`;
+started by the agent at another level, a skill stops and shows the command.
 Whatever the level, the hard stops hold: a constitution rule at stake, a
 blocking open decision, an irreversible action, a gate that keeps failing. The
-main branch is never merged by the agent. `control.ask_on` names kinds of
-decision that are always asked (new dependencies, rule changes, expensive
-decisions...), and a flag in any skill (`/spekko:build --guided`) changes the
-level for one run. Details: [`reference/control.md`](../reference/control.md).
+main branch is never merged by the agent, except the pilot's local merge.
+`control.ask_on` names kinds of decision that are always asked (new
+dependencies, rule changes, expensive decisions...), and a flag in any skill
+(`/spekko:build --guided`) changes the level for one run. Details: [`reference/control.md`](../reference/control.md).
 
 ### Profiles
 

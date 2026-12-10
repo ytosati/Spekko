@@ -37,7 +37,8 @@ names, sentences) is written in that language.
   `Capabilities:`, `Milestone:`, `Budget:`, `Prefix:`, `Owner area:`,
   `Covers:`, `Done when:`, the `Route` line, statuses (`shaping`, `active`,
   `done`...), `Removed.` and the `metric ... on eval` form.
-- Markers and IDs: `[DECIDE]`, `[ASSUMED]`, `[AS-IS]`, `M2`, `S4`,
+- Markers and IDs: `[DECIDE]`, `[ASSUMED]` (and their kinds,
+  `[DECIDE:business]`, `[ASSUMED:technical]`), `[AS-IS]`, `M2`, `S4`,
   `AUTH-R1`.
 
 For example, in a pt-BR project:
@@ -73,6 +74,21 @@ For example, in a pt-BR project:
 | `[DECIDE]` | an open decision that blocks building the item | the maintainer, at G1 |
 | `[ASSUMED]` | a decision the agent took by the simplest reading | the maintainer, at G2 (kept, or changed) |
 | `[AS-IS]` | behavior observed in existing code, not yet confirmed as intended | the maintainer, when a slice touches it |
+
+`[DECIDE]` and `[ASSUMED]` carry a kind, `[DECIDE:business]` or
+`[DECIDE:technical]`:
+
+- **business**: what the system does, for whom, in what order, with what
+  limit; a rule or acceptance criterion that `product.md` and the specs do
+  not settle; a change of scope. For example: how the list orders accented
+  names.
+- **technical**: how it is built: a library already approved, the file
+  layout, names, the internal schema, the environment, the order of the
+  tasks.
+
+A marker without a kind counts as business. At control level `pilot`, only a
+business `[DECIDE]` stops the work; a technical one is resolved by the
+recommendation and becomes `[ASSUMED:technical]`.
 
 ## Capability spec
 

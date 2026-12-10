@@ -37,8 +37,8 @@ While working:
 
 At setup (`/spekko:init`):
 
-- ask only the version and what to keep, the tutorial and, for a new
-  project, the goal;
+- ask only the version and what to keep, the tutorial, the pilot when the
+  preset is `personal` (control: "Pilot") and, for a new project, the goal;
 - take the recommended preset, the detected packs and critical areas, and
   the defaults, without asking; list them in the summary, one line each;
 - still ask the preset when detection points to `commercial`: a project with
@@ -52,7 +52,7 @@ At setup (`/spekko:init`):
 |---|---|
 | `git` | branches, commits and pull requests by name, each explained the first time |
 | `code` | code, file names and diffs in replies |
-| `advanced` | at setup, the questions on preset, critical areas, packs, CI and control level; while working, the advanced commands when they fit (`/spekko:trace`, `/spekko:sweep`, `--guided`, `--auto`) |
+| `advanced` | at setup, the questions on preset, critical areas, packs, CI and control level; while working, the advanced commands when they fit (`/spekko:trace`, `/spekko:sweep`, `--guided`, `--auto`, `--pilot`) |
 
 To change later, edit the keys, or ask any skill to switch: it edits only
 these keys.

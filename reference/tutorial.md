@@ -47,7 +47,18 @@ committed, so each person chooses for themselves. `/spekko:init` offers it.
 | `spec`, `trace`, `explain`, `sweep`, `commit` | When this skill is the right tool, and what to do with its result. |
 
 At control level `auto`, also explain that the skills chain (shape into build
-into close) and that the demo guide arrives in the pull request.
+into close) and that the demo guide arrives in the pull request or the local
+hand-off.
+
+At control level `pilot`, explain once, at the start of the chain: the agent
+goes on slice after slice along the route and stops only for business
+questions (what the system does, for whom, in what order, with what limit);
+technical choices become `[ASSUMED:technical]`; everything is reviewed at
+once in the report at the end of the milestone. Say that the pilot runs the
+cycle's commands without asking only with the permissions `/spekko:init`
+wrote, and that creating files without a confirmation each time is Claude
+Code's own permission mode, which the maintainer can turn on; Spekko never
+changes it. The init tour says the same when the pilot was chosen.
 
 ## Tips
 
@@ -55,7 +66,7 @@ Pick one when it fits the moment:
 
 - `/spekko:status` says where things stand, the milestone's progress, and the
   next command.
-- `--guided` or `--auto` changes the control level for one run.
+- `--guided`, `--auto` or `--pilot` changes the control level for one run.
 - `/spekko:quick` handles small fixes without a slice.
 - `/spekko:explain S<n>` walks through what a slice changed.
 - `/spekko:trace` shows which rules have tests.

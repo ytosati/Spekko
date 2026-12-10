@@ -124,6 +124,14 @@ printf '\n[DECIDE] Which lockout duration?\n' >> spekko/slices/s1-lockout.md
 expect "open decision in a slice being built" 1 "open [DECIDE] in a slice whose status is building"
 
 make_project
+printf '\n[DECIDE:business] How are accented names ordered?\n' >> spekko/slices/s1-lockout.md
+expect "open typed decision in a slice being built" 1 "open [DECIDE] in a slice whose status is building"
+
+make_project
+printf '\n- [ASSUMED:technical] SQLite for storage\n' >> spekko/slices/s1-lockout.md
+expect "typed assumption in a slice being built passes" 0 "0 error(s), 0 warning(s)"
+
+make_project
 sed -i.bak 's/Status: building/Status: shaping/' spekko/slices/s1-lockout.md && rm spekko/slices/s1-lockout.md.bak
 printf '\n[DECIDE] Which lockout duration?\n' >> spekko/slices/s1-lockout.md
 expect "open decision while shaping is fine" 0 ""

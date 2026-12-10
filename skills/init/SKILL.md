@@ -17,6 +17,8 @@ the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
    (missing: a project set up before it was recorded), refresh only
    `spekko/bin/spekko-lint.sh` from the plugin, add config keys the project
    lacks (as comments with their defaults, never changing existing values),
+   add the allow entries of step 4.2 that `.claude/settings.json` lacks
+   (never removing a deny),
    set `spekko_version` to the plugin's version (`version` in
    `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`), list what changed,
    with the entries of `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md` after the
@@ -80,7 +82,8 @@ The questions:
   maintainer writes in technical terms, otherwise `simplified`. Saved under
   `experience` in `spekko/config.local.yaml`. With `simplified` and without
   `advanced`, follow that file's setup rules: of the questions below, only
-  the tutorial and the greenfield goal are asked.
+  the tutorial, the pilot (with `personal`) and the greenfield goal are
+  asked.
 - **Tutorial.** One line on what it is: Spekko explains each step as the
   maintainer works (where they are in the loop, what happened, what to look
   at, the next command), following
@@ -92,6 +95,11 @@ The questions:
   profile, the control level and the Git autonomy one by one in the second
   round, each with the "Choosing" table of `profiles.md`, `control.md` and
   `git.md`.
+- **Pilot**, with the `personal` preset: offer it in one line, from the
+  `pilot` row of the "Choosing a level" table of `control.md` (the agent goes
+  on slice after slice and stops only for business decisions). Chosen:
+  `control.level: pilot`, and `git.merge: agent-local` when there is no
+  remote. Not chosen: `recommended`.
 - **Critical areas.** Say in one line what marking an area does (tests
   written before the code, its own review, a security sweep at close), then
   propose the areas detected (secrets, accounts, payments, personal data,
@@ -118,7 +126,7 @@ no commits, make the empty first commit of step 1.2.
 | Template | Destination |
 |---|---|
 | `config.yaml` | `spekko/config.yaml` (`spekko_version` from the plugin's `.claude-plugin/plugin.json`; `areas` in the shape of the template's commented example) |
-| `config.local.yaml` | `spekko/config.local.yaml` (conversation language, `experience` and `tutorial` set) |
+| `config.local.yaml` | `spekko/config.local.yaml` (conversation language, `experience` and `tutorial` set; when the stack uses a local environment such as `.venv`, the `commands` with its path for this machine, for example `.venv/Scripts/python -m pytest -q`, so they work without activating anything; `config.yaml` keeps the portable form that CI runs) |
 | `constitution.md` | `spekko/constitution.md` (stack and rules detected or answered; existing project rules moved here, not duplicated) |
 | `product.md` | `spekko/product.md` (greenfield: from the interview; brownfield: goal and a first capability list, status `planned` or `as-is`) |
 | `roadmap.md` | `spekko/roadmap.md` |
@@ -163,8 +171,21 @@ Roadmap seed:
      `Bash(git pull --ff-only*)`;
    - `commit`: the same, with `Bash(git push *)` under ask;
    - `ask`: `git add`, `git commit` and `git push` under ask.
-   Add allow entries for the gate commands (for example `Bash(npm run test*)`)
-   and deny `Read` and `Edit` entries for each protected path. When
+   Allow every command of the config, as written (`commands.test`,
+   `typecheck`, `lint`, `migrations`, `e2e`, `build`, `smoke`, `run`, and the
+   local copies of step 3), and the stack's environment setup, which installs
+   only the project's own dependency file:
+   - Python: `python -m venv .venv`,
+     `.venv/Scripts/python -m pip install -r requirements.txt` and
+     `.venv/bin/python -m pip install -r requirements.txt` (or the stack's
+     equivalent, such as `uv sync` or `poetry install`);
+   - Node: `npm ci` and `npm install` with no package name.
+   Never allow installing a named package (`pip install <package>`,
+   `npm install <package>`): a new dependency is the `new-dependency` question
+   of `control.ask_on`. With `git.merge: agent-local`, also allow
+   `Bash(git merge --no-ff --no-edit slice/*)` and take `Bash(git merge *)`
+   out of ask (other merges are still asked, as every command not allowed).
+   Deny `Read` and `Edit` entries for each protected path. When
    `git.ai_attribution` is true, remove the `attribution` key.
 3. **.gitignore and .gitattributes**: add `spekko/config.local.yaml` and
    `CLAUDE.local.md` to `.gitignore`, and `*.sh text eol=lf` to

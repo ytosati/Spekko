@@ -35,16 +35,18 @@ If `spekko/config.yaml` does not exist, stop and suggest `/spekko:init`.
 ## When to stop and when to continue
 
 Resolve the control level first ([`control.md`](control.md)): a `--guided`,
-`--recommended` or `--auto` flag in the arguments, then `control.level` in the
-local config, then in the shared config. Remove the flag from the arguments
-before reading them.
+`--recommended`, `--auto` or `--pilot` flag in the arguments, then
+`control.level` in the local config, then in the shared config. Remove the
+flag from the arguments before reading them.
 
 Always stop and ask (hard stops), whatever the level, when:
 
 - a constitution rule would be broken, or a critical area's rule is unclear;
-- a `[DECIDE]` item blocks the work;
+- a `[DECIDE]` item blocks the work (at `pilot`, a business one; formats:
+  markers);
 - an action is irreversible or outside the slice branch (merge into the main
-  branch, deleting branches or data, publishing);
+  branch, except the pilot's local merge of the git reference; deleting
+  branches or data; publishing);
 - the gate still fails after `limits.fix_rounds` attempts.
 
 Also ask for every kind of decision listed in `control.ask_on`.
@@ -52,8 +54,10 @@ Also ask for every kind of decision listed in `control.ask_on`.
 Any other decision follows the control level: at `guided` it is asked, with
 the recommendation first; at `recommended` and `auto` the agent takes the
 simplest reading that satisfies the spec, writes it under "Decisions taken" in
-the slice file with the `[ASSUMED]` marker, and continues. Every assumption is
-shown at gate G2 or in the pull request.
+the slice file with the `[ASSUMED]` marker and its kind, and continues. At
+`pilot`, only technical decisions are taken this way; a business one is a
+question (control: "Pilot"). Every assumption is shown at gate G2, in the
+pull request or in the local hand-off.
 
 Questions are batched: one round of up to four, each with options and the
 recommended one first.

@@ -202,7 +202,8 @@ Em `spekko/config.yaml`. São independentes, e qualquer combinação funciona.
 | `strict` | todas as proteções: revisão de spec sempre, regra sem teste bloqueia o close, sweep sempre, CI antes do merge | pagamentos, saúde, sistemas regulados ou sensíveis |
 | `guided` | você vê e decide cada escolha, e a IA pausa entre as lanes | primeiras fatias, aprender, mudança arriscada |
 | `recommended` | a IA decide o pequeno (marca `[ASSUMED]`) e para no G1 e no G2 | quase sempre (padrão) |
-| `auto` | a IA roda shape, build e close de uma vez, e a demo chega no PR | fatias de rotina, projetos de estudo |
+| `auto` | a IA roda shape, build e close de uma fatia de uma vez, e a demo chega no PR (ou na entrega local) | fatias de rotina |
+| `pilot` | a IA segue fatia após fatia e só para em decisões de negócio; você revisa tudo de uma vez no fim da milestone | projetos pessoais, milestone com regras claras |
 | `push` | a IA faz commit e push da branch da fatia; você só faz o merge | quase sempre (padrão) |
 | `commit` | a IA faz commit e pergunta antes de cada push | push dispara CI pago ou deploy de preview |
 | `ask` | a IA pergunta antes de cada commit e de cada push | aprendendo Git, repositório com regras rígidas |
@@ -210,20 +211,21 @@ Em `spekko/config.yaml`. São independentes, e qualquer combinação funciona.
 | Ajuste | Decide | Valores |
 |---|---|---|
 | `profile` | quanto processo e verificação cada fatia tem | `lite`, `standard`, `strict` |
-| `control.level` | quanto a IA decide sozinha | `guided`, `recommended`, `auto` |
+| `control.level` | quanto a IA decide sozinha | `guided`, `recommended`, `auto`, `pilot` |
 | `git.autonomy` | o que a IA faz no Git sem perguntar | `push`, `commit`, `ask` |
 
 ### Nível de controle
 
-| Situação | guided | recommended (padrão) | auto |
-|---|---|---|---|
-| Ambiguidade ou escolha de desenho | pergunta, com a recomendação primeiro | segue a recomendação e registra `[ASSUMED]` | segue a recomendação e registra `[ASSUMED]` |
-| Portão G1 (shape) | espera; cada decisão cara vira pergunta | espera | mostra e segue |
-| Entre lanes do build | checkpoint: mostra e espera | não para | não para |
-| Portão G2 (demo) | espera | espera | não espera: fecha a fatia e abre o PR com o guia de demo |
+| Situação | guided | recommended (padrão) | auto | pilot |
+|---|---|---|---|---|
+| Ambiguidade ou escolha de desenho | pergunta, com a recomendação primeiro | segue a recomendação e registra `[ASSUMED]` | segue a recomendação e registra `[ASSUMED]` | técnica: segue a recomendação (`[ASSUMED:technical]`); de negócio: pergunta |
+| Portão G1 (shape) | espera; cada decisão cara vira pergunta | espera | mostra e segue | mostra e segue |
+| Entre lanes do build | checkpoint: mostra e espera | não para | não para | não para |
+| Portão G2 (demo) | espera | espera | não espera: fecha a fatia e abre o PR com o guia de demo | não espera, como no `auto` |
+| Depois do close | para | para | para | segue para o próximo item do percurso, até cumprir o critério de saída da milestone |
 
-- **Por execução:** qualquer skill aceita `--guided`, `--recommended` ou `--auto`
-  (por exemplo `/spekko:build --guided` ou `/spekko:shape --auto`).
+- **Por execução:** qualquer skill aceita `--guided`, `--recommended`, `--auto`
+  ou `--pilot` (por exemplo `/spekko:build --guided` ou `/spekko:shape --auto`).
 - **Pessoal:** `control.level` em `spekko/config.local.yaml`, que não vai para o
   repositório.
 - **Sempre perguntar certos tipos de decisão:** `control.ask_on` (por exemplo
@@ -231,7 +233,45 @@ Em `spekko/config.yaml`. São independentes, e qualquer combinação funciona.
   `ui-direction`, `scope-split`).
 - **Sempre param, em qualquer nível:** regra da constituição em jogo,
   `[DECIDE]` bloqueante, ação irreversível e portão que continua falhando
-  depois das tentativas. O merge na main é sempre seu.
+  depois das tentativas. O merge na main é sempre seu, exceto o merge local
+  do piloto (abaixo).
+
+### Piloto automático
+
+No nível `pilot`, um único `/spekko:shape` leva a fatia até o close e segue
+para a próxima do percurso, até a milestone cumprir o critério de saída. O
+Spekko só para, numa rodada de até quatro perguntas, em pontos de negócio:
+
+- uma regra que o `product.md` e as specs não resolvem: o que o sistema faz,
+  para quem, em que ordem, com que limite ("a lista ordena acentos como?");
+- mudança de escopo: tirar algo da milestone, criar uma fatia fora do
+  percurso, um critério de saída que não dá para cumprir;
+- as paradas obrigatórias (constituição, `[DECIDE]` de negócio, ação
+  irreversível, portão que continua falhando) e os tipos de `control.ask_on`,
+  como dependência nova.
+
+Escolhas técnicas (biblioteca já aprovada, estrutura de pastas, nomes,
+esquema interno, ambiente, ordem das tarefas) viram `[ASSUMED:technical]` e
+o trabalho segue. Por isso as perguntas abertas são marcadas com o tipo:
+`[DECIDE:business]` ou `[DECIDE:technical]`. A demo não espera: o guia e as
+suposições vão para o relatório do close, e suas notas chegam depois pelo
+`/spekko:adjust`. No fim da milestone, ou numa parada, vem um relatório
+único: fatias fechadas, demo da milestone, suposições numa tabela "mantém ou
+muda" e perguntas abertas.
+
+**Merge.** Com `git.merge: agent-local` num projeto sem remote, o próprio
+close faz `git merge --no-ff --no-edit` da fatia na main depois que os
+portões passam, e o guard libera exatamente esse comando. Com remote, o merge
+continua seu: o piloto para no PR e retoma com `/spekko:shape --pilot`.
+
+**Permissões.** O `/spekko:init` libera no `.claude/settings.json` os
+comandos do ciclo (os do config e o preparo do ambiente, que instala só o
+arquivo de dependências do projeto). Um `pip install` de pacote novo
+continua sendo uma pergunta. Para o piloto também criar arquivos sem pedir
+confirmação, ligue você mesmo o modo de edição automática do Claude Code: o
+Spekko nunca muda o modo de permissão. Projetos em Python gravam os comandos
+com o caminho do ambiente (`.venv/Scripts/python -m pytest -q`) no
+`config.local.yaml`, para funcionarem sem ativar nada.
 
 ### Perfis
 
@@ -298,7 +338,7 @@ pode ser ajustado depois:
 
 | Preset | Para | Combinação |
 |---|---|---|
-| `personal` | projetos pessoais, estudo, ferramentas pequenas | lite + recommended, poucos arquivos, sem CI, e `prove.explain: true`: o guia de demo ganha uma seção "How it works" explicando como a fatia funciona. Combina com a versão simplificada |
+| `personal` | projetos pessoais, estudo, ferramentas pequenas | lite + recommended, poucos arquivos, sem CI, e `prove.explain: true`: o guia de demo ganha uma seção "How it works" explicando como a fatia funciona. Combina com a versão simplificada. O init oferece o piloto automático (`pilot`) |
 | `product` | produto em desenvolvimento | standard + recommended, CI oferecido |
 | `commercial` | software profissional com usuários, dados e deploy | strict + recommended, autonomia `commit`, packs `security`, `data` e `delivery`, CI escrito |
 

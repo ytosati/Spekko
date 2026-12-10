@@ -1,9 +1,12 @@
 ---
 name: close
-description: Close an accepted slice - full gate, traceability, security sweep when the profile asks, reconcile specs with what was built, record decisions and learnings, update the roadmap, propose the next slice and open the pull request. Use when the maintainer accepts a demo or asks to close or finish a slice.
-disable-model-invocation: true
-argument-hint: "[optional: slice id] [--guided | --recommended | --auto]"
+description: Close an accepted slice - full gate, traceability, security sweep when the profile asks, reconcile specs with what was built, record decisions and learnings, update the roadmap, propose the next slice and open the pull request. Use when the maintainer accepts a demo or asks to close or finish a slice. Runs when the maintainer asks, or when another Spekko skill chains into it at control level auto or pilot.
+argument-hint: "[optional: slice id] [--guided | --recommended | --auto | --pilot]"
 ---
+
+First, the chaining check of `${CLAUDE_PLUGIN_ROOT}/reference/control.md`
+("Chaining"): when this skill was chained and the resolved level does not
+chain into it, stop and show the command.
 
 Close the slice in "Now" (or $ARGUMENTS). Follow
 `${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md`, the control level in
@@ -61,11 +64,21 @@ Close the slice in "Now" (or $ARGUMENTS). Follow
 2. Open the pull request into the main branch (strict and standard; optional
    in lite) with the body from the git reference; without a remote, the merge
    hand-off of that reference instead. When the slice ran at
-   control level `auto`, the body also carries the demo guide and every
-   `[ASSUMED]` decision, since the pull request is where the maintainer sees
-   them first.
+   control level `auto` or `pilot`, the body (or the hand-off) also carries
+   the demo guide and every `[ASSUMED]` decision, since that is where the
+   maintainer sees them first.
 3. Report in the conversation language: gate result, traceability summary,
    decisions recorded, the pull request link, the milestone demo and
    retrospective when a milestone was met, and the proposed next slice.
-   Merging is the maintainer's action; after the merge, `/spekko:shape` starts
+   Merging is the maintainer's action (except step 4); after the merge, `/spekko:shape` starts
    the next slice.
+4. At `pilot` (control: "Pilot"):
+   - with `git.merge: agent-local` and no remote, merge the slice now, after
+     the gates passed, with the two commands of the git reference ("Merge by
+     the agent"). Then, while the active milestone's exit is not met, chain
+     into `/spekko:shape --pilot`, which takes the next open route item;
+   - with a remote, or with `git.merge: maintainer`, stop here with the pull
+     request link (or the hand-off): the pilot resumes with
+     `/spekko:shape --pilot` after the merge;
+   - when the milestone's exit is met, or the pilot stops, give the pilot
+     report of the control reference instead of a per-slice report.

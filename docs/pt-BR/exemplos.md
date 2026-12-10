@@ -514,6 +514,7 @@ com o mapeamento dos IDs antigos para os novos. Os passos estão em
 |---|---|
 | Uma fatia arriscada, e você quer ver cada escolha | `/spekko:shape --guided` |
 | Uma fatia de rotina que você confia ao agente | `/spekko:shape --auto` |
+| Uma milestone com regras claras, revisada no fim | `/spekko:shape --pilot` |
 | Uma pausa entre as lanes do build | `/spekko:build --guided` |
 | Sempre perguntar antes de avaliação paga, em qualquer nível | adicione `paid-eval` em `control.ask_on` |
 | Commit pelo agente, push por você | `git.autonomy: commit` |

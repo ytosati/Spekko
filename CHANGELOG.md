@@ -5,8 +5,33 @@ version follows Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Control level `pilot` (`--pilot`): shape, build and close run in one
+  chain, and after the close the next route item, until the active
+  milestone's exit is met. It stops only at business points: a rule the
+  product and specs do not settle, a change of scope, a hard stop, or a kind
+  in `control.ask_on`. One report at the end of the milestone. `/spekko:init`
+  offers it with the `personal` preset.
+- `[DECIDE]` and `[ASSUMED]` carry a kind, `business` or `technical`; at
+  `pilot` only a business decision stops the work. `spekko-lint` 0.4.0
+  reads the typed markers.
+- `git.merge: agent-local`: at `pilot`, in a project without a remote, the
+  close merges the slice with `git merge --no-ff --no-edit`, and the guard
+  hook allows exactly that command on the main branch.
+- `/spekko:init` allows the cycle's commands (every command of the config
+  and the environment setup that installs only the project's dependency
+  file) and records the local environment's commands, such as
+  `.venv/Scripts/python -m pytest -q`, in `config.local.yaml`;
+  `/spekko:init upgrade` adds the missing entries.
+
 ### Fixed
 
+- `/spekko:shape`, `/spekko:build`, `/spekko:close` and `/spekko:adjust` can
+  be chained by the agent: at `auto` the chain shape → build → close promised
+  by the control reference now runs. Each starts with a check that stops a
+  chained run at any other level.
+- `/spekko:build` stops the demo server it started after walking the demo.
 - Section headings, field labels, statuses and markers in `spekko/` stay in
   English whatever `language.artifacts` is; only the content is translated.
   `/spekko:init` wrote `## Marcos` in a pt-BR project, and every slice with a

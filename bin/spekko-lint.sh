@@ -7,7 +7,7 @@
 # Usage: bash spekko-lint.sh [project root]
 # Exit: 0 clean or warnings only, 1 errors, 2 not a Spekko project.
 #
-# spekko-lint-version: 0.3.1
+# spekko-lint-version: 0.4.0
 
 root=${1:-.}
 cd "$root" 2> /dev/null || { echo "spekko-lint: cannot open $root" >&2; exit 2; }
@@ -100,7 +100,7 @@ awk -v cfg=spekko/config.yaml -v cites="$citations" '
       named[FILENAME ":" FNR] = m; nnamed++
     }
     if ($0 ~ /^Status:[[:space:]]*[a-z]/) { s = $0; sub(/^Status:[[:space:]]*/, "", s); sub(/[^a-z].*$/, "", s); status = s }
-    if (index($0, "[DECIDE]") > 0 && status ~ /^(approved|building|proving|closed|done)$/)
+    if ($0 ~ /\[DECIDE(:[a-z]+)?\]/ && status ~ /^(approved|building|proving|closed|done)$/)
       err(FILENAME ":" FNR, "open [DECIDE] in a slice whose status is " status)
     next
   }

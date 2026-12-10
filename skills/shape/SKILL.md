@@ -1,9 +1,12 @@
 ---
 name: shape
-description: Shape the next slice - goal, demo, spec delta, expensive decisions, risks and a short task list grouped into lanes - then stop at gate G1 for the maintainer's approval. Creates the slice branch. Use when the maintainer asks to plan, start or shape the next slice or a given roadmap item.
-disable-model-invocation: true
-argument-hint: "[optional: roadmap item or idea] [--guided | --recommended | --auto]"
+description: Shape the next slice - goal, demo, spec delta, expensive decisions, risks and a short task list grouped into lanes - then stop at gate G1 for the maintainer's approval. Creates the slice branch. Use when the maintainer asks to plan, start or shape the next slice or a given roadmap item. Runs when the maintainer asks, or when another Spekko skill chains into it at control level auto or pilot.
+argument-hint: "[optional: roadmap item or idea] [--guided | --recommended | --auto | --pilot]"
 ---
+
+First, the chaining check of `${CLAUDE_PLUGIN_ROOT}/reference/control.md`
+("Chaining"): when this skill was chained and the resolved level does not
+chain into it, stop and show the command.
 
 Shape one slice. Follow `${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md`,
 the active profile in `${CLAUDE_PLUGIN_ROOT}/reference/profiles.md`, the
@@ -77,10 +80,13 @@ items). Write
   items.
 - Architecture check: run `spekko:architect` when the profile asks for it. Keep
   its recommendation in "Expensive decisions".
-- Ambiguities follow the control level: at `guided`, gather them as questions
-  for G1; at `recommended` and `auto`, resolve them by the simplest reading
-  (marked `[ASSUMED]`). Kinds in `control.ask_on` are always questions. Only
-  what cannot be assumed stays `[DECIDE]`.
+- Classify each ambiguity as business or technical (formats: markers).
+  Then follow the control level: at `guided`, gather them as questions for
+  G1; at `recommended` and `auto`, resolve them by the simplest reading
+  (`[ASSUMED:<kind>]`); at `pilot`, resolve the technical ones that way and
+  ask the business ones in one round before going on. Kinds in
+  `control.ask_on` are always questions. Only what cannot be assumed stays
+  `[DECIDE:<kind>]`.
 
 ## 4. Branch and gate G1
 
@@ -97,6 +103,7 @@ items). Write
    - `guided` and `recommended`: **stop** and ask for approval or corrections
      (with the questions in the same round). Apply corrections and show only
      what changed. On approval, set the status to `approved`.
-   - `auto`: set the status to `approved` and continue straight into
-     `/spekko:build` with the same flag, unless a hard stop or an `ask_on`
+   - `auto` and `pilot`: set the status to `approved` and continue straight
+     into `/spekko:build` with the level as flag (`--auto`, `--pilot`),
+     unless a hard stop, an `ask_on` question or, at `pilot`, a business
      question is open.

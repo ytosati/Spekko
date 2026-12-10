@@ -14,7 +14,7 @@ experience:
 tutorial: false
 
 # control:
-#   level: guided           # guided | recommended | auto
+#   level: guided           # guided | recommended | auto | pilot
 
 # prove:
 #   extra_checks:

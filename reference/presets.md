@@ -6,7 +6,7 @@ the project are added to any preset.
 
 | Preset | For | profile | control | autonomy | packs | Also |
 |---|---|---|---|---|---|---|
-| `personal` | personal projects, learning, small tools | `lite` | `recommended` | `push` | as detected | `prove.explain: true`; no CI, no area agents, no `decisions.md` until the first decision |
+| `personal` | personal projects, learning, small tools | `lite` | `recommended`, or `pilot` when chosen at setup | `push` | as detected | `prove.explain: true`; no CI, no area agents, no `decisions.md` until the first decision; with `pilot` and no remote, `git.merge: agent-local` |
 | `product` | products under active development | `standard` | `recommended` | `push` | as detected | CI offered |
 | `commercial` | professional software with users, data and deploys | `strict` | `recommended` | `commit` | `security`, `data`, `delivery`, plus detected | CI written; branch protection recommended; `paid-eval`, `deploy` and `destructive-migration` in `control.ask_on` |
 
