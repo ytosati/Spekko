@@ -18,7 +18,7 @@ personal and not committed; any key set there wins.
 | `experience.version`, `experience.keep` | `complete` or `simplified`, and the parts a simplified version keeps in full (`git`, `code`, `advanced`); personal, in `config.local.yaml` ([reference](../reference/experience.md)) |
 | `control.ask_on` | kinds of decision always asked, whatever the level |
 | `language.conversation` | language of replies and reports |
-| `language.artifacts` | language of everything written into the repository |
+| `language.artifacts` | language of everything written into the repository; section headings, labels, statuses and markers stay in English ([reference](../reference/formats.md#fixed-markers)) |
 | `commands.*` | fast gate (test, type-check, lint, migrations, before every commit), slow gate (e2e, eval, audit, build, smoke, at Prove and Close) and the run command of the demo |
 | `demo` | how the demo is walked: `ui`, `api`, `cli`, `library`, `service` or `model`, the URL and the viewport widths |
 | `evals`, `tracked` | ai pack: where evaluations live, the report they write, and the datasets and prompts whose change is a change of behavior |

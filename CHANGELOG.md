@@ -5,6 +5,14 @@ version follows Semantic Versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Section headings, field labels, statuses and markers in `spekko/` stay in
+  English whatever `language.artifacts` is; only the content is translated.
+  `/spekko:init` wrote `## Marcos` in a pt-BR project, and every slice with a
+  milestone failed the lint. `spekko-lint` 0.3.1 names a translated
+  `## Milestones` heading once instead of failing each slice.
+
 ## [0.2.1] - 2026-12-10
 
 ### Added

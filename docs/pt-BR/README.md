@@ -460,6 +460,20 @@ areas:
 O init também acrescenta `*.sh text eol=lf` ao `.gitattributes`, para o
 `spekko-lint.sh` não quebrar no Windows.
 
+## Títulos e marcadores ficam em inglês
+
+Num projeto em português, o conteúdo dos arquivos de `spekko/` é escrito em
+português, mas os títulos das seções (`## Milestones`, `## Now`, `## Tasks`,
+`### ADDED`), os rótulos (`Status:`, `Milestone:`, `Covers:`), os status
+(`active`, `done`) e os marcadores (`[DECIDE]`, `[ASSUMED]`) ficam em inglês,
+exatamente como nos templates. É por esses nomes que as skills e o
+`spekko-lint` acham as partes de cada arquivo:
+
+```markdown
+## Milestones
+- M1 Primeira versão — active — exit: uma pessoa cadastra um produto e o vê na lista
+```
+
 ## Identificadores
 
 | Item | Formato | Exemplo |
@@ -506,7 +520,8 @@ nem de rede. Ele aponta:
 - critério de métrica fora da gramática, ou com conjunto de avaliação não
   declarado;
 - `[DECIDE]` aberto em fatia já aprovada;
-- fatia que cita uma milestone que o roadmap não lista;
+- fatia que cita uma milestone que o roadmap não lista, ou roadmap com o
+  título `## Milestones` traduzido;
 - spec acima do limite de linhas (aviso).
 
 Só são checados IDs em maiúsculas com prefixo declarado nas specs, então

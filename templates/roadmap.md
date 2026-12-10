@@ -1,5 +1,8 @@
 # Roadmap
 
+<!-- Headings, statuses and the Route line stay in English: Spekko finds the
+sections by these names. Write the content in the project's language. -->
+
 Only "Now" is detailed (in its slice file). "Next" holds one or two slices with
 their goal and demo; "Later" is a list of ideas, reordered freely.
 "Milestones" (optional) group slices toward one goal, each with an exit
