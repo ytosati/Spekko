@@ -4,7 +4,7 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Documentação em português](https://img.shields.io/badge/docs-português-green.svg)](docs/pt-BR/README.md)
 
-**Spekko is a Spec-driven AI development kit, for Claude Code.**
+**Spekko is a Spec-driven AI development kit for Claude Code.**
 Small vertical slices, living specs, and an AI that works fast where it is
 safe and asks where it matters.
 
