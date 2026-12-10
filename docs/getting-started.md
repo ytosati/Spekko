@@ -1,5 +1,8 @@
 # Getting started
 
+Full walkthroughs for different kinds of project are in
+[Examples](examples.md).
+
 ## What you need
 
 - Claude Code with the Spekko plugin installed (see the README).

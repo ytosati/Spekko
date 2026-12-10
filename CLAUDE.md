@@ -16,7 +16,9 @@ vertical slices, for greenfield and brownfield projects. See `README.md` and
   point to it with `${CLAUDE_PLUGIN_ROOT}/reference/...` instead of repeating it.
 - `templates/`: files `/spekko:init` writes into a project.
 - `docs/`: the method and the guides for people; `docs/pt-BR/` is the
-  Portuguese guide and is kept in step with the English documents.
+  Portuguese guide and is kept in step with the English documents
+  (`docs/examples.md` with `docs/pt-BR/exemplos.md`).
+- `assets/`: the logo.
 
 ## Writing rules
 

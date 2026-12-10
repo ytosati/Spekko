@@ -1,4 +1,11 @@
+<p align="center">
+  <img src="../../assets/logo.png" alt="Logo do Spekko: uma lagartixa feita de cubos" width="140">
+</p>
+
 # Spekko: guia em português
+
+> **Começando agora?** Veja os [exemplos](exemplos.md): um quick start e
+> projetos greenfield e brownfield de vários tipos, do estudo ao comercial.
 
 Spekko é um framework de desenvolvimento orientado a especificação
 (*spec-driven*) para o Claude Code, sem cascata. A especificação é a fonte da
@@ -191,7 +198,11 @@ claude plugin marketplace add ytosati/Spekko
 claude plugin install spekko@spekko
 ```
 
-Depois, no projeto: `/spekko:init`.
+Depois, no projeto: `/spekko:init`. Para compartilhar com todo mundo que
+trabalha no projeto, instale com `--scope project`.
+
+Um passo a passo completo, com o que aparece em cada comando, está nos
+[exemplos](exemplos.md#quick-start-um-encurtador-de-links).
 
 ## Projeto novo (greenfield)
 

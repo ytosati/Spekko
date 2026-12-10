@@ -52,6 +52,14 @@ version follows Semantic Versioning.
   `commands.eval` entry to name a protected path.
 - The guard hook starts no extra process on the common path: about 0.1 s per
   tool call on Windows instead of more than 1 s.
+- The README is rewritten for first-time readers, with the logo, a quick
+  start, and the reference material folded into collapsible sections.
+
+### Documentation
+
+- `docs/examples.md` and `docs/pt-BR/exemplos.md`: a quick start and
+  walkthroughs of greenfield and brownfield projects, from a study project
+  with RAG to commercial software and legacy code.
 
 ## [0.1.0] - 2026-12-10
 
