@@ -124,9 +124,9 @@ Follow `${CLAUDE_PLUGIN_ROOT}/reference/review.md`.
 
 1. Bring the main branch in when it moved (Git reference). Set the specs this
    work built to `active`. The fast gate passes on the last commit, the whole
-   suite passed on this code (operating rules, "The gates"), and `spekko-lint`,
-   when the project has specs, reports no error and no rule of this work without
-   a test.
+   suite passed on this code or is left to the CI (operating rules, "The
+   gates"), and `spekko-lint`, when the project has specs, reports no error and
+   no rule of this work without a test.
 2. Keep only what will matter later: a decision that is costly to change, in
    `spekko/decisions.md`; a rule that changed while building, in its spec; the
    delivery ticked in `spekko/product.md` (added, when it was not on the list),

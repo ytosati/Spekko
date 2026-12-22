@@ -58,7 +58,7 @@ Spekko: Está aberto no navegador. Tudo certo, com uma decisão para você:
 Você:   mantém. ficou bom
 
 Spekko: Salvo. Para voltar atrás, é só pedir. O próximo é abrir e fechar horários.
-        Bom momento para um /clear: nada se perde. Depois, /spekko:do continua.
+        Bom momento para um /clear: o trabalho está no projeto. Depois, /spekko:do continua.
 ```
 
 Uma semana depois:

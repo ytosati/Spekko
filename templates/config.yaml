@@ -47,7 +47,7 @@ commands:
   migrations:               # data pack: models and migrations agree
   {{MIGRATIONS_COMMANDS}}
   # Slow gate: after the review, before the result is saved.
-  test_full: []             # the whole suite, when it does not fit in test
+  test_full: []             # the whole suite, when it does not fit in test; left to the CI when it runs there
   e2e:
   {{E2E_COMMANDS}}
   eval:                     # ai pack; each entry: - run: "<command>" and paid: true|false

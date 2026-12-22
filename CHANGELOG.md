@@ -23,7 +23,8 @@ and deletes nothing.
   product, and keeps its goal, spec, code standards and rules.
 - With the demo, Spekko says how the work was done: the size, the agents called
   or not, and why. After the setup and after each delivery that is saved, it
-  suggests `/clear` and says how to go on.
+  suggests `/clear` and says how to go on. Before that, it offers to keep in
+  `CLAUDE.local.md` what the person said about how they like to work.
 - `/spekko:init` and `/spekko:status` check whether the guard hook is active and
   say so when it is not, as in organizations that only allow their own hooks.
 - Questions, approvals and acceptances come as interactive cards when the app has
@@ -54,9 +55,8 @@ and deletes nothing.
   its tests.
 - `/spekko:init` asks at most three questions and reports the defaults it chose.
 - `spekko/context.md` is a one-page map.
-- Each commit runs the tests of what changed. A medium or a critical is only saved
-  after the whole suite passed on it; a small change leaves it to the CI, when the
-  CI runs it.
+- Each commit runs the tests of what changed. The whole suite passes before the
+  main branch is reached: in the CI when it runs there, otherwise here.
 - A gate result is reused when nothing it covers changed since.
 - The guard hook starts no process in the common case.
 

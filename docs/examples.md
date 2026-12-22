@@ -57,7 +57,7 @@ Spekko: It is open in the browser. All good, with one decision for you:
 You:    keep it. looks good
 
 Spekko: Saved. To go back, just ask. Next: opening and closing times.
-        A good moment for /clear: nothing is lost. Then /spekko:do goes on.
+        A good moment for /clear: the work is in the project. Then /spekko:do goes on.
 ```
 
 A week later:

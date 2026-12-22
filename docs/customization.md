@@ -24,7 +24,7 @@ The rest is detected by `/spekko:init` and rarely changes:
 | `packs` | optional modules: `ai`, `security`, `data`, `delivery` ([reference](../reference/packs/)) |
 | `language.conversation`, `language.artifacts` | the language of replies, and of what is written into the repository |
 | `commands.test`, `typecheck`, `lint`, `migrations` | the fast gate, before every commit: only the tests of what changed, and all of them before the last commit of a delivery |
-| `commands.test_full`, `e2e`, `eval`, `audit`, `build`, `smoke` | the slow gate, after the review; `test_full` is the whole suite, when it does not fit in `test`, and a medium or a critical is only saved after it passed |
+| `commands.test_full`, `e2e`, `eval`, `audit`, `build`, `smoke` | the slow gate, after the review; `test_full` is the whole suite, when it does not fit in `test`, and is left to the CI when it runs there |
 | `commands.run` | how to start the system for the demo |
 | `demo` | `kind` (`ui`, `api`, `cli`, `library`, `service`, `model`), the URL, the screen widths, and `extra_checks`: commands or skills to run as well |
 | `areas` | paths and the agent that changes them, for work in several areas at once |
@@ -86,3 +86,5 @@ areas:
   main branch at the host: Spekko waits for the checks and tells the person who
   must approve.
 - `CLAUDE.local.md` holds anything else Claude should know about how you work.
+  Before suggesting `/clear`, Spekko offers to write there what you said about it
+  in the conversation.

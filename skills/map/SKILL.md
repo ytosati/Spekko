@@ -13,14 +13,15 @@ Write only under `spekko/`.
 1. **Try the commands.** When the dependencies of the project are not installed,
    ask before installing them, naming the commands, unless that was answered in
    the setup. Run each test, type-check, lint, audit and run command once, the
-   slow ones in the background, and stop one that passes ten minutes. Correct
-   `commands:` in the config, and record in the map which work and how long they
-   take.
+   slow ones in the background, and stop one that passes ten minutes: when the CI
+   runs it, its last result there is enough. Correct `commands:` in the config,
+   and record in the map which work and how long they take.
 2. **Keep the fast gate fast.** When `commands.test` takes longer than
    `limits.fast_gate_minutes`, find what is slow (an end-to-end folder, a marker,
    the slowest tests). Leave in `commands.test` what fits, and put the whole
    suite in `commands.test_full`. Record in the map whether a CI workflow runs the
-   whole suite on pull requests, and say in the report how it was divided.
+   whole suite, when, and how long it takes there, and say in the report how it
+   was divided.
 3. **List what already fails** under "Already failing" in the map, each test and
    each finding of the audit by name, never a whole command: the reason, and
    whether it fails everywhere or only on this computer. Do not fix it here. Add

@@ -16,7 +16,8 @@ Stack, external systems, and how data flows from input to storage and output.
 | Purpose | Command | Works | Time |
 |---|---|---|---|
 
-The whole suite runs in CI on pull requests: (yes, in which workflow, or no)
+The whole suite in the CI: (which workflow, on every push or on pull requests, and
+how long it takes; or no)
 
 ## Already failing
 

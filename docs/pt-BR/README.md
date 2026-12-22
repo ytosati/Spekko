@@ -101,10 +101,9 @@ Uma pergunta define o processo: **quanto custaria um erro aqui?**
 Você pode subir o tamanho, ou baixar um médio para pequeno. Um crítico nunca
 baixa.
 
-Os testes também seguem o tamanho. Cada commit roda os testes do que mudou. Um
-médio ou um crítico só é salvo depois que a suíte completa passou nele. Uma
-mudança pequena deixa a suíte completa para o CI, quando ele a roda, para que uma
-suíte lenta não deixe lenta uma mudança pequena.
+Cada commit roda os testes do que mudou. A suíte completa passa antes de qualquer
+coisa chegar à branch principal: no CI, quando ele a roda, ou no seu computador,
+em segundo plano. Uma suíte lenta não deixa lenta uma mudança pequena.
 
 ### Os dois momentos que são seus
 
@@ -118,8 +117,9 @@ chamados ou não, e o motivo. Você aceita ou manda notas, que são aplicadas de
 uma vez.
 
 Depois de cada entrega salva, o Spekko sugere `/clear`. Uma conversa limpa é mais
-rápida e erra menos, e nada se perde: o estado está no projeto. Continue com
-`/spekko:do`.
+rápida e erra menos, e o trabalho não se perde: o estado está no projeto. Se você
+disse na conversa como gosta de trabalhar, ele antes se oferece para guardar isso
+no `CLAUDE.local.md`, que é só seu. Continue com `/spekko:do`.
 
 Entre os dois, o agente só para no que nunca pode decidir sozinho: quebrar uma
 regra da constituição, uma ação sem volta ou que sai do projeto, gastar

@@ -73,20 +73,22 @@ it as a decision, and go on. The review raises the few that need an answer.
   touched and of what uses them), and the `commands.typecheck`, `commands.lint`
   and `commands.migrations` that apply. Before the last commit of a medium or a
   critical, all of them and all of `commands.test`.
-- **Slow gate**, once the findings of the review are fixed: `commands.test_full`,
-  `commands.e2e`, `commands.eval`, `commands.audit`, `commands.build` and
-  `commands.smoke`, when set. Run it in the background, and change no file until
-  it ends: a result on files that changed belongs to no version. The result may
-  be shown while only `commands.test_full` is still running: say so.
-- **What is saved was tested whole.** The whole suite is `commands.test_full`, or
-  `commands.test` when that is empty. When the code of a medium or a critical
-  changed after it passed (notes, the main branch brought in), run it again
-  before saving. When a CI workflow runs the whole suite on the pull request,
-  leave this second run to it: the merge waits for it.
-- **In a small**, the tests of what changed are enough when a CI workflow runs
-  the whole suite on the pull request: say in the report that it is running
-  there. `spekko/context.md` says whether one does; otherwise read the workflow.
-  Without one, run the whole suite once before saving, in the background.
+- **Slow gate** of a medium or a critical, once the findings of the review are
+  fixed: `commands.e2e`, `commands.eval`, `commands.audit`, `commands.build` and
+  `commands.smoke`, when set, and the whole suite. Run it in the background, and
+  change no file until it ends: a result on files that changed belongs to no
+  version. The result may be shown while only the whole suite is still running:
+  say so.
+- **The whole suite** is `commands.test_full`, or `commands.test` when that is
+  empty. Whatever the size, it passes on the code that reaches the main branch:
+  - **In the CI,** when a workflow runs it there (`spekko/context.md` says; or
+    read the workflow). Do not run `commands.test_full` here. Push the branch,
+    and look at the result before saying that the work is ready to merge. When
+    the workflow only runs on pull requests, the merge waits for it. When the
+    result cannot be read from here, say where to see it.
+  - **Here,** otherwise, in the background: in the slow gate, again when the code
+    changed after it passed (notes, the main branch brought in), and once before
+    saving a small.
 - `commands.test` fits in `limits.fast_gate_minutes`. When it no longer does,
   divide it as `/spekko:map` says, and tell the maintainer.
 - A result counts for the files it ran on: when nothing it covers changed

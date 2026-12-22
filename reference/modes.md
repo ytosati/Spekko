@@ -43,8 +43,16 @@ one in `spekko/config.yaml`; with neither, it is `code`.
   numbers."
 - **A fresh start:** after the setup and after each delivery that is saved,
   suggest `/clear` in one line, and say how to go on: `/spekko:do` takes the next
-  delivery. The project keeps everything that is needed. Do not suggest it after
-  a small change, or while an answer or a commit is missing.
+  delivery. Do not suggest it after a small change, or while an answer or a commit
+  is missing.
+- **What `/clear` would lose:** the project keeps the work, not what the person
+  said about how they like to work, such as how to be asked, how much to explain
+  or which terminal they use. Before suggesting `/clear`, when this conversation
+  has something like that and no file holds it, show it in at most five lines and
+  ask once to keep it. With a yes, add it to `CLAUDE.local.md`, at the root of
+  the project: Claude reads it in every conversation here, and Git ignores it
+  (check). The mode and the language go in `spekko/config.local.yaml`. With a no,
+  say that it will be lost. Never write there a password, a key or personal data.
 
 ## Choosing
 

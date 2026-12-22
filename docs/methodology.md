@@ -54,10 +54,9 @@ it, says the size and the reason in one line, and follows that path:
 You may raise the size, or lower a medium to small. A critical is never
 lowered. "Just do it" skips the stop at the plan of a medium.
 
-Tests follow the size too. Each commit runs the tests of what it changed. A
-medium or a critical is only saved after the whole suite passed on it. A small
-change leaves the whole suite to the CI, when the CI runs it, so a slow suite does
-not make a small change slow.
+Each commit runs the tests of what it changed. The whole suite passes before
+anything reaches the main branch: in the CI, when it runs there, and otherwise on
+your computer, in the background. A slow suite does not make a small change slow.
 
 ## The two moments that are yours
 

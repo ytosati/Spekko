@@ -57,8 +57,9 @@ plain words:
 | "go back to how it was before this" | the delivery is undone, and history is kept |
 
 After a delivery is saved, Spekko suggests `/clear`. A clean conversation is
-faster and makes fewer mistakes, and nothing is lost: the state is in the
-project. Go on with `/spekko:do`.
+faster and makes fewer mistakes, and the work is not lost: the state is in the
+project. When you said in the conversation how you like to work, it first offers
+to keep that in `CLAUDE.local.md`, which is only yours. Go on with `/spekko:do`.
 
 ## Every day
 
