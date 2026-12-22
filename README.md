@@ -161,9 +161,12 @@ changed and deletes nothing. Coming from a version with `/spekko:shape` and
 ## Safe by default
 
 - **Guard hook.** In projects that use Spekko, a hook checks every shell and
-  file tool call. It blocks commits and pushes on the main branch, force-pushes,
-  destructive commands, and access to the protected paths (`.env`, keys, raw
-  data). It reads the command as text: it stops accidents and is not a sandbox.
+  file tool call, also when the session was opened in another folder. It blocks
+  commits and pushes on the main branch, force-pushes, destructive commands, and
+  access to the protected paths (`.env`, keys, raw data). It reads the command as
+  text: it stops accidents and is not a sandbox. Some organizations only allow
+  their own hooks, and there the guard does not run: `/spekko:init` and
+  `/spekko:status` tell you.
 - **Merging.** In `code` mode the guard blocks the agent from merging into the
   main branch. In `result` mode it allows one exact command, which merges one
   branch. Waiting for your acceptance is a rule the agent follows; the guard

@@ -66,6 +66,22 @@ Questions come together, in one round of at most three, recommendation first.
   evaluation set to make a gate pass.
 - The structural check of the specs is `bash spekko/bin/spekko-lint.sh`.
 
+## The guard
+
+The guard hook enforces part of these rules, where hooks are allowed to run. The
+setup and the status check it with `echo spekko-guard-check`, alone: blocked
+means that the guard is active, printed means that it is not. When it is not, say
+so, with the reason when it can be told:
+
+- the plugin was installed or updated during this session: `/reload-plugins`;
+- the organization only allows its own hooks (`allowManagedHooksOnly` in its
+  managed settings): only its administrators change that, so never work around
+  it. With `allowManagedPermissionRulesOnly`, the permissions of the project have
+  no effect either.
+
+Without the guard, nothing else stops a mistake: look at the branch before each
+commit, merge and push, and at the protected paths before each command.
+
 ## Scope
 
 - Build only what the plan's demo needs: no fields, options or code paths for

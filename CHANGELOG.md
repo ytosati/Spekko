@@ -21,6 +21,8 @@ and deletes nothing.
 - `/spekko:init` recognizes a project that already has its own method. When
   Spekko takes over the workflow, it first shows what it understood of the
   product, and keeps its goal, spec, code standards and rules.
+- `/spekko:init` and `/spekko:status` check whether the guard hook is active and
+  say so when it is not, as in organizations that only allow their own hooks.
 - `spekko-lint` warns about active rules and criteria that no test or evaluation
   cites.
 - The guard hook blocks merging a pull request in `code` mode, and pulling
@@ -56,6 +58,12 @@ and deletes nothing.
 
 ### Fixed
 
+- The guard hook covers every Spekko project a call reaches. It follows the
+  command through `cd`, `git -C`, subshells and their PowerShell forms, checks
+  each Git command against the branch of the project it runs in, and reads the
+  paths the command names. It was off, without a warning, when the session was
+  opened in another folder, and it blocked work in a worktree while the main
+  checkout was on the main branch.
 - The agent can run every Spekko skill except `/spekko:init` when the request
   matches it. They were reserved for typed commands.
 - The guard hook blocks forms it let through: a push to the main branch by its

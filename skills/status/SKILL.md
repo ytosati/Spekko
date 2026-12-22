@@ -16,7 +16,10 @@ Report the state of the project. Read-only. The state comes from Git and from
    demo when no code changed since the last review commit, being built
    otherwise.
 3. **Waiting for the maintainer:** a demo to answer, pull requests to
-   merge (without a remote, the commands that merge), checks that failed.
+   merge (without a remote, the commands that merge), checks that failed. When
+   the guard is not active
+   (`${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md`, "The guard"), say it in
+   one line.
 4. **Delivered and next:** ticked deliveries out of all, the last one, and the
    next one.
 5. **One next action**, in one line.

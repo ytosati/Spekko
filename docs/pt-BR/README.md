@@ -271,12 +271,14 @@ claude plugin update spekko@spekko
 ## Segurança
 
 O hook de guarda roda antes das ferramentas de shell e de arquivo, nos projetos
-que usam Spekko. Ele bloqueia commit e push na branch principal, push forçado,
-comandos destrutivos e o acesso aos caminhos protegidos. No modo `code`, também
-impede o agente de fazer merge na principal; no modo `result`, permite um único
-comando exato, que faz o merge de uma branch. Esperar o seu aceite é uma regra que
-o agente segue; o hook não consegue conferir. Ele lê o comando como texto: evita
-acidentes, não é um sandbox.
+que usam Spekko, mesmo que a sessão tenha sido aberta em outra pasta. Ele
+bloqueia commit e push na branch principal, push forçado, comandos destrutivos e
+o acesso aos caminhos protegidos. No modo `code`, também impede o agente de fazer
+merge na principal; no modo `result`, permite um único comando exato, que faz o
+merge de uma branch. Esperar o seu aceite é uma regra que o agente segue; o hook
+não consegue conferir. Ele lê o comando como texto: evita acidentes, não é um
+sandbox. Algumas empresas só permitem os próprios hooks, e nelas o guarda não
+roda: o `/spekko:init` e o `/spekko:status` avisam.
 
 ## Licença
 

@@ -37,8 +37,13 @@ Keep lists in the `- item` form: the guard hook reads them line by line.
 
 A protected path is a file (`.env`), a folder (`data/` or `data/**`) or a name
 with `*` (`*.pem`, `keys/*.key`), at any depth. The ones in `config.local.yaml`
-add to the shared ones. The guard reads commands as text: a search that starts
-above a protected folder, or names it without a slash, is not caught. Keep real
+add to the shared ones.
+
+The guard finds the projects of a call by the folder each command runs in and by
+the paths it names, so it also works in a session opened in another folder. When
+the folder is in a variable, it takes any project of the call as the one. It
+reads commands as text: a search that starts above a protected folder, or names
+it without a slash, is not caught, nor is what a script file does. Keep real
 secrets outside the project when you can.
 
 ## Constitution

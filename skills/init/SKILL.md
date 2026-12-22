@@ -99,6 +99,8 @@ needed.
 - In `result` mode, allow `Bash(git merge --no-ff --no-edit *)` and
   `Bash(gh pr merge --merge *)` in `.claude/settings.local.json`, so that
   accepting a demo saves it without another question.
+- Check whether the guard is active (`${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md`,
+  "The guard"), and say it in the report when it is not.
 - When merging into the main branch deploys (a workflow, or the hosting), say it
   in the constitution: saving then asks first.
 - With the `delivery` pack, write the CI workflow from

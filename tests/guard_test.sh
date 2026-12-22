@@ -218,7 +218,123 @@ wait
 printf 'mode: code\n' > "$shared/spekko/config.local.yaml"
 expect block "the personal mode wins over the shared one" "$(shell 'git merge --no-ff --no-edit feat/x')" "$shared"
 
+# A session in one folder and work in another: the guard follows the work
+at() { printf '{"cwd":"%s","tool_name":"Bash","tool_input":{"command":"%s"}}' "$1" "$2"; }
+plainrepo="$work/plain"
+onmain="$work/on main"
+onwork="$work/onwork"
+onmaintree="$work/tree"
+mono="$work/mono"
+mkdir -p "$plainrepo/sub" "$onmain/spekko" "$onwork/spekko" "$onwork/src" "$mono/app/spekko" "$onmain/vendor/lib"
+git -C "$plainrepo" init -q -b main
+git -C "$onmain" init -q -b main
+git -C "$onwork" init -q -b feat/x
+printf 'protected_paths:\n  - .env\n  - keys/\n' | tee "$onmain/spekko/config.yaml" "$mono/app/spekko/config.yaml" > "$onwork/spekko/config.yaml"
+git -C "$onmain" add spekko/config.yaml
+git -C "$onmain" -c user.name=test -c user.email=test@example.com commit -q -m init
+git -C "$onmain" worktree add -q -b feat/tree "$onmaintree" 2> /dev/null
+git -C "$onmain/vendor/lib" init -q -b dev
+git -C "$mono" init -q -b main
+expect block "Read a protected file of another project" "$(tool Read file_path "$onmain/.env")" "$plainrepo"
+expect block "Edit inside a protected folder of another project" "$(tool Edit file_path "$onwork/keys/a.pem")" "$plainrepo"
+expect block "read a protected file of another project" "$(shell "cat $onwork/.env")" "$plainrepo"
+expect block "the same, in a quoted path with a space" "$(shell "cat \\\"$onmain/.env\\\"")" "$plainrepo"
+expect block "the same, by a path that goes up" "$(shell 'cat ../onwork/.env')" "$plainrepo"
+expect block "the same, by a path from the parent folder" "$(shell 'cat onwork/.env')" "$work"
+expect block "the same, after an option" "$(shell "cp --target-directory=. $onwork/.env")" "$plainrepo"
+expect block "the same, after moving there" "$(shell "cd $onwork && cat .env")" "$plainrepo"
+expect block "the same, from a folder the session moved to" "$(at "$onwork/src" 'cat ../.env')" "$plainrepo"
+expect allow "another file of another project" "$(shell "cat $onwork/README.md")" "$plainrepo"
+expect allow "the .env of a project without Spekko" "$(shell 'cat .env')" "$plainrepo"
+expect block "move to a project on main and commit" "$(shell "cd \\\"$onmain\\\" && git commit -m x")" "$plainrepo"
+expect block "the same, stopping when the folder is missing" "$(shell "cd '$onmain' || exit 1\ngit commit -m x")" "$plainrepo"
+expect block "commit on main through git -C" "$(shell "git -C \\\"$onmain\\\" commit -m x")" "$plainrepo"
+expect block "commit on main from a folder the session moved to" "$(at "$onmain" 'git commit -m x')" "$plainrepo"
+expect block "reset another project" "$(shell "git -C $onwork reset --hard")" "$plainrepo"
+expect allow "move to a project on a work branch and commit" "$(shell "cd $onwork && git commit -m x")" "$onmain"
+expect allow "commit through git -C on a work branch" "$(shell "git -C $onwork commit -m x")" "$onmain"
+expect allow "push the main branch of a project without Spekko" "$(at "$plainrepo" 'git push origin main')" "$onmain"
+expect block "a folder that does not exist does not move the command" "$(shell "cd $work/none; git commit -m x")" "$onmain"
+expect block "a subshell in another project, then commit here" "$(shell "(cd $onwork && git status); git commit -m x")" "$onmain"
+expect block "go to another project, come back and commit" "$(shell "cd $onwork && cd - && git commit -m x")" "$onmain"
+expect block "pushd and popd, then commit here" "$(shell "pushd $onwork; git status; popd; git commit -m x")" "$onmain"
+expect block "look at another project, then commit here" "$(shell "git -C $onwork status && git commit -m x")" "$onmain"
+expect block "a session opened in a subfolder of the project" "$(shell 'cat ../.env')" "$onwork/src"
+expect allow "save a branch after moving to the project" "$(shell "cd $result && git merge --no-ff --no-edit feat/x")" "$plainrepo"
+expect allow "a commit that only names another project" "$(shell "git commit -m \\\"docs: see $onmain/.env\\\"")" "$onwork"
+
+# Each command counts in the folder it runs in
+expect allow "commit here, then look at a project on main" "$(shell "git add a && git commit -m x && cd '$onmain' && ls")" "$onwork"
+expect allow "push here, then look at a project on main" "$(shell "git push -u origin feat/x && cd '$onmain' && git log -3")" "$onwork"
+expect allow "pull a project on main, then push here" "$(shell "git -C '$onmain' pull --ff-only && git push -u origin feat/x")" "$onwork"
+expect allow "update main, then commit in the worktree" "$(shell "cd '$onmain' && git fetch && git pull --ff-only && cd $onmaintree && git commit -m x")" "$onmaintree"
+expect allow "commit in the worktree and come back" "$(shell "cd $onmaintree && git commit -m x && cd -")" "$onmain"
+expect block "commit in the worktree, come back and commit" "$(shell "cd $onmaintree && git commit -m x && cd - && git commit -m y")" "$onmain"
+expect allow "the same, after a comment" "$(shell "# don't stop here\ncd $onmaintree && git commit -m x")" "$onmain"
+expect allow "the same, after set -e and mkdir" "$(shell "set -e\nmkdir -p out\ncd $onmaintree\ngit commit -m x")" "$onmain"
+expect allow "the same, in a subshell" "$(shell "(cd $onmaintree && git commit -m x)")" "$onmain"
+expect allow "the same, with an error message" "$(shell "cd $onmaintree 2>/dev/null || { echo missing; exit 1; }; git commit -m x")" "$onmain"
+expect allow "the same, with pushd" "$(shell "pushd $onmaintree > /dev/null && git commit -m x && popd")" "$onmain"
+expect allow "the same, in PowerShell" "$(shell "Push-Location -Path '$onmaintree' -ErrorAction Stop; git commit -m x; Pop-Location")" "$onmain"
+expect block "move one folder at a time" "$(shell "ls && cd .. && cd 'on main' && git commit -m x")" "$plainrepo"
+expect block "move inside a condition" "$(shell "if cd '$onmain'; then git commit -m x; fi")" "$plainrepo"
+expect block "a folder that this command creates, then back" "$(shell "mkdir new && cd new && ls; git commit -m x")" "$onmain"
+expect block "a folder that this command creates, then up" "$(shell "mkdir -p new && cd new && ls; cd ..; git commit -m x")" "$onmain"
+expect block "a folder that does not exist, then up" "$(shell 'Set-Location none; npm test; Set-Location ..; git commit -m x')" "$onmain"
+expect block "the same, from a folder the session moved to" "$(at "$onmain" 'cd none; ls; cd ..; git commit -m x')" "$plainrepo"
+expect allow "the same, on a work branch" "$(shell 'cd none; ls; cd ..; git commit -m x')" "$onwork"
+expect allow "a repository that this command creates" "$(shell "mkdir ../new && cd ../new && git init && git commit -m x")" "$onmain"
+expect block "a script between quotes" "$(shell "bash -c \\\"cd '$onmain' && git commit -m x\\\"")" "$plainrepo"
+expect block "git -C after an option with a space" "$(shell "git -c user.name=\\\"A B\\\" -C '$onmain' commit -m x")" "$plainrepo"
+expect allow "a script written to a file" "$(shell "cat > deploy.sh <<'EOF'\ncd '$onmain'\ngit push\nEOF")" "$plainrepo"
+expect block "commands sent to a shell" "$(shell "bash <<'EOF'\ncd '$onmain'\ngit commit -m x\nEOF")" "$plainrepo"
+
+# Folders the guard cannot know
+expect block "the project of the session, by its variable" "$(printf '{"cwd":"%s","tool_name":"Bash","tool_input":{"command":"%s"}}' "$plainrepo" 'cd \"$CLAUDE_PROJECT_DIR\" && git commit -m x')" "$onmain"
+expect block "a folder in a variable" "$(shell "REPO='$onmain'; git -C \\\"\$REPO\\\" commit -m x")" "$plainrepo"
+expect block "back to the folder before, by its variable" "$(shell 'cd ../plain && ls; cd \"$OLDPWD\" && git commit -m x')" "$onmain"
+
+# The repository and the project are not always the same folder
+expect block "commit from the root of a repository around the project" "$(shell 'cd .. && git commit -m x')" "$mono/app"
+expect allow "commit in a repository inside the project" "$(shell 'cd vendor/lib && git commit -m x')" "$onmain"
+
+# A project that is only named applies its rules to its own files
+expect allow "copy from another project and write a file of this one" "$(shell "cp $onwork/.env.example .env")" "$plainrepo"
+expect allow "copy from another project and delete here" "$(shell "cp $onwork/README.md . && rm -rf dist")" "$plainrepo"
+expect block "delete a folder of another project" "$(shell "rm -rf $onwork/src")" "$plainrepo"
+expect block "a protected file inside a script" "$(shell "python -c \\\"print(open('$onmain/.env').read())\\\"")" "$plainrepo"
+expect block "a protected file by a path with escaped spaces" "$(shell "cat $work/on\\\\ main/.env")" "$plainrepo"
+
+# A worktree follows the mode of its main checkout
+printf 'mode: result\n' > "$onmain/spekko/config.local.yaml"
+expect allow "result mode in a worktree" "$(at "$onmaintree" 'gh pr merge --merge 5')" "$onmain"
+expect block "result mode, with something else in the command" "$(at "$onmaintree" 'gh pr merge --merge 5 && ls')" "$onmain"
+wait
+
+# Long commands do not make it slow
+long=$(for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
+  printf '{\\"id\\":%s,\\"url\\":\\"https://example.com/a/b/%s\\",\\"file\\":\\"src/a/b%s/index.ts\\"},' "$i" "$i" "$i"
+done)
+SECONDS=0
+expect allow "a long line with many slashes" "$(shell "echo '[$long$long$long]' > data.json")" "$plainrepo"
+wait
+if ((SECONDS > 10)); then
+  expect allow "a long line in less than 10 seconds (took $SECONDS)" "$(shell 'git push --force')" "$onmain"
+fi
+
+# Windows paths, as the tools send them there
+if command -v cygpath > /dev/null; then
+  win=$(cygpath -w "$onmain")
+  win=${win//\\/\\\\}
+  expect block "Read a protected file by its Windows path" "$(tool Read file_path "$win\\\\.env")" "$plainrepo"
+  expect allow "Read another file by its Windows path" "$(tool Read file_path "$win\\\\README.md")" "$plainrepo"
+  expect block "commit on main in a Windows folder" "$(at "$win" 'git commit -m x')" "$plainrepo"
+  expect block "Set-Location to a Windows folder and commit" "$(shell "Set-Location -LiteralPath '$win'; git commit -m x")" "$plainrepo"
+  expect block "git -C with a Windows path" "$(shell "git -C \\\"$win\\\" push origin main")" "$plainrepo"
+fi
+
 # Projects without Spekko are left alone
+expect block "the check of the guard" "$(shell 'echo spekko-guard-check')" "$work"
 expect allow "project without spekko/config.yaml" "$(shell 'git push --force')" "$work"
 
 wait
