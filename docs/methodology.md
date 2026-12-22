@@ -29,7 +29,8 @@ The rules the skills follow are in [`reference/`](../reference/).
    data and contracts live in a spec. Everything else is described by its tests
    and its code, which cannot go out of date.
 7. **Git is the state.** A branch is work in progress, its first commit is the
-   plan, a merge is a delivery. No status file to keep in step.
+   plan, a merge is a delivery. No status file to keep in step, and any
+   conversation can be cleared once its delivery is saved.
 
 ## One way in
 
@@ -60,8 +61,9 @@ what is left out, and at most three questions. It lives in the conversation and,
 once approved, in the first commit of the branch.
 
 **The demo.** The agent has already started the system and walked every step.
-You receive the review summary, how to open it, and what to see in each step.
-Accept it, or send notes: they are applied as one batch.
+You receive the review summary, how to open it, what to see in each step, and how
+it was done: the size, the agents called or not, and why. Accept it, or send
+notes: they are applied as one batch.
 
 Between the two, the agent does not stop, except for what it must never decide
 alone: breaking a rule of the constitution, an action that cannot be undone or

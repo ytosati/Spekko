@@ -106,7 +106,13 @@ o que fica de fora e no máximo três perguntas. Ele fica na conversa e, depois 
 aprovado, no primeiro commit da branch.
 
 **A demo** chega depois que o próprio agente subiu o sistema e fez todos os
-passos. Você aceita ou manda notas, que são aplicadas de uma vez.
+passos. Ela conta também como o trabalho foi feito: o tamanho, os agentes
+chamados ou não, e o motivo. Você aceita ou manda notas, que são aplicadas de
+uma vez.
+
+Depois de cada entrega salva, o Spekko sugere `/clear`. Uma conversa limpa é mais
+rápida e erra menos, e nada se perde: o estado está no projeto. Continue com
+`/spekko:do`.
 
 Entre os dois, o agente só para no que nunca pode decidir sozinho: quebrar uma
 regra da constituição, uma ação sem volta ou que sai do projeto, gastar
@@ -279,6 +285,14 @@ merge de uma branch. Esperar o seu aceite é uma regra que o agente segue; o hoo
 não consegue conferir. Ele lê o comando como texto: evita acidentes, não é um
 sandbox. Algumas empresas só permitem os próprios hooks, e nelas o guarda não
 roda: o `/spekko:init` e o `/spekko:status` avisam.
+
+## Testar uma cópia local
+
+Para usar num projeto uma cópia do Spekko que está no seu computador, abra uma
+sessão com `claude --plugin-dir <a cópia>`, ou instale com `claude plugin
+marketplace add <a cópia>` e `claude plugin install spekko@spekko`. O
+`/spekko:init` então deixa o plugin fora das configurações do projeto, para não
+ligar a versão publicada, e marca a `spekko_version` com `+unreleased`.
 
 ## Licença
 

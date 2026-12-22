@@ -27,9 +27,10 @@ Spekko: Ready. I would build it in this order:
           2. You open and close times
           3. The client gets a reminder
         Because names and phone numbers are personal, I will take extra care with
-        who can see them. Start with the first?
+        who can see them.
+        To start, type /clear, for a clean conversation, and then /spekko:do.
 
-You:    yes
+You:    /spekko:do
 ```
 
 Personal data makes this first delivery **critical**, so the plan comes with a
@@ -50,10 +51,12 @@ Spekko: It is open in the browser. All good, with one decision for you:
           someone could book as a joke. Keep it, or ask for a code by message?
         Try it: pick 3 pm, leave a name, then open your list.
         Not checked: how it behaves with many people at the same time.
+        A second agent checked it before you saw it, because it keeps names and phones.
 
 You:    keep it. looks good
 
-Spekko: Saved. To go back, just ask. Next: opening and closing times. Start?
+Spekko: Saved. To go back, just ask. Next: opening and closing times.
+        A good moment for /clear: nothing is lost. Then /spekko:do goes on.
 ```
 
 A week later:
@@ -61,7 +64,7 @@ A week later:
 ```
 You:    change the title to "Studio Lia"
 
-Spekko: Small change, done and saved. The title is now "Studio Lia".
+Spekko: Small change, only a text: done and saved. The title is now "Studio Lia".
 ```
 
 ## A link shortener
@@ -102,6 +105,9 @@ Settled: 3 others. Not checked: behavior with two processes writing to the same 
 Run: npm run dev
 1. curl -X POST localhost:3000/links -d '{"url":"https://example.com/a"}'  → {"code":"k3J9aQz"}
 2. curl -i localhost:3000/k3J9aQz                                          → 302
+
+How it was done: medium, a first version that crosses every layer. Called the
+reviewer once, over the whole change. No qa: no rule here is critical.
 ```
 
 "Keep. An invalid URL should answer 400, not 500." The note is applied, the step
@@ -155,6 +161,9 @@ Decide
 Read
   src/refunds/create.ts:40-72   the lock and the order of the two writes
 Not checked: the real provider; the tests use its sandbox responses.
+
+How it was done: critical, it moves money. Called qa for the tests of both rules,
+before the code, and the reviewer once, starting with the payment code.
 ```
 
 ## Questions over a company's documents

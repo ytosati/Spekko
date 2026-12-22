@@ -56,4 +56,7 @@ Conventional Commits (`type(scope): description`, imperative, up to 72
 characters), scopes such as `skills`, `agents`, `hooks`, `templates`, `docs`.
 Stage files by name. The version in `.claude-plugin/plugin.json` follows
 Semantic Versioning and changes in the commit that prepares a release, with an
-entry in `CHANGELOG.md`.
+entry in `CHANGELOG.md`. Until then, changes are listed under `[Unreleased]`:
+`/spekko:init` reads it to mark a project set up from an unreleased copy.
+`plugin.json` never carries a development version, because a new version on
+`main` reaches every project.

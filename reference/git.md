@@ -35,10 +35,11 @@ that is not merged.
 
 A branch is unfinished when it is not merged into the main one, has no pull
 request open or merged (`gh pr list --state all --head <branch>`), and was not
-set aside. Without a remote, one whose delivery is ticked was accepted and only
-waits for the merge. To set one aside, commit what there is and rename it:
-`git branch -m set-aside/<name>`. Look only at local branches, and resume one of
-`set-aside/` only when the maintainer names it.
+set aside. Without a remote, two kinds only wait for the merge: one whose
+delivery is ticked, and one with no plan commit (a setup, a map, a small change)
+and nothing left to commit. To set one aside, commit what there is and rename
+it: `git branch -m set-aside/<name>`. Look only at local branches, and resume
+one of `set-aside/` only when the maintainer names it.
 
 ## The review commit
 

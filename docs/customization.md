@@ -31,7 +31,7 @@ The rest is detected by `/spekko:init` and rarely changes:
 | `git.main_branch`, `git.ai_attribution` | the protected branch; whether commits mention AI |
 | `limits` | attempts to fix a gate, rounds of notes, reviewable lines in one delivery and the files left out of that count |
 | `evals`, `tracked` | `ai` pack: evaluations, and the datasets and prompts whose change is a change of behavior |
-| `spekko_version` | the version that set up or last upgraded the project |
+| `spekko_version` | the version that set up or last upgraded the project, with `+unreleased` when it came from a copy with changes not released yet |
 
 Keep lists in the `- item` form: the guard hook reads them line by line.
 

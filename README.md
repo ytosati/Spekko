@@ -180,6 +180,12 @@ Contributor rules and the repository layout are in [CLAUDE.md](CLAUDE.md).
 Before a commit, run `bash tests/guard_test.sh`, `bash tests/lint_test.sh` and
 `claude plugin validate .`.
 
+To try your copy in a project, open one session with `claude --plugin-dir <your
+copy>`, or install it with `claude plugin marketplace add <your copy>` and
+`claude plugin install spekko@spekko`. `/spekko:init` then leaves the plugin out
+of the project's settings, so that the published version is not turned on, and
+marks the project's `spekko_version` with `+unreleased`.
+
 ## License
 
 [MIT](LICENSE)

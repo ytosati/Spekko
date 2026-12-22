@@ -34,6 +34,18 @@ one in `spekko/config.yaml`; with neither, it is `code`.
 - To explain a diff, trace a rule to its tests or compare designs, just
   answer: no command is needed.
 
+## At the end of a piece of work
+
+- **How it was done:** what happened, not what the rules say: the size and what
+  decided it, each agent called and what for, or why none was, and any step left
+  out. In `code`, at most three lines. In `result`, one sentence in everyday
+  words: "A second agent checked it before you saw it, because it handles phone
+  numbers."
+- **A fresh start:** after the setup and after each delivery that is saved,
+  suggest `/clear` in one line, and say how to go on: `/spekko:do` takes the next
+  delivery. The project keeps everything that is needed. Do not suggest it after
+  a small change, or while an answer or a commit is missing.
+
 ## Choosing
 
 `/spekko:init` proposes `code` when the repository already has code or the

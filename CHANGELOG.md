@@ -21,6 +21,9 @@ and deletes nothing.
 - `/spekko:init` recognizes a project that already has its own method. When
   Spekko takes over the workflow, it first shows what it understood of the
   product, and keeps its goal, spec, code standards and rules.
+- With the demo, Spekko says how the work was done: the size, the agents called
+  or not, and why. After the setup and after each delivery that is saved, it
+  suggests `/clear` and says how to go on.
 - `/spekko:init` and `/spekko:status` check whether the guard hook is active and
   say so when it is not, as in organizations that only allow their own hooks.
 - `spekko-lint` warns about active rules and criteria that no test or evaluation
@@ -64,6 +67,9 @@ and deletes nothing.
   paths the command names. It was off, without a warning, when the session was
   opened in another folder, and it blocked work in a worktree while the main
   checkout was on the main branch.
+- `/spekko:init` run from a local copy of the plugin no longer turns on the
+  published version in the project, and marks `spekko_version` with
+  `+unreleased`. `/spekko:init upgrade` then lists only what is missing.
 - The agent can run every Spekko skill except `/spekko:init` when the request
   matches it. They were reserved for typed commands.
 - The guard hook blocks forms it let through: a push to the main branch by its

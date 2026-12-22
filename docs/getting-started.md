@@ -42,8 +42,9 @@ needs and why, and either does it or shows you a short plan first.
 
 ## 3. Try it
 
-You receive the decisions that need you, how to open the result, and what to
-see. Answer in plain words:
+You receive the decisions that need you, how to open the result, what to see, and
+how Spekko did it: the size, the agents it called or not, and why. Answer in
+plain words:
 
 | You say | What happens |
 |---|---|
@@ -51,6 +52,10 @@ see. Answer in plain words:
 | "the button should be blue, and show the date" | your notes are applied together and shown again |
 | "keep the first decision, change the second" | the change is made and checked |
 | "go back to how it was before this" | the delivery is undone, and history is kept |
+
+After a delivery is saved, Spekko suggests `/clear`. A clean conversation is
+faster and makes fewer mistakes, and nothing is lost: the state is in the
+project. Go on with `/spekko:do`.
 
 ## Every day
 

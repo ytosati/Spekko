@@ -16,9 +16,9 @@ exists, go to "Upgrade" if asked, otherwise offer `/spekko:status` or
 ## 1. Look
 
 1. The project must be a Git repository with a clean tree. Without a
-   repository, offer `git init -b main`. Files already there become the first commit, on
-   the main branch: write `.gitignore` first, leave out secrets, data and
-   generated files, show the list, and add them by name. When
+   repository, offer `git init -b main`. Files already there become the first
+   commit, on the main branch: write `.gitignore` first, leave out secrets, data
+   and generated files, show the list, and add them by name. When
    `git config user.name` or `user.email` is missing, ask for it and set it for
    this repository only.
 2. **Existing** when there are source files beyond documentation and
@@ -67,7 +67,7 @@ Fill the templates and leave no `{{placeholder}}`:
 
 | Template | Destination |
 |---|---|
-| `config.yaml` | `spekko/config.yaml`, with `spekko_version` from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`; its `mode` stays `code`, so that merging is never inherited |
+| `config.yaml` | `spekko/config.yaml`, with `spekko_version` as "Version" says; its `mode` stays `code`, so that merging is never inherited |
 | `config.local.yaml` | `spekko/config.local.yaml`, with the mode and the conversation language |
 | `constitution.md` | `spekko/constitution.md`: the stack and the rules detected or answered |
 | `product.md` | `spekko/product.md` |
@@ -79,6 +79,9 @@ Fill the templates and leave no `{{placeholder}}`:
   first change the maintainer wants, when they named one.
 - **New project without a stack:** choose the simplest common one that fits the
   goal. In `code` mode, say the alternative.
+- **Version:** the one in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`,
+  followed by `+unreleased` when `[Unreleased]` in
+  `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md` has entries.
 - **Lint:** `tr -d '\r' < ${CLAUDE_PLUGIN_ROOT}/bin/spekko-lint.sh >
   spekko/bin/spekko-lint.sh`, since bash fails on CRLF.
 - **`.gitignore`:** `spekko/config.local.yaml`, `CLAUDE.local.md` and
@@ -91,11 +94,18 @@ needed.
 ## 4. Connect Claude Code
 
 - Merge `settings.json` into `.claude/settings.json`: keep what is there and
-  never remove a deny. Add allow entries for the gate commands, `commands.run` and `git add`,
-  `git commit`, `git push`, `git switch`, `git pull --ff-only`, `gh pr create`,
-  `gh pr checks`; add deny `Read` and `Edit` entries for each protected path.
-  When Spekko came from another
-  marketplace, use its name in both keys.
+  never remove a deny. Add allow entries for the gate commands, `commands.run`
+  and `git add`, `git commit`, `git push`, `git switch`, `git pull --ff-only`,
+  `gh pr create`, `gh pr checks`; add deny `Read` and `Edit` entries for each
+  protected path.
+- **Where Spekko comes from.** See the source of its marketplace with
+  `claude plugin marketplace list`, or in `plugins/known_marketplaces.json` of
+  the Claude folder (`~/.claude`). It is a local copy when that source is a
+  folder or a file, or when `${CLAUDE_PLUGIN_ROOT}` is outside the Claude
+  folder. Then leave out `enabledPlugins` and `extraKnownMarketplaces`, which
+  would turn on the published version, and say so in the report; when the file
+  already has them, say which version they turn on and ask. Otherwise, use the
+  name of that marketplace in both keys.
 - In `result` mode, allow `Bash(git merge --no-ff --no-edit *)` and
   `Bash(gh pr merge --merge *)` in `.claude/settings.local.json`, so that
   accepting a demo saves it without another question.
@@ -116,8 +126,8 @@ needed.
 2. Commit (`chore(spekko): <set up Spekko>`) and save as the mode says. Work
    may start before the setup is merged.
 3. Report in at most ten lines, as the mode says: what was found, the defaults
-   chosen and that they can be changed by asking, and the first delivery, ready
-   to start with a yes.
+   chosen and that they can be changed by asking, and the first delivery. End
+   with the fresh start (modes): `/clear`, then `/spekko:do` begins it.
 
 ## A method already in place
 
@@ -166,10 +176,12 @@ understood, and correct it with the maintainer:
 
 1. The tree is clean and no Spekko branch is unfinished; otherwise finish it
    first. Work on `chore/upgrade-spekko`.
-2. Copy the lint again, refresh the `CLAUDE.md` block, add the config keys that
-   are missing, set `spekko_version`, and list the entries of
-   `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md` after the project's version that affect
-   it.
+2. Copy the lint again, refresh the `CLAUDE.md` block, and add the config keys
+   that are missing, and those of "Where Spekko comes from" when they now apply.
+   List the entries of `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md` after the project's
+   version that affect it, and set `spekko_version`. A version with
+   `+unreleased` already had part of the release that followed: check each entry
+   of that release in the project, and list only what is missing.
 3. With `spekko: 1`, also bring the project to the single flow, without
    deleting anything:
    - `spekko: 2`; `mode: code` in the shared config and, in the local one,

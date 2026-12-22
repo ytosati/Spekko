@@ -27,9 +27,10 @@ Spekko: Pronto. Eu construiria nesta ordem:
           2. Você abre e fecha horários
           3. A cliente recebe um lembrete
         Como nome e telefone são dados pessoais, vou ter um cuidado extra com quem
-        pode ver. Começo pelo primeiro?
+        pode ver.
+        Para começar, digite /clear, que abre uma conversa limpa, e depois /spekko:do.
 
-Você:   sim
+Você:   /spekko:do
 ```
 
 Dados pessoais tornam essa primeira entrega **crítica**, então o plano vem com
@@ -50,10 +51,12 @@ Spekko: Está aberto no navegador. Tudo certo, com uma decisão para você:
           mas alguém pode marcar de brincadeira. Mantenho, ou peço um código por mensagem?
         Experimente: escolha 15h, deixe um nome e abra a sua lista.
         Não verifiquei: como se comporta com muita gente ao mesmo tempo.
+        Um segundo agente conferiu antes de você ver, porque isso guarda nome e telefone.
 
 Você:   mantém. ficou bom
 
-Spekko: Salvo. Para voltar atrás, é só pedir. O próximo é abrir e fechar horários. Começo?
+Spekko: Salvo. Para voltar atrás, é só pedir. O próximo é abrir e fechar horários.
+        Bom momento para um /clear: nada se perde. Depois, /spekko:do continua.
 ```
 
 Uma semana depois:
@@ -61,7 +64,7 @@ Uma semana depois:
 ```
 Você:   muda o título para "Studio Lia"
 
-Spekko: Mudança pequena, feita e salva. O título agora é "Studio Lia".
+Spekko: Mudança pequena, só um texto: feita e salva. O título agora é "Studio Lia".
 ```
 
 ## Um encurtador de links
@@ -102,6 +105,9 @@ Outras 3 resolvidas. Não verificado: dois processos escrevendo no mesmo arquivo
 Rodar: npm run dev
 1. curl -X POST localhost:3000/links -d '{"url":"https://example.com/a"}'  → {"code":"k3J9aQz"}
 2. curl -i localhost:3000/k3J9aQz                                          → 302
+
+Como foi feito: médio, uma primeira versão que atravessa todas as camadas. Chamei o
+reviewer uma vez, sobre a mudança inteira. Sem qa: nenhuma regra aqui é crítica.
 ```
 
 "Manter. URL inválida deve responder 400, não 500." A nota é aplicada, o passo é
@@ -155,6 +161,9 @@ Decidir
 Ler
   src/refunds/create.ts:40-72   a trava e a ordem das duas gravações
 Não verificado: o provedor real; os testes usam respostas do sandbox dele.
+
+Como foi feito: crítico, movimenta dinheiro. Chamei o qa para os testes das duas regras,
+antes do código, e o reviewer uma vez, começando pelo código de pagamento.
 ```
 
 ## Perguntas sobre os documentos da empresa

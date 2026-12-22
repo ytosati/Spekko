@@ -51,7 +51,8 @@ no question, no extra file, no review agent. Create the branch, make the
 change, with a test that fails before it when it is a fix or a behavior, run
 the gate, and read the diff once before saving (step 7): when it touches a
 critical area, how data is stored, permissions, a dependency or CI, it was not
-small, so move it up. Report in two lines.
+small, so move it up. Report in two lines: what changed, and the size with its
+reason.
 
 ## 3. Plan (medium and critical)
 
@@ -109,7 +110,8 @@ Follow `${CLAUDE_PLUGIN_ROOT}/reference/review.md`.
 3. Record the review commit (Git reference), so that another session knows this
    was reviewed and shown.
 4. Hand over, in this order: the review summary, how to open it, the steps with
-   what to see in each, and what was left out.
+   what to see in each, what was left out, and how it was done (modes, "At the
+   end of a piece of work").
 5. Wait for the acceptance (operating rules, "What counts as a yes"). Apply
    notes as one batch on the same branch, run the gate, walk the steps they
    touch and show those again. A new idea becomes a delivery in
@@ -129,7 +131,7 @@ Follow `${CLAUDE_PLUGIN_ROOT}/reference/review.md`.
 3. Save as the mode says (git reference): `result` merges, `code` opens the
    pull request.
 4. Report what is possible now, how to undo it, and the next delivery in one
-   line.
+   line. Then suggest the fresh start (modes).
 
 ## Undo
 
