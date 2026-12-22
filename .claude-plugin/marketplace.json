@@ -1,6 +1,6 @@
 {
   "name": "spekko",
-  "description": "The Spekko spec-driven development framework for Claude Code.",
+  "description": "The Spekko method for building software with AI, for Claude Code.",
   "owner": {
     "name": "ytosati"
   },
@@ -8,7 +8,7 @@
     {
       "name": "spekko",
       "source": "./",
-      "description": "Spec-driven development in short vertical slices, for greenfield and brownfield projects."
+      "description": "Build software with AI, with as much process as the risk of each change asks for."
     }
   ]
 }

@@ -1,43 +1,40 @@
 ---
 name: map
-description: Map an existing code base for Spekko. Without an argument, writes spekko/context.md (stack, layout, verified commands, conventions, hotspots) and the capability inventory in spekko/product.md. With a capability or path, writes an as-is spec of that area only. Use for brownfield projects, before the first slice and whenever a slice is about to touch an area with no spec.
-disable-model-invocation: true
-argument-hint: "[optional: capability name or path]"
+description: Map existing code for Spekko. Without an argument, writes spekko/context.md, a one-page map of the system with the commands that were verified. With an area or path, explains how it works today and, in a critical area, writes the rules it enforces. Use in an existing project before the first change, and before changing a part nobody remembers. Only in projects that have spekko/config.yaml.
+argument-hint: "[optional: area or path]"
 ---
 
-Map the system as it is. Follow `${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md`.
-Argument: $ARGUMENTS. Read-only for code: this skill writes only under `spekko/`.
+Map the code as it is: describe, do not judge or fix. Follow
+`${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md`. Argument: $ARGUMENTS.
+Write only under `spekko/`.
 
 ## Whole system (no argument)
 
-1. Run one `spekko:mapper` agent per top-level area (in parallel when there are
-   several), each asked for: purpose, entry points, data flow, external
-   systems, conventions, tests and hotspots with file evidence, in at most 40
-   lines.
-2. Verify the commands yourself: run each test, type-check and lint command
-   once; record which work and how long they take. Fix `commands:` in the
-   config to the ones that work.
-3. Write `spekko/context.md` from `${CLAUDE_PLUGIN_ROOT}/templates/context.md`.
-   Keep it under about 200 lines: a map, not a manual.
-4. Fill the capability table of `spekko/product.md`: one row per capability a
-   user would recognize, with a proposed prefix and status `as-is`, and no spec
-   file yet.
-5. Add to the roadmap's "Later" the hotspots worth a slice, one line each.
+1. Run each test, type-check, lint and run command once. Record which work and
+   how long they take, and correct `commands:` in the config.
+2. Read the code: yourself in a small project, or with one `spekko:mapper` per
+   top-level area, in parallel, in a large one.
+3. Write `spekko/context.md` from `${CLAUDE_PLUGIN_ROOT}/templates/context.md`:
+   one page, at most 80 lines. It tells where things are and what is risky, not
+   what the code already says.
+4. Fill the goal and the users in `spekko/product.md` when they are empty and
+   the code or the documents show them.
 
-## One area (argument given)
+## One area
 
-1. Find the code of the capability or path. Run one `spekko:mapper` agent on
-   it, asked to list the behavior the code enforces today, with file and
-   symbol for each, and the tests that cover it.
-2. Write `spekko/specs/<capability>.md` from the spec template with
-   `Status: as-is`. Each observed rule is marked `[AS-IS]`; contradictions and
-   surprising behavior go to "Open questions" with the evidence.
-3. Mark rules that no test covers: in a critical area, these are the first
-   candidates for characterization tests in the slice that changes them.
+1. Find its code and its tests, with one `spekko:mapper`.
+2. Explain it as the mode says: what it does, how data flows, the behavior it
+   enforces today, what no test covers, and what is surprising.
+3. In a critical area, write that behavior in `spekko/specs/<name>.md` with
+   `Status: as-is`, each rule marked `[AS-IS]`, and the open questions as
+   `[DECIDE]`.
 
 ## Finish
 
-Commit the map on the current work branch (or `chore/map-<area>`), per
-`${CLAUDE_PLUGIN_ROOT}/reference/git.md`, with `docs(spekko): map <area>`.
-Report in a few lines: what was mapped, the main hotspots, the unknowns, and
-the suggested first slice.
+- Nothing written: just answer.
+- On a work branch: commit there (`docs(spekko): map <area>`) and do not save.
+  The unfinished work on it is not accepted yet.
+- On the main branch: commit on `docs/map-<area>` and save as the mode says.
+
+Report in a few lines: what was mapped, the main risks, what could not be
+determined.

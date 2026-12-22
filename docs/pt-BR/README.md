@@ -1,537 +1,282 @@
 # <img src="../../assets/logo-title.png" alt="" width="32" align="top"> Spekko: guia em português
 
-> **Começando agora?** Veja os [exemplos](exemplos.md): um quick start e
-> projetos greenfield e brownfield de vários tipos, do estudo ao comercial.
+**Spekko é um método para construir software com IA, em forma de plugin do
+Claude Code.** Você pede com suas palavras. Mudanças pequenas são feitas na
+hora; as que custam caro se derem errado ganham um plano curto, testes, uma
+revisão profunda e uma demo.
 
-Spekko é um framework de desenvolvimento orientado a especificação
-(*spec-driven*) para o Claude Code, sem cascata. A especificação é a fonte da
-verdade, mas nunca fica "pronta" antes do código: ela cresce uma fatia vertical
-por vez, e cada fatia devolve para a spec o que aprendeu.
+[Começar](#começar) · [Exemplos](exemplos.md) · [O método](#o-método) ·
+[Configuração](#configuração) · [English](../../README.md)
 
-Serve para projetos novos (*greenfield*) e para bases de código existentes
-(*brownfield*), e se adapta a cada projeto em três eixos: quanto processo,
-quanta autonomia da IA e quanta autonomia no Git.
+## Por que usar
 
-> Este guia resume a documentação em inglês. As referências completas estão em
-> [`docs/methodology.md`](../methodology.md), [`reference/`](../../reference/) e
-> no [README](../../README.md).
+Pedir código para uma IA é rápido, até que uma mudança quebra a anterior,
+ninguém sabe o que foi decidido no caminho e há mais código do que alguém
+consegue ler. Escrever especificações completas antes resolve parte disso, mas
+deixa toda mudança lenta. No Spekko, quem decide o processo é o risco de cada
+pedido:
 
-## Princípios
+- **Uma entrada só.** Diga o que você quer. O Spekko escolhe quanto processo é
+  preciso e explica o motivo em uma linha.
+- **O pequeno continua rápido.** Uma correção simples ganha um teste, a mudança
+  e é salva. Sem plano, sem perguntas, sem revisor.
+- **Você não lê tudo.** Um agente que não construiu a mudança lê ela inteira,
+  código e decisões, inclusive as que ninguém registrou. Chegam até você no
+  máximo três decisões para responder e três trechos que valem a leitura.
+- **O que funcionava continua funcionando.** Os testes rodam antes de cada
+  versão salva e, em código existente, o comportamento atual é fixado antes de
+  mudar.
+- **Sempre dá para voltar.** Cada entrega é um merge, e desfazer é um pedido.
 
-1. **A spec é o contrato, não uma fase.** O comportamento é escrito antes de ser
-   construído, mas só o que a próxima fatia precisa.
-2. **Toda fatia termina em software funcionando**, demonstrado no sistema
-   rodando, atravessando todas as camadas necessárias.
-3. **Confiabilidade vem de portões automáticos, não de aprovações.** Testes,
-   type check, hook de guarda, review automático e CI seguram os defeitos; a
-   pessoa decide só o que exige julgamento.
-4. **Dois portões humanos por fatia, por padrão**: aprovar o *shape* e aceitar
-   a *demo*. O nível de controle aumenta ou reduz isso.
-5. **Decidir, registrar, seguir.** Ambiguidade que não fere a constituição é
-   resolvida pela leitura mais simples, registrada como `[ASSUMED]` e mostrada
-   na demo.
-6. **Especifique o que você toca.** No brownfield, a spec de uma área é escrita
-   quando uma fatia vai mexer nela. Não existe fase de "documentar tudo".
-7. **Escreva uma vez.** Cada regra mora em um lugar só; os testes citam o ID e
-   a rastreabilidade é derivada, nunca mantida à mão.
-8. **Pequeno e curto.** Fatias pequenas, branches que vivem dias, e ajuste que
-   cresce vira a próxima fatia.
+## Começar
 
-## O ciclo
+Você precisa do [Claude Code](https://code.claude.com) e do Git. Uma conta no
+GitHub é opcional: sem ela, o Spekko guarda todas as versões no seu computador.
 
-```
-          Shape ──G1──▶ Build ──▶ Prove ──G2──▶ Close
-            ▲                                     │
-            └──────── aprendizados, spec, roadmap ◀┘
-```
-
-| Etapa | O que acontece | Skill |
-|---|---|---|
-| Shape | objetivo, demo, delta de spec, riscos e lista curta de tarefas por *lane* | `/spekko:shape` |
-| **G1** | você aprova o shape (uns 5 minutos de leitura) | |
-| Build | lanes em paralelo, testes antes em áreas críticas, portão automático e commit por tarefa, um review automático | `/spekko:build` |
-| Prove | o próprio agente roda a demo e entrega um guia de teste | `/spekko:build` |
-| **G2** | você aceita a demo ou manda notas (no máximo 2 rodadas) | `/spekko:adjust` |
-| Close | rastreabilidade, specs reconciliadas, decisões registradas, roadmap atualizado, pull request | `/spekko:close` |
-
-### Por que não é cascata
-
-Cascata roda cada fase sobre o produto inteiro (todos os requisitos, depois todo
-o desenho, depois todo o código) e o feedback chega no fim. No Spekko, toda
-atividade acontece dentro de cada fatia, sobre uma parte pequena do produto. O
-planejamento usa três horizontes:
-
-| Horizonte | Detalhe | Onde |
-|---|---|---|
-| Agora | a fatia atual: delta de spec, tarefas, demo | `spekko/slices/<id>.md` |
-| Próximo | uma ou duas fatias: objetivo e demo em uma linha | `spekko/roadmap.md` |
-| Depois | lista de ideias, uma linha cada | `spekko/roadmap.md` |
-
-Acima dos horizontes ficam as **milestones** (opcionais): cada uma agrupa as
-fatias que levam a um objetivo, com um critério de saída que uma pessoa
-consegue conferir de ponta a ponta ("todo card salvo mostra uma arte feita
-para ele"). Só uma fica ativa por vez: as fatias dela ocupam o Agora e o
-Próximo, e as milestones seguintes ficam numa linha. A milestone ativa tem um
-**percurso**: a lista ordenada e provisória das fatias que levam ao critério
-de saída, uma linha cada (o que a pessoa consegue fazer ao fim da fatia e o
-comando que a planeja). É a linha-guia do que pedir em seguida: o Próximo são
-os 1 ou 2 primeiros itens abertos dele, o `/spekko:shape` sem ideia pega o
-primeiro, e cada close revisa o resto com o que foi aprendido. O percurso não
-tem tarefas: elas nascem no shape, uma fatia por vez. O `/spekko:status`
-mostra o percurso e o progresso (por exemplo, 2 de 4 fatias). Quando fecha a fatia que
-cumpre o critério, o close acrescenta uma demo da milestone inteira e uma
-retrospectiva curta, e sugere uma tag de release. É um objetivo com saída,
-não uma árvore de épicos e histórias.
-
-```markdown
-## Milestones
-- M1 First card — done (2026-11-29) — exit: a person creates and saves a card
-- M2 Cards with art — active — exit: every saved card shows art made for it
-  Route (provisional; tasks come from /spekko:shape):
-  - [x] S4 Library and versions — a person sees each version of a card
-  - [ ] S5 Art prompt — a person gets art made from a card's text — building
-  - [ ] S6 Art storage — the art survives a restart — `/spekko:shape art storage`
-  - [ ] S7 Art for older cards — cards saved before M2 show art too — `/spekko:shape art for older cards`
-## Now
-- S5 Art prompt (M2) — building
-## Next
-- S6 Art storage (M2) — demo: the art survives a restart
-- S7 Art for older cards (M2) — demo: a card saved before M2 shows art
-```
-
-Decisões de arquitetura caras de mudar (modelo de dados, formatos gravados,
-contratos públicos) são tomadas na primeira fatia que as exercita e registradas
-em `spekko/decisions.md`. O resto é decidido quando for preciso.
-
-### Rápido sem perder confiabilidade
-
-| Gargalo comum em spec-driven pesado | Resposta do Spekko |
-|---|---|
-| Aprovar cada commit e cada push | Commit e push automáticos na branch da fatia; a main é bloqueada pelo hook; você revisa a fatia inteira |
-| Spec, plano e lista de tarefas gigantes | Uma spec por capability com limite de tamanho; tarefas dentro do arquivo da fatia; o agente lê só o que a fatia cita |
-| A mesma regra repetida em spec, plano, tarefas e tabela de cobertura | A regra mora num lugar; os testes citam o ID; `/spekko:trace` deriva a cobertura |
-| Tarefas detalhadas com meses de antecedência | Só a fatia atual é detalhada |
-| Tudo em série | Lanes por área em paralelo quando os arquivos não se sobrepõem |
-| O agente para a cada dúvida | Decide, registra e segue; as dúvidas aparecem na demo |
-| Ciclos de ajuste sem fim | No máximo duas rodadas; o resto vira próxima fatia |
-| Review só por leitura humana | Review automático por risco: área crítica tem teste antes e review próprio |
-| Fatias que só crescem | Orçamento de linhas revisáveis (`limits.slice_max_changed_lines`; lockfiles, snapshots e código gerado não contam). Fatia que não dá para diminuir sem perder a demo declara o próprio orçamento no G1; passou do orçamento, o build pergunta antes de mover as lanes restantes para a próxima fatia |
-| Muitas fatias soltas, sem noção de progresso | Milestones opcionais agrupam fatias em torno de um objetivo com critério de saída, e o percurso da milestone ativa diz a ordem das próximas; o `/spekko:status` mostra o andamento |
-| Referência quebrada achada por gente | `spekko-lint` acha ID duplicado, inexistente ou removido em segundos, no Close e no CI |
-
-## Versão simplificada ou completa
-
-A primeira pergunta do `/spekko:init` é a versão
-([`experience.md`](../../reference/experience.md)). É uma escolha pessoal,
-salva em `spekko/config.local.yaml`, e dá para trocar a qualquer momento.
-
-| Versão | O que faz | Escolha quando |
-|---|---|---|
-| `complete` (padrão) | explica e pergunta todas as opções no setup, e mostra todo o detalhe no trabalho: código, nomes de arquivo, IDs, Git, saída dos testes | você quer acompanhar e conduzir cada parte |
-| `simplified` | setup de uma ou duas perguntas, e uma conversa sobre o que o produto faz, não sobre como o código faz: palavras do dia a dia, sem código, todo comando pronto para copiar e, quando a vez é sua, o que clicar ou digitar | você quer focar no resultado, ou projetos de software são novidade para você |
-
-A versão simplificada é personalizável. Dá para manter partes da completa:
-
-| Item | Mantém |
-|---|---|
-| `git` | branches, commits e pull requests pelo nome, cada um explicado na primeira vez |
-| `code` | código, nomes de arquivo e diffs nas respostas |
-| `advanced` | no setup, as perguntas de preset, áreas críticas, packs, CI e controle; no trabalho, os comandos avançados quando fizerem sentido |
-
-Na simplificada sem `advanced`, o setup usa o preset recomendado, os packs e
-as áreas críticas detectados e os padrões, e lista tudo no resumo. A única
-exceção: se o projeto parece comercial (usuários reais, dados), ele pergunta o
-preset.
-
-O método é o mesmo nas duas versões: plano curto que você aprova, testes que
-conferem o resultado, uma demo para você experimentar e um histórico no Git
-para voltar atrás. Por isso, mesmo a simplificada é muito melhor do que pedir
-código à IA e torcer.
-
-## Setup claro e modo tutorial
-
-O `/spekko:init` foi feito para quem nunca usou o Spekko:
-
-- abre com uma orientação curta: o que o setup vai escrever, que cada
-  pergunta tem uma resposta recomendada, e que tudo pode ser mudado depois;
-- **explica cada opção antes de perguntar**: o que muda no dia a dia e
-  quando escolher. A recomendação vem primeiro, com o motivo tirado do que
-  ele detectou ("recomendado: product, porque o repositório tem testes e CI
-  mas nenhum arquivo de deploy");
-- antes do preset, mostra uma tabela comparando `personal`, `product` e
-  `commercial`. A opção **custom** pergunta perfil, controle e autonomia do
-  Git um por um, cada um com sua própria tabela;
-- os textos vêm das tabelas "Choosing" de [`presets.md`](../../reference/presets.md),
-  [`profiles.md`](../../reference/profiles.md),
-  [`control.md`](../../reference/control.md) e
-  [`git.md`](../../reference/git.md).
-
-**Modo tutorial (opcional).** O init pergunta se você quer o tutorial. Com
-`tutorial: true` em `spekko/config.local.yaml`, toda skill:
-
-1. começa mostrando onde você está no ciclo (`Shape ▸ G1 · Build · Prove · G2 · Close`)
-   e o que vai fazer agora;
-2. explica cada termo (ID, lane, portão, `[ASSUMED]`…) na primeira vez que ele
-   aparece;
-3. em cada pergunta, diz por que está perguntando e aonde cada resposta leva;
-4. termina com um bloco "Tutorial": o que aconteceu, quais arquivos abrir, o
-   próximo comando e uma dica.
-
-O tutorial só acrescenta explicações: não muda o que as skills fazem e não
-escreve nada no repositório. É pessoal (cada pessoa liga para si). Quando a
-sua primeira fatia fecha, o Spekko oferece desligar. Detalhes em
-[`reference/tutorial.md`](../../reference/tutorial.md).
-
-## Pode chamar de Spekko
-
-Num projeto com Spekko, o agente principal da sessão se chama **Spekko**
-(está no bloco do `CLAUDE.md`). Dá para falar com ele pelo nome: "Spekko, o
-que vem agora?". Quando o pedido corresponde a um comando, ele roda o comando
-ou diz qual é. Os subagentes mantêm o nome do papel (`spekko:qa`,
-`spekko:reviewer`…). Projetos que já usam o Spekko ganham isso pedindo ao
-`/spekko:init` para reescrever o bloco do `CLAUDE.md`.
-
-## Os três ajustes
-
-Em `spekko/config.yaml`. São independentes, e qualquer combinação funciona.
-
-| Opção | Em palavras simples | Escolha quando |
-|---|---|---|
-| `lite` | o mínimo de processo: autorrevisão, sem revisão de spec nem de arquitetura | protótipo, estudo, spike |
-| `standard` | checagens onde há risco: testes antes e revisão própria em áreas críticas, uma revisão por fatia | a maioria dos produtos |
-| `strict` | todas as proteções: revisão de spec sempre, regra sem teste bloqueia o close, sweep sempre, CI antes do merge | pagamentos, saúde, sistemas regulados ou sensíveis |
-| `guided` | você vê e decide cada escolha, e a IA pausa entre as lanes | primeiras fatias, aprender, mudança arriscada |
-| `recommended` | a IA decide o pequeno (marca `[ASSUMED]`) e para no G1 e no G2 | quase sempre (padrão) |
-| `auto` | a IA roda shape, build e close de uma vez, e a demo chega no PR | fatias de rotina, projetos de estudo |
-| `push` | a IA faz commit e push da branch da fatia; você só faz o merge | quase sempre (padrão) |
-| `commit` | a IA faz commit e pergunta antes de cada push | push dispara CI pago ou deploy de preview |
-| `ask` | a IA pergunta antes de cada commit e de cada push | aprendendo Git, repositório com regras rígidas |
-
-| Ajuste | Decide | Valores |
-|---|---|---|
-| `profile` | quanto processo e verificação cada fatia tem | `lite`, `standard`, `strict` |
-| `control.level` | quanto a IA decide sozinha | `guided`, `recommended`, `auto` |
-| `git.autonomy` | o que a IA faz no Git sem perguntar | `push`, `commit`, `ask` |
-
-### Nível de controle
-
-| Situação | guided | recommended (padrão) | auto |
-|---|---|---|---|
-| Ambiguidade ou escolha de desenho | pergunta, com a recomendação primeiro | segue a recomendação e registra `[ASSUMED]` | segue a recomendação e registra `[ASSUMED]` |
-| Portão G1 (shape) | espera; cada decisão cara vira pergunta | espera | mostra e segue |
-| Entre lanes do build | checkpoint: mostra e espera | não para | não para |
-| Portão G2 (demo) | espera | espera | não espera: fecha a fatia e abre o PR com o guia de demo |
-
-- **Por execução:** qualquer skill aceita `--guided`, `--recommended` ou `--auto`
-  (por exemplo `/spekko:build --guided` ou `/spekko:shape --auto`).
-- **Pessoal:** `control.level` em `spekko/config.local.yaml`, que não vai para o
-  repositório.
-- **Sempre perguntar certos tipos de decisão:** `control.ask_on` (por exemplo
-  `new-dependency`, `spec-rule-change`, `expensive-decision`, `critical-area`,
-  `ui-direction`, `scope-split`).
-- **Sempre param, em qualquer nível:** regra da constituição em jogo,
-  `[DECIDE]` bloqueante, ação irreversível e portão que continua falhando
-  depois das tentativas. O merge na main é sempre seu.
-
-### Perfis
-
-| Aspecto | lite | standard | strict |
-|---|---|---|---|
-| Specs por capability | opcionais | obrigatórias | obrigatórias, toda regra com critério de aceite |
-| Testes antes (`qa`) | nunca | áreas críticas | áreas críticas e caracterização antes de mexer em legado |
-| Review | autorrevisão | um por fatia e por tarefa em área crítica | igual ao standard, no modelo mais forte |
-| Rastreabilidade no fechamento | não | informa | bloqueia se faltar teste |
-| Varredura de segurança | não | se tocou área crítica | sempre |
-
-## Packs
-
-O núcleo é igual para todo projeto. O que só alguns projetos precisam vem em
-*packs*, listados em `packs:` no config. Um pack só acrescenta passos e
-verificações quando está ligado, então quem não usa não carrega peso nenhum.
-
-### Pack `ai`
-
-Para machine learning, aplicações com LLM, RAG e agentes. Comportamento de
-modelo é medido, não afirmado.
-
-- **Critério de aceite do tipo métrica.** Além do Given/When/Then:
-  `IRRIG-AC4 (IRRIG-R2): metric recall >= 0.85 on eval "harvest-2025-val"`.
-  A gramática é `metric <nome> <op> <limiar> on eval "<id do dataset>"`, e o
-  dataset precisa estar declarado em `tracked.datasets`. Uma avaliação que
-  cita o ID conta como cobertura no `trace`.
-- **Portão lento de avaliação.** `commands.eval` roda no Prove e no Close,
-  nunca a cada commit. Cada entrada diz se é paga (`paid: true`); avaliação
-  paga é perguntada antes quando `paid-eval` está em `control.ask_on`. Os
-  resultados ficam em "Eval results" no arquivo da fatia. Métrica abaixo do
-  limiar é portão falhando: até `limits.eval_rounds` tentativas, depois
-  parada obrigatória. Baixar limiar ou trocar o conjunto de avaliação é
-  mudança de spec, aprovada por você.
-- **`demo.kind: model`.** O Prove mostra a tabela antes/depois de cada
-  métrica contra o limiar, e exemplos de acerto e de erro tirados do relatório
-  da avaliação (`evals.report`), nunca do dataset.
-- **Datasets e prompts rastreáveis.** `tracked.datasets` e `tracked.prompts`
-  declaram `id`, `path` e `version`. Mudar um deles é mudar comportamento:
-  aparece no delta da fatia, o review lê o diff do prompt como código, e o
-  Close recalcula os hashes e acusa mudança não declarada.
-- **Dados sensíveis.** Datasets brutos podem ficar em `protected_paths`: o
-  agente roda o comando de avaliação, que lê os dados, mas nunca os lê. O hook
-  permite só um comando de hash isolado e o comando de avaliação exatamente
-  como está no config.
-
-Detalhes: [`reference/packs/ai.md`](../../reference/packs/ai.md).
-
-### Packs `security`, `data` e `delivery`
-
-| Pack | Para | O que acrescenta |
-|---|---|---|
-| `security` | usuários, contas, pagamentos, dados pessoais | seção "Threats" na fatia que toca área crítica, com cada abuso virando critério de aceite; `commands.audit` (dependências e segredos) no portão lento; checklist de review (autorização, injeção, XSS/CSRF, SSRF, segredos em log); `sweep` sempre que uma área crítica muda |
-| `data` | banco de dados | migração junto com cada mudança de modelo; migração aplicada nunca é editada; expand/contract para renomear ou remover com dados vivos; `commands.migrations` no portão rápido; teste de upgrade a partir da última release |
-| `delivery` | serviços e containers | imagem com base fixada, usuário não root e healthcheck; CI com portão rápido em todo push e lento em todo PR; `commands.build` e `commands.smoke` no portão lento; nota de rollback; o agente nunca faz deploy em produção |
-
-Detalhes em [`reference/packs/`](../../reference/packs/).
-
-## Presets: do projeto pessoal ao comercial
-
-O mesmo método serve para um experimento de fim de semana e para um produto
-com usuários. O `/spekko:init` propõe um preset como ponto de partida, e tudo
-pode ser ajustado depois:
-
-| Preset | Para | Combinação |
-|---|---|---|
-| `personal` | projetos pessoais, estudo, ferramentas pequenas | lite + recommended, poucos arquivos, sem CI, e `prove.explain: true`: o guia de demo ganha uma seção "How it works" explicando como a fatia funciona. Combina com a versão simplificada |
-| `product` | produto em desenvolvimento | standard + recommended, CI oferecido |
-| `commercial` | software profissional com usuários, dados e deploy | strict + recommended, autonomia `commit`, packs `security`, `data` e `delivery`, CI escrito |
-
-Os packs detectados no projeto (por exemplo o `ai`) entram em qualquer preset.
-
-## Instalação
+**1. Instale o plugin**, num terminal:
 
 ```
 claude plugin marketplace add ytosati/Spekko
 claude plugin install spekko@spekko
 ```
 
-Depois, no projeto: `/spekko:init`. Ele liga o plugin para o projeto no
-`.claude/settings.json`, com atualização automática. Cada pessoa que trabalha
-no projeto instala o plugin uma vez, com os dois comandos acima.
+**2. Configure o projeto**, novo ou existente, numa sessão do Claude Code aberta
+na pasta dele:
 
-**Atualizar.** O Claude Code instala um Spekko novo quando a versão em
-`.claude-plugin/plugin.json` muda. Projetos configurados pelo `/spekko:init`
-ligam a atualização automática do marketplace: a sessão procura uma versão
-nova depois da primeira mensagem. À mão, num terminal:
+```
+/spekko:init
+```
+
+O Spekko olha a pasta primeiro e faz no máximo três perguntas: num projeto novo,
+o que ele é e para quem; o modo, `result` ou `code`; e, no modo `code`, se as
+áreas críticas que ele encontrou estão certas. O resto recebe um padrão, que ele
+conta e você muda pedindo.
+
+**3. Peça alguma coisa**
+
+```
+Spekko, deixe as pessoas recuperarem a senha
+```
+
+ou `/spekko:do deixe as pessoas recuperarem a senha`. Vem um plano de até 15
+linhas. Responda "ok", experimente quando ficar pronto e diga "ficou bom" para
+guardar.
+
+### No dia a dia
+
+| Você quer | Diga ou rode |
+|---|---|
+| mudar qualquer coisa | o que você quer, ou `/spekko:do <o quê>` |
+| continuar o que está aberto, ou a próxima entrega | `/spekko:do` |
+| pular a parada no plano | "faz direto", ou `--direct` (não vale para mudança crítica) |
+| ajustar o que acabou de ver | suas notas, todas juntas |
+| desfazer | "volte como era antes disso" |
+| saber como as coisas estão | "onde estamos?" ou `/spekko:status` |
+| entender uma parte do código | "como funciona X?" ou `/spekko:map <parte>` |
+| entender uma mudança | "explique esta branch" |
+| procurar segredos vazados | "veja se tem algum segredo vazando" |
+| trabalhar no outro modo | "mude para o modo code" |
+| levar o projeto para uma versão nova do Spekko | `/spekko:init upgrade` |
+
+## O método
+
+Uma pergunta define o processo: **quanto custaria um erro aqui?**
+
+```
+             ┌─ pequeno ─────────▶ construção ────────────────────────▶ salvar
+ pedido ─────┼─ médio ───▶ plano ─▶ construção ─▶ revisão ─▶ demo ─────▶ salvar
+             └─ crítico ─▶ plano ─▶ regras e testes ─▶ construção ─▶ revisão ─▶ demo ─▶ salvar
+                             │                                         │
+                        você aprova                                você aceita
+```
+
+| Tamanho | Quando | O que acontece |
+|---|---|---|
+| **pequeno** (`small`) | fácil de desfazer, num lugar só, nada para combinar antes | teste, quando é correção ou comportamento, a mudança, a checagem, salvo |
+| **médio** (`medium`) | comportamento novo, ou mudança em vários lugares | plano de até 15 linhas, construção, uma revisão, demo |
+| **crítico** (`critical`) | acesso, dinheiro, dados pessoais, contratos que outros usam, ou o que não dá para desfazer | o mesmo, com as regras escritas e os testes antes do código |
+
+Você pode subir o tamanho, ou baixar um médio para pequeno. Um crítico nunca
+baixa.
+
+### Os dois momentos que são seus
+
+**O plano** diz o que a pessoa vai poder fazer, como vamos ver isso funcionando,
+o que fica de fora e no máximo três perguntas. Ele fica na conversa e, depois de
+aprovado, no primeiro commit da branch.
+
+**A demo** chega depois que o próprio agente subiu o sistema e fez todos os
+passos. Você aceita ou manda notas, que são aplicadas de uma vez.
+
+Entre os dois, o agente só para no que nunca pode decidir sozinho: quebrar uma
+regra da constituição, uma ação sem volta ou que sai do projeto, gastar
+dinheiro, ou uma checagem que continua falhando.
+
+### A revisão
+
+Ler o código gerado, e achar as decisões escondidas nele, é a parte mais lenta
+que sobrou para uma pessoa. A revisão existe para encurtar essa leitura. Um
+agente que não construiu a mudança lê tudo uma vez:
+
+- **as decisões**, inclusive as que ninguém registrou: o que é guardado, quem
+  pode ver, o que acontece quando falha, o que foi entendido de um jeito quando
+  havia dois;
+- **o código**, contra o plano, as regras, a segurança, os dados e o que já
+  funcionava;
+- **a prova**: se cada teste importante falharia caso a regra quebrasse.
+
+Problemas reais são corrigidos e conferidos antes de você ver qualquer coisa.
+Chegam até você um veredito, **no máximo três decisões**, **no máximo três
+trechos** para ler e o que não deu para verificar. Não há revisão a cada passo,
+nem em mudança pequena.
+
+### Projeto novo e projeto existente
+
+| | Projeto novo (greenfield) | Projeto existente (brownfield) |
+|---|---|---|
+| **Começo** | conversa curta: o que é e para quem | mapa de uma página, com os comandos testados |
+| **Primeiro passo** | a versão mais fina que já roda, com testes | testes que fixam o comportamento de hoje, só onde a mudança toca |
+| **Regras escritas** | quando surge uma área crítica | para as regras críticas que a mudança toca |
+| **Convenções** | o Spekko propõe | as do projeto prevalecem |
+
+Não existe fase de "documentar tudo" nem de especificar o produto inteiro. A
+lista de entregas em `spekko/product.md` tem uma linha para cada e é revista
+depois de cada entrega.
+
+### Comparado a pedir direto para a IA
+
+| O que dá errado | O que o Spekko faz |
+|---|---|
+| Uma mudança quebra o que funcionava | testes antes de cada versão salva; em código existente, o comportamento de hoje é fixado antes |
+| Ninguém sabe o que a IA decidiu | a revisão encontra as decisões e traz as que importam |
+| Há código demais para ler | no máximo três trechos |
+| Não dá para voltar | cada entrega é um merge, e desfazer é um pedido, testado antes numa cópia dos seus dados |
+| A IA vai para outro lado | um plano de 15 linhas antes de tudo que não é pequeno |
+| "Pronto", mas não roda | o agente faz a demo antes de você |
+| Fica lento | um pedido pequeno pula tudo isso |
+
+São as razões do desenho, não resultados medidos. Para saber quanto o método
+vale no seu projeto, faça algumas tarefas parecidas com e sem ele e compare o
+tempo, as suas interrupções e os defeitos que aparecem depois.
+
+## Os dois modos
+
+| | `result` | `code` |
+|---|---|---|
+| **Para** | quem quer o produto e não trabalha com o código | quem desenvolve e quer conduzir |
+| **Plano** | o que a pessoa vai poder fazer | também arquivos, contratos, dados e dependências novas |
+| **Decisões** | pela consequência: "quem tiver o link vai ver a lista" | com a alternativa, o custo de mudar depois e as linhas |
+| **Git** | fora da vista: "ficou bom" salva, "volte" desfaz | branches, commits e pull requests |
+| **Merge** | aceitar a demo faz o merge; mudança pequena é salva na hora | sempre seu |
+
+As garantias são as mesmas nos dois. O modo é pessoal (fica em
+`spekko/config.local.yaml`), então duas pessoas podem trabalhar no mesmo projeto,
+cada uma no seu.
+
+## Comandos e agentes
+
+| Comando | Para que serve |
+|---|---|
+| `/spekko:do` | fazer, mudar, corrigir, ajustar, continuar ou desfazer |
+| `/spekko:status` | ver como as coisas estão e o que vem depois |
+| `/spekko:map` | entender código existente, inteiro ou uma parte |
+| `/spekko:init` | configurar um projeto, ou atualizar com `upgrade` |
+
+| Agente | Papel |
+|---|---|
+| `reviewer` | a revisão profunda: código e decisões, cada achado confirmado |
+| `qa` | escreve os testes das regras críticas antes do código, e os que fixam o comportamento existente |
+| `implementer` | constrói uma área quando várias são feitas ao mesmo tempo |
+| `mapper` | lê código existente e conta como ele funciona hoje |
+
+## O que o Spekko cria no projeto
+
+```
+spekko/
+  config.yaml        modo, áreas críticas, comandos, caminhos protegidos
+  constitution.md    a stack e as regras que toda mudança respeita
+  product.md         objetivo, usuários e a lista de entregas
+  context.md         projeto existente: mapa de uma página
+  standards/code.md  padrões de código
+  specs/             regras das áreas críticas, a partir da primeira
+  decisions.md       escolhas caras de mudar, a partir da primeira
+  bin/               spekko-lint.sh, a checagem das regras
+```
+
+Também cria um bloco curto no `CLAUDE.md` e permissões em `.claude/`. O estado
+do trabalho fica no Git: uma branch aberta é trabalho em andamento, o primeiro
+commit dela é o plano, e um merge é uma entrega.
+
+## Configuração
+
+`spekko/config.yaml` é do time. `spekko/config.local.yaml` é seu, não vai para o
+Git e prevalece. O que mais importa:
+
+| Chave | Para que serve |
+|---|---|
+| `mode` | `result` ou `code` |
+| `critical_areas` | o que ganha regras escritas, testes antes do código e a revisão mais atenta |
+| `protected_paths` | o que o agente nunca lê nem escreve; o hook de guarda garante |
+
+O resto é detectado pelo `/spekko:init`. Todas as chaves estão em
+[Customization](../customization.md) (em inglês).
+
+**Packs** trazem o que só alguns projetos precisam, e o `init` liga os que
+detecta:
+
+| Pack | Acrescenta |
+|---|---|
+| `ai` | critérios que são métricas (`metric recall >= 0.85 on eval "val-2025"`), avaliação antes da demo, comparação de antes e depois |
+| `security` | mau uso transformado em regra, auditoria de dependências e segredos, checklist de segurança na revisão |
+| `data` | migração junto com cada mudança do modelo, teste de atualização |
+| `delivery` | CI, teste do build e do artefato, um jeito de voltar atrás |
+
+## Projeto que já tem um método próprio
+
+Quando o projeto tem regras de trabalho, uma spec grande, listas de tarefas ou
+skills próprias, o `/spekko:init` mostra o que encontrou e pergunta se o Spekko
+assume o processo. Se sim, ele primeiro lê o que existe e conta o que entendeu:
+o que o produto final deve ser, o que já funciona, o que falta e as regras que
+nunca mudam. Você corrige antes de qualquer coisa ser escrita. Depois:
+
+- as regras do produto vão para a constituição, palavra por palavra;
+- a spec e os padrões existentes ficam onde estão e continuam valendo;
+- as tarefas abertas viram uma lista curta de entregas;
+- você recebe a lista de skills, agentes e hooks que ficaram redundantes, e eles
+  só são removidos se você disser.
+
+## Vindo de uma versão anterior
+
+`/spekko:init upgrade` converte a configuração, transforma os itens abertos do
+roadmap na lista de entregas e não apaga nada. Termine antes a fatia que estiver
+aberta.
+
+| Antes | Agora |
+|---|---|
+| `/spekko:shape`, `build`, `adjust`, `close`, `quick`, `commit` | `/spekko:do`, ou suas palavras |
+| `/spekko:explain`, `trace`, `sweep`, `spec` | é só pedir; o `spekko-lint` avisa sobre regras sem teste |
+| presets, perfis e níveis de controle | o risco de cada pedido |
+| experiência simplificada ou completa, tutorial | os modos `result` e `code` |
+| autonomia no Git | o modo: `result` faz o merge do que você aceita, `code` deixa o merge com você |
+| arquivos de roadmap e de fatia | a lista em `spekko/product.md`, e o Git |
+
+O plugin se atualiza sozinho nos projetos configurados pelo `init`. À mão, num
+terminal:
 
 ```
 claude plugin marketplace update spekko
 claude plugin update spekko@spekko
 ```
 
-ou, numa sessão, `/plugin` → Marketplaces → spekko → Update marketplace.
-Rode `/reload-plugins` (ou abra uma sessão nova) para carregar, e depois
-`/spekko:init upgrade` em cada projeto: ele lista o que mudou desde a versão
-gravada em `spekko_version` no config, atualiza a cópia do `spekko-lint.sh`,
-acrescenta as chaves novas do config e grava a versão nova.
-
-**GitHub é opcional.** Sem um remote, o Spekko trabalha localmente: faz os
-commits, pula push e pull request e, quando uma fatia fecha, te dá os dois
-comandos que guardam a versão na branch principal, prontos para copiar:
-
-```
-git switch main
-git merge --no-ff slice/s4-nome
-```
-
-O `/spekko:init` cria o repositório se ele não existir e pede nome e e-mail
-para os commits, se ainda não estiverem configurados. O Spekko avisa que o
-trabalho só existe neste computador e explica como conectar um remote depois
-(`git remote add origin <url>` e `git push -u origin main`); a partir daí, ele
-passa a usar pull requests.
-
-Um passo a passo completo, com o que aparece em cada comando, está nos
-[exemplos](exemplos.md#quick-start-um-encurtador-de-links).
-
-## Projeto novo (greenfield)
-
-1. `/spekko:init`: propõe um preset e os packs detectados, explicando cada
-   opção em palavras simples antes de perguntar, pergunta o que não conseguiu
-   detectar e se você quer o tutorial, depois cria `spekko/`, o bloco no
-   `CLAUDE.md`, as permissões e, conforme o preset, o CI, e faz commit em
-   `chore/setup-spekko`. Numa pasta vazia, ele antes cria o repositório com
-   um primeiro commit vazio, para a branch principal existir.
-2. Faça o merge do PR de setup (sem GitHub, rode os dois comandos que ele
-   te dá). O `git status` deve ficar limpo: o `/spekko:shape` só começa
-   assim.
-3. `/spekko:shape`: a primeira fatia é o *walking skeleton*, o caminho de ponta
-   a ponta mais fino possível pela stack real, com testes e CI rodando.
-   Aprove (G1).
-4. `/spekko:build`: constrói, faz commit e push por tarefa, revisa, sobe o
-   sistema, roda a demo e entrega o guia.
-5. G2: aceite ou mande notas com `/spekko:adjust <notas>`.
-6. `/spekko:close`: reconcilia specs, atualiza o roadmap, abre o PR e propõe a
-   próxima fatia.
-
-## Projeto existente (brownfield)
-
-1. `/spekko:init`: detecta stack, comandos e pastas, e leva as regras que o
-   projeto já tem para a constituição (com sua concordância).
-2. `/spekko:map`: escreve `spekko/context.md` (o sistema como ele é, com os
-   comandos verificados e os pontos frágeis) e lista as capabilities. Nenhuma
-   spec detalhada ainda.
-3. `/spekko:shape <a mudança>`: antes do shape, o agente escreve uma spec
-   *as-is* só da área tocada (regras marcadas `[AS-IS]`). Em área crítica,
-   testes de caracterização fixam o comportamento atual antes da mudança.
-4. Siga com build, adjust e close.
-
-Correções pequenas não precisam de fatia: `/spekko:quick <a correção>` confere
-a spec, cria um teste que falha, corrige, faz commit numa branch própria e abre
-o PR.
-
-### Vindo de uma spec monolítica
-
-1. `/spekko:init` mantendo os arquivos atuais.
-2. `/spekko:spec split <arquivo>`: as regras vão para uma spec por capability,
-   com uma tabela de IDs antigos → novos em `spekko/decisions.md`.
-3. As tarefas abertas viram roadmap: cada milestone ou fase vira uma
-   milestone do roadmap, a atual ativa com as tarefas abertas como fatias em
-   "Next", e o resto uma linha cada.
-
-## Skills
-
-| Skill | Uso |
-|---|---|
-| `/spekko:init` | configura o Spekko no projeto |
-| `/spekko:map` | mapeia a base existente, ou escreve a spec as-is de uma área |
-| `/spekko:shape` | desenha a próxima fatia e para no G1 |
-| `/spekko:build` | constrói, revisa e prova a fatia, e para no G2 |
-| `/spekko:adjust` | aplica as notas da demo em lote |
-| `/spekko:close` | fecha a fatia, registra o aprendizado e abre o PR |
-| `/spekko:quick` | via rápida para correções pequenas fora de fatias |
-| `/spekko:spec` | escreve, muda ou divide specs fora do ciclo |
-| `/spekko:status` | onde estamos, o progresso da milestone e qual é a próxima ação |
-| `/spekko:trace` | cobertura regra → teste → código, derivada do código |
-| `/spekko:explain` | explica um diff, uma tarefa ou uma fatia |
-| `/spekko:sweep` | varredura de segredos e de áreas críticas |
-| `/spekko:commit` | commit manual seguindo os padrões |
-
-## Agentes
-
-| Agente | Papel |
-|---|---|
-| `implementer` | constrói as tarefas de uma lane, código e testes juntos |
-| `qa` | testes a partir da spec antes do código, e testes de caracterização |
-| `reviewer` | review por risco de uma tarefa ou fatia; aponta, não corrige |
-| `spec-reviewer` | ambiguidade, contradição e regra não testável no delta de spec |
-| `architect` | decisões caras da fatia, com alternativas |
-| `mapper` | lê o código existente e descreve como ele funciona hoje |
-| `docs-writer` | documentação de usuário e de contribuidor, cada afirmação verificada |
-
-O `/spekko:init` também pode gerar um agente por área (por exemplo
-`backend-dev` e `frontend-dev`) com as convenções da stack do projeto.
-
-## O que o Spekko cria no projeto
-
-```
-spekko/
-  config.yaml          perfil, controle, comandos, áreas, git, limites
-  config.local.yaml    preferências pessoais (fora do repositório)
-  constitution.md      regras inegociáveis e a stack
-  product.md           objetivo, escopo e capabilities
-  context.md           o sistema existente (brownfield)
-  roadmap.md           Milestones / Now / Next / Later / Done
-  decisions.md         por que proteções e convenções existem
-  standards/           padrões de código e de git
-  specs/               uma spec por capability
-  slices/              um arquivo por fatia
-```
-
-Em `areas:` do `config.yaml`, cada área tem um nome, as pastas que ela cuida
-e o agente que mexe nelas. Áreas com pastas que não se sobrepõem são
-construídas em paralelo:
-
-```yaml
-areas:
-  web:
-    paths: [src/web/, public/]
-    agent: web-dev               # um agente do projeto em .claude/agents/
-  api:
-    paths: [src/api/, db/migrations/]
-    agent: spekko:implementer    # o agente genérico
-```
-
-O init também acrescenta `*.sh text eol=lf` ao `.gitattributes`, para o
-`spekko-lint.sh` não quebrar no Windows.
-
-## Identificadores
-
-| Item | Formato | Exemplo |
-|---|---|---|
-| Regra | `<PREFIXO>-R<n>` | `AUTH-R3` |
-| Critério de aceite | `<PREFIXO>-AC<n>` | `AUTH-AC7` |
-| Fatia | `S<n>` | `S4` |
-| Tarefa | `S<n>-T<m>` | `S4-T2` |
-| Milestone (opcional) | `M<n>` | `M2` |
-
-Os IDs são estáveis: item removido vira `Removed.` e o número nunca é reusado.
-Os commits citam a tarefa no rodapé (`Refs: S4-T2`).
-
-## O arquivo da fatia
-
-- **Delta de spec em três grupos.** As specs são editadas na branch da fatia;
-  o delta é o resumo para revisar, em ADDED, MODIFIED e REMOVED, com o arquivo
-  de cada ID.
-- **Checagem da constituição.** As regras inegociáveis que a fatia coloca em
-  jogo e como ela as mantém. Exceção só com motivo e aprovação no G1,
-  registrada em `spekko/decisions.md`.
-- **Análise de consistência** no fim do Shape: toda tarefa cobre um ID, todo
-  critério novo tem tarefa, e a estrutura passa no `spekko-lint`.
-- **Milestone e orçamento.** O cabeçalho diz a milestone da fatia
-  (`Milestone: M2`, ou `none`). Quando a fatia não dá para ser menor sem
-  perder a demo (o walking skeleton, um scaffolding), o shape escreve
-  `Budget: 1400 lines — <motivo>` e pergunta no G1. O tamanho conta só
-  linhas revisáveis (`limits.size_exclude` tira lockfiles, snapshots e código
-  gerado). O build mede depois de cada lane, nunca divide uma tarefa nem um
-  arquivo e, passando do orçamento, pergunta antes de mover o resto.
-- **Construído não é concluído.** O agente termina a fatia como `closed`
-  (portões verdes, PR aberto). Ela só vira `done` quando você faz o merge, e
-  o próximo `/spekko:shape` registra isso.
-
-## spekko-lint
-
-Um script determinístico (bash, git e awk), copiado para cada projeto em
-`spekko/bin/spekko-lint.sh`, que roda no Close e no CI sem precisar do plugin
-nem de rede. Ele aponta:
-
-- ID definido duas vezes, ou com prefixo diferente do arquivo;
-- prefixo usado por duas capabilities;
-- citação, em qualquer arquivo, de ID que não existe (ID removido gera aviso);
-- critério de métrica fora da gramática, ou com conjunto de avaliação não
-  declarado;
-- `[DECIDE]` aberto em fatia já aprovada;
-- fatia que cita uma milestone que o roadmap não lista;
-- spec acima do limite de linhas (aviso).
-
-Só são checados IDs em maiúsculas com prefixo declarado nas specs, então
-tokens que não têm nada a ver com specs nunca são acusados. Para atualizar a
-cópia de um projeto: `/spekko:init upgrade`.
-
-## Referências
-
-O Spekko aproveita ideias de outros métodos spec-driven e deixa de fora o que
-traria cerimônia ou cascata de volta:
-
-| Método | Aproveitado | Deixado de fora |
-|---|---|---|
-| OpenSpec | specs por capability como fonte da verdade; delta em ADDED/MODIFIED/REMOVED; foco em brownfield | requisitos identificados por título, sem ID estável |
-| GitHub Spec Kit | constituição checada no planejamento com exceções justificadas; análise de consistência antes de construir; marcadores de esclarecimento | documentos separados de research, data model, contracts e quickstart por feature |
-| BMad Method | profundidade proporcional ao risco; suposições marcadas para uma pessoa confirmar; construído ≠ concluído; orçamento de tamanho; retrospectiva | árvore de iniciativas, épicos e histórias, e o elenco de personas |
-| GAAI | checagem estrutural determinística no CI; contexto carregado sob demanda | daemon de entrega paralela e memória em várias categorias |
-
 ## Segurança
 
-O hook de guarda do plugin roda antes das ferramentas de shell e de arquivo,
-nos projetos que usam Spekko. Ele bloqueia commit, merge e push na main, force
-push, comandos destrutivos de Git e shell, e qualquer acesso aos caminhos
-protegidos do config. Ele leva cerca de 0,1 s por chamada, sem processos
-extras no caso comum.
+O hook de guarda roda antes das ferramentas de shell e de arquivo, nos projetos
+que usam Spekko. Ele bloqueia commit e push na branch principal, push forçado,
+comandos destrutivos e o acesso aos caminhos protegidos. No modo `code`, também
+impede o agente de fazer merge na principal; no modo `result`, permite um único
+comando exato, que faz o merge de uma branch. Esperar o seu aceite é uma regra que
+o agente segue; o hook não consegue conferir. Ele lê o comando como texto: evita
+acidentes, não é um sandbox.
 
 ## Licença
 

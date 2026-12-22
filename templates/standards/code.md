@@ -17,13 +17,14 @@ Never in a comment:
 - what a line does or how (the code says it);
 - history: dates, "used to be", "fixed in", version numbers;
 - people's names or incidents told at length;
-- business rules explained: they live in `spekko/specs/`; the comment points to
-  them (`see AUTH-R3`);
+- business rules explained: the tests show them, and the rules of a critical
+  area live in `spekko/specs/`; the comment points there (`see AUTH-R3`);
 - commented-out code: delete it, Git remembers.
 
 | Content that left the code | Where it goes |
 |---|---|
-| Behavior and business rules | `spekko/specs/` |
+| Behavior | its tests |
+| Rules of a critical area | `spekko/specs/` |
 | Why a protection or convention exists | `spekko/decisions.md` |
 | What changed and when | the commit message |
 
@@ -37,16 +38,16 @@ Never in a comment:
   factory chooses the adapter.
 - Secrets are read from configuration in one place, and never stored, logged or
   returned.
-- A change of behavior changes the spec first, then the tests, then the code,
-  on the same branch.
+- In a critical area, a change of behavior changes the rule first, then its
+  test, then the code, on the same branch.
 
 ## Tests
 
 - Test what is costly to get wrong: business rules, critical areas, parsing of
-  external input, and the main path of each slice's demo. Do not enumerate
+  external input, and the main path of each delivery's demo. Do not enumerate
   every visual state or rare combination.
-- One end-to-end test per slice covers its demo's main path; earlier ones keep
-  passing.
+- When the project has end-to-end tests, one per delivery covers its demo's
+  main path; earlier ones keep passing.
 - A test that protects a rule cites its ID in its name or docstring.
 - Tests never use the network, real credentials or real personal data.
 - An edge case gets a test when it comes from a rule, a security concern or a

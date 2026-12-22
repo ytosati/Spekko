@@ -1,11 +1,12 @@
-# System context
+# The system today
 
-The system as it is, written by `/spekko:map`. It describes, it does not
-judge: problems go under "Hotspots" with evidence.
+A one-page map, written by `/spekko:map`: where things are and what is risky.
 
-## Stack
+## What it is made of
 
-## Layout
+Stack, external systems, and how data flows from input to storage and output.
+
+## Where things are
 
 | Path | What it holds |
 |---|---|
@@ -15,18 +16,11 @@ judge: problems go under "Hotspots" with evidence.
 | Purpose | Command | Verified |
 |---|---|---|
 
-## Conventions observed
+## Conventions to follow
 
-## Entry points and data flow
+## Handle with care
 
-## External systems
+Fragile or risky parts and what no test covers, each with the file and the
+evidence.
 
-## Tests
-
-What is covered, how tests run, and what is not covered.
-
-## Hotspots
-
-Risky or fragile parts, each with the file and the evidence.
-
-## Unknowns
+## Unknown

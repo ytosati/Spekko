@@ -1,262 +1,155 @@
 # The Spekko method
 
-Spekko is spec-driven development without the waterfall. The specification is
-the source of truth, but it is never "finished" before code starts: it grows one
-vertical slice at a time, and every slice feeds what it learned back into it.
+Asking an AI for code is fast, and for a small change it is often enough. It
+stops being enough when the next change breaks the last one, when nobody knows
+what was decided along the way, and when the code to read grows faster than
+anyone can read it.
 
-This document explains the method and the reasons behind it. The rules the
-skills follow live in [`reference/`](../reference/).
+Writing full specifications first solves some of that and brings a new problem:
+every change, small or large, pays for the same ceremony.
+
+Spekko keeps the speed of asking and adds only what protects the result. The
+amount of process comes from one question: **what would a mistake cost here?**
+
+The rules the skills follow are in [`reference/`](../reference/).
 
 ## Principles
 
-1. **The spec is the contract, not a phase.** Behavior is written down before it
-   is built, but only the behavior the next slice needs. Nothing is specified
-   "for later" in detail.
-2. **Every slice ends in working software.** A slice is a vertical increment that
-   crosses every layer it needs and ends with a demo in the running system.
-3. **Reliability comes from automatic gates, not from approvals.** Tests, type
-   checks, a guard hook, an automatic review and CI stop defects. People are
-   asked only for what needs judgment.
-4. **Two human gates per slice, by default.** The maintainer approves the
-   *shape* of a slice and accepts its *demo*. Everything between runs without
-   stopping. The control level moves this up (more questions) or down (fully
-   automatic), per project, per person or per run.
-5. **Decide, log, continue.** An ambiguity that is not a rule of the constitution
-   is resolved by the simplest reading, recorded in the slice file, and shown at
-   the demo. The agent stops only for what it must not decide alone.
-6. **Spec what you touch.** In an existing code base, behavior is specified area
-   by area, when a slice first changes it. There is no "document everything"
-   phase.
-7. **Write once.** A rule lives in one place (its capability spec). Tests cite
-   its ID; traceability is derived from those citations, never kept by hand in
-   a second table.
-8. **Small and short-lived.** Slices are small, branches live for days, not
-   weeks, and an adjustment that grows becomes the next slice.
+1. **Risk decides the process, not the size of the project.** A text change and
+   a payment rule in the same product get different treatment.
+2. **Small requests stay fast.** If a one-line fix feels slower than without
+   Spekko, Spekko is wrong.
+3. **Every delivery is something a person can see working.** It crosses every
+   layer it needs and ends with a demo in the running system.
+4. **Machines check what machines can.** Tests, type checks, a guard hook and an
+   independent review stop defects. People are asked only for judgment.
+5. **Review once, deeply.** One review at the end, over the code and the
+   decisions, instead of many shallow ones along the way.
+6. **Write down only what must not break.** Rules about access, money, personal
+   data and contracts live in a spec. Everything else is described by its tests
+   and its code, which cannot go out of date.
+7. **Git is the state.** A branch is work in progress, its first commit is the
+   plan, a merge is a delivery. No status file to keep in step.
 
-## Why it is not a cascade
+## One way in
 
-A cascade (waterfall) runs each phase over the whole product: all requirements,
-then all design, then all code, then all tests. Feedback arrives at the end,
-when change is most expensive.
-
-Spekko runs every activity inside every slice, over a small part of the product:
+Every request goes through `/spekko:do`, typed or in plain words. Spekko sizes
+it, says the size and the reason in one line, and follows that path:
 
 ```
-          Shape ──G1──▶ Build ──▶ Prove ──G2──▶ Close
-            ▲                                     │
-            └──────── learnings, spec, roadmap ◀──┘
+             ┌─ small ────────────▶ build ───────────────────────▶ save
+ request ────┼─ medium ───▶ plan ─▶ build ─▶ review ─▶ demo ─────▶ save
+             └─ critical ─▶ plan ─▶ rules and tests ─▶ build ─▶ review ─▶ demo ─▶ save
+                              │                                  │
+                         you approve                        you accept
 ```
 
-Planning uses three horizons (rolling wave):
-
-| Horizon | Detail | Where |
+| Size | When | What happens |
 |---|---|---|
-| Now | the current slice: spec delta, tasks, demo | `spekko/slices/<id>.md` |
-| Next | one or two slices: goal and demo in one or two lines | `spekko/roadmap.md` |
-| Later | a list of ideas, one line each, freely reordered | `spekko/roadmap.md` |
+| **small** | easy to undo, in one place, nothing to agree on first | a test when it is a fix or a behavior, the change, the gate, saved |
+| **medium** | new behavior, or a change in several places | a plan of up to 15 lines, the build, one review, a demo |
+| **critical** | a critical area, data people depend on, a contract others use, or something that cannot be undone | the same, with the rules written in a spec and the tests before the code |
 
-Above the horizons, optional **milestones** group the slices that reach one
-goal. Each has an exit criterion a person can check end to end, written like
-a demo, and one is active at a time: its slices fill Now and Next, and later
-milestones stay one line. The active milestone carries a **route**: the
-ordered, provisional list of slices that lead to its exit, one line each
-(what a person can do when the slice is done, and the command that shapes
-it). It is the guide for what to ask next: Next is its first one or two open
-items, `/spekko:shape` with no idea takes the first, and each close revises
-the rest with what was learned. A route has no tasks: tasks are written at
-shape, for one slice at a time. `/spekko:status` shows the active milestone's
-progress. When the slice that meets the exit criterion closes, the close adds
-a milestone demo and a short retrospective, and suggests a release tag. A
-milestone is a goal with an exit, not a tree of epics and stories.
+You may raise the size, or lower a medium to small. A critical is never
+lowered. "Just do it" skips the stop at the plan of a medium.
 
-Architecture is decided the same way: the decisions that are expensive to
-change later (data model, stored formats, public contracts, protocols) are made
-in the first slice that exercises them, and recorded in `spekko/decisions.md`.
-Everything else is decided when it is needed.
+## The two moments that are yours
 
-## The slice loop
+**The plan.** It says what a person will be able to do, how you will see it,
+what is left out, and at most three questions. It lives in the conversation and,
+once approved, in the first commit of the branch.
 
-### Shape (ends at gate G1)
+**The demo.** The agent has already started the system and walked every step.
+You receive the review summary, how to open it, and what to see in each step.
+Accept it, or send notes: they are applied as one batch.
 
-Turn the next roadmap item into a slice file:
+Between the two, the agent does not stop, except for what it must never decide
+alone: breaking a rule of the constitution, an action that cannot be undone or
+that leaves the project, spending money, or a gate that keeps failing.
 
-- **Goal** in one sentence and **Demo**: the steps a person runs in the system to
-  see the capability working.
-- **Spec delta**: the rules (R) and acceptance criteria (AC) the slice adds,
-  modifies or removes in the capability specs, summarized in those three
-  groups. Acceptance criteria are concrete examples (Given / When / Then), or
-  metrics on an evaluation set, that become tests or evaluations.
-- **Constitution check**: the non-negotiable rules the slice puts at stake and
-  how it keeps them; an exception needs a reason and the maintainer.
-- A **consistency check** closes the shape: every task covers an ID, every new
-  criterion has a task, and the structure passes `spekko-lint`.
-- **Tasks**: a short checklist grouped into *lanes*, one per area of the code
-  base, so independent lanes can be built in parallel.
-- **Risks** and the **expensive decisions** the slice exercises.
+## The review
 
-The shape is small enough to read in about five minutes. If it has more tasks
-than the limit (`limits.slice_max_tasks`), it is split.
+Reading generated code, and finding the decisions buried in it, is the slowest
+thing left for a person. So the review has one job: to make that reading short.
 
-**G1:** the maintainer approves the shape, or corrects it. Open `[DECIDE]` items
-that block the demo are answered here. (At control level `auto`, the shape is
-shown and the build starts.)
+One agent, which did not build the change, reads the whole of it once:
 
-### Build
+- **the decisions**, including the ones nobody recorded: what is stored, who can
+  see it, what happens on failure, what was read in one of two possible ways;
+- **the code**, against the plan, the rules, security, data, and what worked
+  before;
+- **the proof**: whether each important test would fail if its rule broke.
 
-- Lanes whose areas do not overlap run in parallel, each with one implementing
-  agent; small lanes are done directly.
-- Work in a *critical area* (secrets, accounts, money, ownership, anything the
-  constitution names) starts with tests written from the spec.
-- Each task ends at the **fast gate**: the configured test, type-check and
-  lint commands pass. Then it is committed on the slice branch and the branch
-  is pushed (per `git.autonomy`). Failures get at most `limits.fix_rounds`
-  attempts; a test is never weakened to pass.
-- At the end of the build, one **automatic review** of the slice diff runs.
-  Small findings are fixed at once; others are listed for the maintainer.
+Every finding is confirmed before it is reported. Real problems are fixed and
+checked again before you see anything. What reaches you is a verdict, **at most
+three decisions** to answer, **at most three places** worth reading, and what
+could not be checked. Details: [`reference/review.md`](../reference/review.md).
 
-### Prove (ends at gate G2)
+There is no review per step, and none for a small change: more reviews find less
+each, and cost the attention they are meant to save.
 
-- The **slow gate** runs: checks too slow or too costly for every commit, such
-  as model evaluations. A metric below its threshold is a failing gate.
-- The system is started and the demo is walked by the agent itself (browser,
-  API calls, CLI, or metrics and examples for a model, per `demo.kind`), with
-  any extra checks the project configured.
-- The maintainer receives a **demo guide**: how to start, numbered steps with
-  what to see, what is new, and the decisions the agent took on their behalf.
+## Two modes
 
-**G2:** the maintainer accepts the demo or sends notes. Notes are applied as one
-batch (`/spekko:adjust`), at most `limits.adjust_rounds` times. Anything beyond
-that, or anything that is new scope, becomes an item in the roadmap. (At
-control level `auto`, the slice closes and the pull request carries the demo
-guide; notes arrive on the pull request.)
+The guarantees are the same. The mode changes how Spekko speaks, what it asks
+and who merges ([`reference/modes.md`](../reference/modes.md)):
 
-### Close
+- **`result`**, for someone who wants the product and does not work with the
+  code: everyday words, decisions told by what they change for people, Git kept
+  out of sight. "Looks good" saves; "go back" undoes.
+- **`code`**, for someone who develops: files, contracts, alternatives, places
+  to read, pull requests. Merging is always yours.
 
-- The fast and slow gates run, `spekko-lint` checks the structure (IDs,
-  citations, metric criteria, open decisions), traceability is derived from
-  the tests and evaluations, and in the strict profile a security sweep runs.
-- **Learn:** the specs are reconciled with what was built, decisions are recorded,
-  the roadmap is reordered, and the next slice is proposed.
-- A pull request is opened (or the merge is proposed) and the slice is
-  `closed`. Merging into the main branch is always the maintainer's action,
-  and only the merge makes a slice `done`: built is not done.
+The mode is personal: two people can work on the same project, each in their
+own.
 
-## Speed without losing reliability
+## New and existing projects
 
-| Bottleneck in heavy spec-driven setups | Spekko's answer |
+They start differently and then follow the same path.
+
+| | New project | Existing project |
+|---|---|---|
+| **Start** | a short talk: what it is and for whom | a one-page map, with the commands tested |
+| **First step** | the thinnest version that already runs, with tests | tests that pin today's behavior, only where the change touches |
+| **Written rules** | when a critical area appears | for the critical rules the change touches |
+| **Conventions** | Spekko proposes them | the project's own win |
+
+There is no phase to "document everything" and none to specify the whole
+product. The list of deliveries in `spekko/product.md` is one line each, and is
+revised after every delivery with what was learned.
+
+## Compared with asking an AI directly
+
+| What goes wrong | What Spekko does |
 |---|---|
-| Approval of every commit and push | Commits and pushes are automatic on the slice branch; the main branch is blocked by the guard hook; the maintainer reviews the slice as a whole. |
-| One huge spec, plan and task list | One spec per capability with a size budget; tasks live inside the slice file; agents read only what a slice cites. |
-| The same rule repeated in spec, plan, tasks and a coverage table | A rule has one home; tests cite its ID; `/spekko:trace` derives coverage. |
-| Tasks written in full detail months ahead | Only the current slice is detailed; the next ones are one line. |
-| Work done strictly in sequence | Lanes by area run in parallel when their files do not overlap. |
-| Agents stop at every doubt | Decide, log, continue; doubts are reviewed at the demo. |
-| Endless adjustment loops | At most two adjustment rounds; the rest is the next slice. |
-| Slices that keep growing | A size budget of reviewable lines (`limits.slice_max_changed_lines`, with lockfiles, snapshots and generated code left out). A slice that cannot be smaller without losing its demo declares its own budget at G1; past the budget, the build asks before moving the remaining lanes to the next slice. |
-| Many loose slices and no sense of progress | Optional milestones group slices toward one goal with an exit criterion, and the active milestone's route gives the order of the next ones; `/spekko:status` shows how far along it is. |
-| Broken references found by people | `spekko-lint` finds duplicate, undefined and removed IDs in seconds, at Close and in CI. |
-| Review only by reading | Review is automatic and risk-based: critical areas get tests first and their own review, the rest one pass per slice. |
+| A change breaks what worked | tests before every save; in existing code, today's behavior is pinned first |
+| Nobody knows what the AI decided | the review finds the decisions and brings the ones that matter |
+| There is too much code to read | at most three places to read |
+| There is no way back | every delivery is one merge, and undoing it is one request, tried first on a copy of your data |
+| The AI goes off in another direction | a plan of 15 lines before anything that is not small |
+| "Done" that does not run | the agent walks the demo before you do |
+| It becomes slow | a small request skips all of it |
 
-## Greenfield and brownfield
-
-**Greenfield.** `/spekko:init` sets up the project; the first slice is a
-*walking skeleton*: the thinnest end-to-end path through the real stack, with
-the automatic gate and CI working. The product description stays short; the
-specs grow with the slices.
-
-**Brownfield.** `/spekko:init` detects existing code and `/spekko:map` writes a
-short map of the system as it is (stack, layout, commands, conventions,
-hotspots) and an inventory of capabilities. Detailed `as-is` specs are written
-only for areas a slice is about to change. Before changing legacy behavior in a
-critical area, characterization tests pin down what it does today.
-
-## Three independent settings
-
-Spekko adapts along three axes, each set in `spekko/config.yaml`:
-
-| Setting | Decides | Values |
-|---|---|---|
-| `profile` | how much process and verification a slice gets | lite, standard, strict |
-| `control.level` | how much the agent decides on its own | guided, recommended, auto |
-| `git.autonomy` | what the agent does in Git without asking | push, commit, ask |
-
-A prototype can run `lite` + `auto`; a payment system `strict` + `guided`; most
-work `standard` + `recommended`. The settings are independent, so any
-combination works.
-
-### Control levels
-
-- **guided**: the maintainer decides. Every design choice is asked, with the
-  recommendation first; both gates wait; the build pauses after each lane.
-- **recommended** (default): the agent takes its recommendation, logs it as an
-  assumption, and continues; it stops at the two gates.
-- **auto**: the agent runs shape, build and close in one go and opens the pull
-  request with the demo guide and every assumption. The pull request is where
-  the maintainer reviews.
-
-Whatever the level, the hard stops hold: a constitution rule at stake, a
-blocking open decision, an irreversible action, a gate that keeps failing. The
-main branch is never merged by the agent. `control.ask_on` names kinds of
-decision that are always asked (new dependencies, rule changes, expensive
-decisions...), and a flag in any skill (`/spekko:build --guided`) changes the
-level for one run. Details: [`reference/control.md`](../reference/control.md).
-
-### Profiles
-
-- **lite**, for prototypes and spikes: acceptance criteria may live in the
-  slice file, self-review only.
-- **standard**, the default: capability specs, tests first only in critical
-  areas, one automatic review per slice.
-- **strict**, for systems where defects are expensive: an architecture check on
-  critical slices, traceability that blocks the close, a security sweep, and a
-  required CI.
-
-The exact differences are in [`reference/profiles.md`](../reference/profiles.md).
+These are the reasons behind the design, not measured results. To see what the
+method is worth in your project, do a few similar tasks with and without it and
+compare time, your interruptions and the defects found later.
 
 ## Packs
 
-The core stays the same for every project. What only some projects need comes
-in packs, listed under `packs:` in the config; a pack adds steps and checks to
-the skills only when it is enabled, so other projects carry no weight.
+What only some projects need comes in packs. `/spekko:init` turns on the ones it
+detects, and a pack that is off adds nothing.
 
-- **ai**: for machine learning, LLM applications, RAG and agents. Acceptance
-  criteria can be metrics with a threshold on an evaluation set
-  (`metric recall >= 0.85 on eval "harvest-2025-val"`); evaluations run in the
-  slow gate and their results are kept in the slice file; `demo.kind: model`
-  shows metrics before and after with examples of hits and misses; tracked
-  datasets and prompts make a change of data or prompt a change of behavior.
-  [`reference/packs/ai.md`](../reference/packs/ai.md)
-- **security**: threats as acceptance criteria in slices that touch a critical
-  area, dependency and secret audits in the slow gate, a review checklist, and
-  a sweep whenever a critical area changes.
-  [`reference/packs/security.md`](../reference/packs/security.md)
-- **data**: migrations with every model change, expand and contract for live
-  data, a migrations check in the fast gate, and upgrade tests from the last
-  release. [`reference/packs/data.md`](../reference/packs/data.md)
-- **delivery**: container and CI rules, build and smoke tests of the release
-  artifact in the slow gate, rollback notes, and deploys left to CI/CD and
-  people. [`reference/packs/delivery.md`](../reference/packs/delivery.md)
-
-## From a study project to commercial software
-
-The same method serves a weekend experiment and a product with users,
-because the settings and packs scale it. `/spekko:init` proposes a preset as a
-starting point ([`reference/presets.md`](../reference/presets.md)):
-
-| Preset | Starting point |
+| Pack | Adds |
 |---|---|
-| `personal` | `lite` + `recommended`, few files, and a demo guide that explains how each slice works |
-| `product` | `standard` + `recommended`, CI offered |
-| `commercial` | `strict` + `recommended`, Git commits only, the security, data and delivery packs, CI written |
+| [`ai`](../reference/packs/ai.md) | criteria that are metrics, an evaluation gate, a demo with before and after, versioned datasets and prompts |
+| [`security`](../reference/packs/security.md) | misuse turned into rules, audits, a security checklist in the review |
+| [`data`](../reference/packs/data.md) | a migration with every change of the model, expand and contract, upgrade tests |
+| [`delivery`](../reference/packs/delivery.md) | CI with both gates, build and smoke tests, a way to roll back |
 
 ## Related work
 
-Spekko takes ideas from other spec-driven methods and leaves out what would
-bring back ceremony or the waterfall:
-
 | Method | Taken | Left out |
 |---|---|---|
-| [OpenSpec](https://openspec.dev/) | specs per capability as the source of truth; deltas grouped as added, modified and removed; brownfield first | requirements identified by title rather than by stable ID |
-| [GitHub Spec Kit](https://github.com/github/spec-kit) | a constitution checked at planning time with justified exceptions; a consistency analysis before building; explicit clarification markers | separate research, data model, contract and quickstart documents for every feature |
-| [BMad Method](https://github.com/bmad-code-org/bmad-method) | depth that scales with the stakes; assumptions marked for a person to confirm; built is not done; a size budget per build; retrospectives | a ticket tree of initiatives, epics and stories, and a cast of personas |
-| [GAAI](https://github.com/digipulse-engineering/GAAI-framework) | a deterministic structural check run in CI; context loaded on demand rather than all at once | a daemon for parallel delivery and a multi-category memory |
+| [OpenSpec](https://openspec.dev/) | rules kept as the source of truth; existing code first | a spec for every capability |
+| [GitHub Spec Kit](https://github.com/github/spec-kit) | a constitution every plan respects | separate documents for each step of a feature |
+| [BMad Method](https://github.com/bmad-code-org/bmad-method) | depth that scales with the stakes; a size budget | tickets, epics and a cast of personas |
+| [GAAI](https://github.com/digipulse-engineering/GAAI-framework) | a structural check with no AI in it | a daemon and a memory in several categories |

@@ -1,29 +1,24 @@
 # Constitution
 
-The rules every change in this project respects. A slice that would break one
-stops and asks. Changing this file needs the maintainer's approval.
+The rules every change respects. Work that would break one stops and asks.
+Changing this file needs the maintainer's approval.
 
-## Stack (decisions already made)
+## Stack
 
 {{STACK}}
 
-## Non-negotiable rules
+## Rules
 
 {{RULES}}
 
 ## Critical areas
 
-What makes each area in `spekko/config.yaml` critical, and what its tests must
-always prove.
+What each area in `spekko/config.yaml` must always guarantee.
 
 {{CRITICAL_AREAS}}
 
 ## Dependencies
 
-No new runtime or development dependency without approval. Approved so far:
+No new dependency without approval, given in the plan. Approved so far:
 
 {{DEPENDENCIES}}
-
-## Profile overrides
-
-None.

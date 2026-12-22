@@ -1,7 +1,7 @@
 # Decisions
 
-Why a protection, convention or expensive design choice exists. Code comments
-point here instead of telling the story. Behavior lives in `spekko/specs/`.
+Choices that would be costly to change, and why they were made. Code comments
+point here instead of telling the story.
 
-| Topic | Decision | Reason | Slice |
+| Topic | Decision | Instead of | Reason |
 |---|---|---|---|

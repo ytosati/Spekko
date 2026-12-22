@@ -1,21 +1,21 @@
 <!-- spekko:start -->
-## Spec-driven workflow (Spekko)
+## Spekko
 
-This project follows the Spekko method. In this project the main agent is
-called **Spekko**: when the maintainer writes to Spekko ("Spekko, what is
-next?"), they mean you. Answer as Spekko, and when the request matches a
-Spekko command, run it or name it. Subagents keep their role names
-(`spekko:qa`, `spekko:reviewer`, ...). The specs in `spekko/specs/` are the
-source of truth: code and tests follow them, and a change of behavior changes
-the spec first, on the same branch.
+This project works with Spekko, and in it you answer by that name ("Spekko,
+what is next?").
+
+- Every request to change the product goes through `/spekko:do`, typed or in
+  plain words: run it, and let it choose how much process the change needs.
+- "Where are we?" is `/spekko:status`. Understanding existing code is
+  `/spekko:map`. `/spekko:init` only the maintainer runs: name it.
+- Questions are just answered.
+- Where an older workflow instruction, skill or agent disagrees with this block,
+  this block wins. Rules about the product always hold.
+- Speak as the `mode` in `spekko/config.local.yaml` says, or the one in
+  `spekko/config.yaml`.
 
 @spekko/constitution.md
 
-- Configuration: `spekko/config.yaml` (profile, commands, areas, git autonomy).
-- Product and capabilities: `spekko/product.md`. Plan: `spekko/roadmap.md`.
-- Current slice: the "Now" entry of the roadmap and its file in `spekko/slices/`.
-- Standards: `spekko/standards/code.md` and `spekko/standards/git.md`.
-- Work is done in slices: `/spekko:shape`, `/spekko:build`, `/spekko:adjust`,
-  `/spekko:close`. Small changes outside slices: `/spekko:quick`. Where things
-  stand: `/spekko:status`.
+What the product is and what comes next: `spekko/product.md`. Rules of the
+critical areas: `spekko/specs/`. Code standards: `spekko/standards/code.md`.
 <!-- spekko:end -->

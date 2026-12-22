@@ -1,102 +1,125 @@
 # Git procedure
 
-The project's own rules are in `spekko/standards/git.md`; this file is the
-procedure the skills follow. `git.autonomy` in the config decides what runs
-without asking:
+Git holds the state of the work, so nothing else has to: the branch is the
+work in progress, its first commit is the plan, the merge is the delivery.
 
-| `git.autonomy` | Commit on a slice branch | Push the slice branch |
-|---|---|---|
-| `push` (default) | automatic | automatic |
-| `commit` | automatic | asks |
-| `ask` | asks (shows message and files) | asks |
+Never, in either mode: force-push, rewrite history, commit on the main branch,
+delete a branch that is not merged, `git add .` or `-A`. The guard hook blocks
+most of these.
 
-Whatever the autonomy, these always need the maintainer: merging into the main
-branch, force-pushing, deleting branches, rewriting history, tags and releases.
-The guard hook blocks commits, merges and pushes on the main branch.
+## Branch
 
-## Choosing the autonomy
+1. The tree must be clean. If it is not, stop and ask; never discard work.
+2. From the updated main branch (`git switch <main>`, `git pull --ff-only` when
+   there is a remote), create `<type>/<kebab-name>`: `feat`, `fix`, `refactor`,
+   `perf`, `docs` or `chore`. While the setup is not merged, start from its
+   branch. Switch in a command of its own: the guard looks at the branch before
+   the command runs.
 
-| Autonomy | In plain words | Choose it when |
-|---|---|---|
-| `push` | The agent commits and pushes the slice branch; you only merge. The guard hook keeps the main branch out of reach. | most projects; the default |
-| `commit` | The agent commits, and asks before each push. | a push starts paid CI runs or preview deploys, or you want to read the commits before others see them |
-| `ask` | The agent asks before each commit and each push, showing the message and the files. | learning Git, or a repository with strict rules about what is committed |
+## The plan commit
 
-## Start a slice branch
+Medium and critical work starts with the approved plan, so that any session
+can resume it:
 
-1. `git status`: the working tree must be clean. If it is not, stop and ask;
-   never discard work.
-2. Switch to the main branch, `git pull --ff-only`, then create
-   `slice/s<n>-<kebab-name>` (pattern `git.slice_branch`).
-3. Work outside slices uses `<type>/<kebab-description>` from the updated main
-   branch (`/spekko:quick`).
+```
+git commit --allow-empty -m "chore(plan): <the result>" -m "<the plan>"
+```
 
-## Commit
+A critical commits its spec here (`docs(spec): <the result>`), with the plan in
+the body.
 
-1. `git status` and `git diff`. The branch must not be the main branch.
-2. One logical change per commit. Stage the files by name; never `git add .`,
-   `git add -A` or `git add --all`.
-3. Check the staged diff for secrets and for files under protected paths. Stop
-   if any is found.
-4. Message (Conventional Commits, in `language.artifacts`):
+The plan commit is found by its subject, since a branch may start from another
+that is not merged.
 
-   ```
-   type(scope): imperative description up to 72 characters
+## Unfinished branches
 
-   Optional body: why, not what.
+A branch is unfinished when it is not merged into the main one, has no pull
+request open or merged (`gh pr list --state all --head <branch>`), and was not
+set aside. Without a remote, one whose delivery is ticked was accepted and only
+waits for the merge. To set one aside, commit what there is and rename it:
+`git branch -m set-aside/<name>`. Look only at local branches, and resume one of
+`set-aside/` only when the maintainer names it.
 
-   Refs: S4-T2
-   ```
+## The review commit
 
-   Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `ci`, `perf`.
-   Breaking changes use `!` and a `BREAKING CHANGE:` footer. No generic
-   messages ("update", "wip").
-5. With autonomy `ask`, show the message and the file list and wait.
+Before the result is shown, and again after each batch of notes, record what was
+reviewed, so that any session can tell work that waits for an answer from work
+still being built:
 
-## Push
+```
+git commit --allow-empty -m "chore(review): <verdict>" -m "<the review summary>"
+```
 
-1. `git fetch origin`. If the slice branch is behind its remote, stop and
-   report; never merge or rebase automatically.
-2. `git push -u origin <slice branch>`. Never force.
+## Commits
 
-## Pull request
+- One logical change each. Stage files by name. Check the staged diff for
+  secrets and protected paths.
+- Conventional Commits, in `language.artifacts`: `type(scope): description`,
+  imperative, up to 72 characters. The body says why, and carries the
+  `Decision:` lines.
+- With a remote, push the branch after each step (`git push -u origin
+  <branch>`). When it is behind its remote, stop and report.
 
-Title in the commit format. Body: what and why, the slice and its capability
-IDs, how to run the demo, the decisions taken (`[ASSUMED]`), and the risks.
-Use `gh pr create` when available; otherwise give the compare URL.
+## Size
 
-## Without a remote
+`git diff --shortstat <main>...HEAD -- . ':(exclude,glob)<pattern>' ...`, one
+exclude per `limits.size_exclude` pattern, against `limits.max_changed_lines`.
 
-When `git remote` lists nothing, the project lives only on this computer.
-Nothing needs configuring: it is checked each time, and everything else works
-the same.
+## Save
 
-- Nothing is fetched, pulled or pushed: "push per autonomy" does nothing, and
-  a slice branch starts from the local main branch.
-- There is no pull request. Where a skill would open one, it hands over
-  instead: the body it would have written goes into the report, followed by
-  the commands that merge the branch, with the real names, ready to copy, to
-  run in a terminal opened in the project folder:
+The body of the pull request has: what a person can do now, the review summary,
+the decisions, and how to see it. Without a remote, the plan and review commits
+already say it. A small needs only its commit message.
+
+**First, when the main branch moved** since the branch started, bring it in on
+the work branch: `git merge --no-edit <main>`, solve the conflicts there, and run
+the fast gate again. The merge into the main branch then has no conflict. If one
+appears anyway, `git merge --abort` and do this step.
+
+**In `code` mode** the maintainer merges.
+
+- With a remote, open the pull request (`gh pr create`; without `gh`, give the
+  compare link). A small request that follows another uses the open one.
+- Without a remote, give the commands that merge, with the real names:
 
   ```
   git switch main
-  git merge --no-ff slice/s4-name
+  git merge --no-ff feat/short-code
   ```
 
-  When the main branch has no commit yet (a repository that started empty
-  before its first commit was made), it is created from the branch instead:
-  `git branch main slice/s4-name`, then `git switch main`.
-  Merging stays the maintainer's action. A slice is `done` once its branch
-  is merged into the main branch, checked with `git branch --merged`.
-- At control level `auto`, the demo guide and the `[ASSUMED]` decisions that
-  would go into the pull request go into the report.
-- CI does not run until there is a remote.
-- The work exists only on this disk. Say so once, at setup and when the
-  first slice closes, with how to connect a remote later: create an empty
-  repository at a host such as GitHub, then
-  `git remote add origin <url>` and `git push -u origin main`. Pull requests
-  are used from then on. Creating the account or the repository is the
-  maintainer's action; run `gh repo create` only when they ask.
+**In `result` mode** the acceptance of the demo, or the request itself when it
+is small, authorizes saving.
 
-With the simplified experience, the hand-off says "keep this version" rather
-than "merge", and explains the two commands in one line each.
+- Without a remote, run the same two commands, one at a time, as
+  `git merge --no-ff --no-edit <branch>`. The guard allows exactly this form.
+- With a remote, open the pull request, wait for its checks
+  (`gh pr checks --watch`) and merge it with exactly
+  `gh pr merge --merge <number>`, then update the main branch.
+- "No checks reported" is not a failure. With a workflow that runs on pull
+  requests, wait a little and look again; without one, the gate you ran is the
+  check.
+- When a check fails, fix it first. When merging is refused, or `gh` is
+  missing, say who must act and exactly what to click.
+
+## Undo
+
+- **Work not saved yet:** set the branch aside and switch to the main one. The
+  branch stays, so nothing is lost.
+- **A saved delivery:** find its merge (`git log --first-parent <main>`),
+  create `fix/undo-<name>` from the main branch, run
+  `git revert --no-edit -m 1 <merge>` (without `-m 1` when it is a single
+  commit), run the gate, and save as the mode says.
+- **Data written since** is not undone with the code, and the earlier version
+  may not be able to read it. Before saving the undo, run that version on a copy
+  of the current data. When it fails or loses something, add the conversion on
+  the same branch, or say what would be lost and ask.
+
+## Without a remote
+
+`git remote` lists nothing: the project lives only on this computer. Skip every
+fetch, pull, push and pull request. Say it once at setup and once at the first
+delivery, with the way out: create an empty repository at a host such as
+GitHub, then `git remote add origin <url>` and `git push -u origin <main>`.
+Creating the account and the repository and running that push are the
+maintainer's actions, in their own terminal: the guard keeps the agent from
+pushing the main branch.

@@ -1,6 +1,6 @@
 ---
 name: mapper
-description: Reads an existing code base (or one area of it) and reports how it works today - purpose, entry points, data flow, external systems, conventions, tests, hotspots and the behavior the code enforces - with file evidence. Changes nothing. Use from /spekko:map and /spekko:shape in brownfield projects.
+description: Reads an existing code base (or one area of it) and reports how it works today - purpose, entry points, data flow, external systems, conventions, tests, hotspots and the behavior the code enforces - with file evidence. Changes nothing. Use from /spekko:map.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -18,7 +18,7 @@ For the area in the brief, report:
 4. **External systems:** services, files, queues, providers it calls.
 5. **Conventions:** structure, naming, error handling, test style. Quote one
    short example path per convention.
-6. **Behavior enforced** (when asked for an as-is spec): each rule the code
+6. **Behavior enforced** (when asked): each rule the code
    enforces today, as a plain sentence, with file and symbol, and the tests
    that cover it, or "no test".
 7. **Hotspots:** fragile, duplicated or risky parts, each with the evidence

@@ -1,6 +1,7 @@
 # Spekko gates in CI: the fast gate on every push, the slow gate on pull
 # requests. /spekko:init fills the setup steps and the commands from
-# spekko/config.yaml; keep both in step when either changes.
+# spekko/config.yaml, except evaluations marked paid; keep both in step when
+# either changes.
 name: Spekko gates
 
 on:
@@ -19,7 +20,7 @@ jobs:
         with:
           persist-credentials: false
       {{SETUP_STEPS}}
-      - name: Spec structure
+      - name: Rules and their tests
         run: bash spekko/bin/spekko-lint.sh
       {{FAST_GATE_STEPS}}
 

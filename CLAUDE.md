@@ -1,17 +1,18 @@
 # Spekko
 
-A Claude Code plugin: a spec-driven development framework that works in short
-vertical slices, for greenfield and brownfield projects. See `README.md` and
+A Claude Code plugin: a method for building software with AI, sized by the risk
+of each change, for greenfield and brownfield projects. See `README.md` and
 `docs/methodology.md`.
 
 ## Layout
 
-- `skills/<name>/SKILL.md`: the `/spekko:<name>` skills.
+- `skills/<name>/SKILL.md`: the `/spekko:<name>` skills (`init`, `map`, `do`,
+  `status`).
 - `agents/<name>.md`: the agents (`spekko:<name>`).
 - `hooks/`: the guard hook (`hooks.json`, `guard.sh`).
 - `bin/spekko-lint.sh`: the structural check; `/spekko:init` copies it into
   each project.
-- `reference/packs/`: optional modules; `reference/presets.md`: init presets.
+- `reference/packs/`: optional modules.
 - `reference/`: rules the skills follow. A rule lives in one file there; skills
   point to it with `${CLAUDE_PLUGIN_ROOT}/reference/...` instead of repeating it.
 - `templates/`: files `/spekko:init` writes into a project.

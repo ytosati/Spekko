@@ -8,23 +8,13 @@
 
 {{USERS}}
 
-## In scope
-
-{{SCOPE}}
-
 ## Out of scope
 
 {{OUT_OF_SCOPE}}
 
-## Glossary
+## Deliveries
 
-{{GLOSSARY}}
+In order. Each is something a person can see working; only the next one or two
+need detail. A tick means it is on the main branch.
 
-## Capabilities
-
-| Prefix | Capability | Spec | Status |
-|---|---|---|---|
-{{CAPABILITIES}}
-
-Status: `planned` (no spec yet), `draft`, `active`, `as-is` (brownfield,
-observed but not confirmed), `deprecated`.
+{{DELIVERIES}}

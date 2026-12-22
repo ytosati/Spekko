@@ -1,33 +1,27 @@
 ---
 name: status
-description: Show where the project stands in the Spekko loop - current slice and its step, tasks done and pending, open DECIDE and ASSUMED items, branch and gate state, and the next action. Read-only. Use when the maintainer asks what is going on, where things stand, or what to do next.
-allowed-tools: Read, Grep, Glob, Bash(git status*), Bash(git log*), Bash(git branch*), Bash(git rev-parse*)
+description: Show where a Spekko project stands - the work in progress, what waits for the maintainer, what was delivered and what comes next. Read-only. Use when the maintainer asks what is going on, where things stand, or what to do next.
+allowed-tools: Read, Grep, Glob, Bash(git status*), Bash(git log*), Bash(git branch*), Bash(git rev-parse*), Bash(git remote*), Bash(gh pr list*), Bash(gh pr checks*)
 ---
 
-Report the state of the project. Read-only: change nothing.
+Report the state of the project. Read-only. The state comes from Git and from
+`spekko/product.md`; no other file holds it.
 
-1. Read `spekko/config.yaml` and `spekko/config.local.yaml` (profile, control
-   level and `ask_on`, git autonomy) and `spekko/roadmap.md`. If Spekko is not
-   set up, say so and suggest `/spekko:init`.
-2. Current slice ("Now"): its file, status, tasks ticked and pending by lane,
-   open `[DECIDE]`, `[ASSUMED]` awaiting G2, review findings, and the last
-   evaluation results against their thresholds (ai pack).
-   Active milestone (when the roadmap has them): its exit criterion, its
-   progress (route items closed out of all), and the route itself, one line
-   per item marked done, current or open.
-3. Git: current branch, whether it matches the slice branch, uncommitted
-   changes, commits not pushed, whether it is behind the main branch. Without
-   a remote, say the project is local and skip what needs one.
-4. Slices `closed` but not merged (built, not done), with their pull requests
-   or, without a remote, the commands that merge them.
-5. Next one or two roadmap items (the first open route items), with the
-   command that shapes the first.
-6. The next action, as one command: `/spekko:shape`, `/spekko:build`,
-   `/spekko:adjust`, `/spekko:close`, or the maintainer's gate (G1 or G2).
+1. Read `spekko/config.yaml`, `spekko/config.local.yaml` and
+   `spekko/product.md`. Without them, suggest `/spekko:init` and stop.
+2. **In progress:** the unfinished branches, as the Git reference
+   (`${CLAUDE_PLUGIN_ROOT}/reference/git.md`) defines them. For the current one,
+   its plan, what its commits did since, changes not committed, and where it
+   stands: accepted when its delivery is ticked, waiting for an answer on the
+   demo when no code changed since the last review commit, being built
+   otherwise.
+3. **Waiting for the maintainer:** a demo to answer, pull requests to
+   merge (without a remote, the commands that merge), checks that failed.
+4. **Delivered and next:** ticked deliveries out of all, the last one, and the
+   next one.
+5. **One next action**, in one line.
 
-Reply in the conversation language, in at most fifteen lines.
-
-When `tutorial: true` is set in `spekko/config.local.yaml` or
-`spekko/config.yaml`, also follow `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.
-With `experience.version: simplified`, follow
-`${CLAUDE_PLUGIN_ROOT}/reference/experience.md`.
+At most twelve lines, in the conversation language, worded as
+`${CLAUDE_PLUGIN_ROOT}/reference/modes.md` says. In `result` mode: what works
+today, what is being made, what is needed from the person, and nothing about
+Git.

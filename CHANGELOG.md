@@ -5,6 +5,67 @@ version follows Semantic Versioning.
 
 ## [Unreleased]
 
+The slice loop, with a command per step and the same ceremony for every change,
+gives way to one entry sized by risk. `/spekko:init upgrade` converts a project
+and deletes nothing.
+
+### Added
+
+- `/spekko:do`: the one way in, typed or in plain words. It sizes each request
+  as small, medium or critical by what a mistake would cost, and follows that
+  path: small is built and saved; medium adds a plan of up to 15 lines, one
+  review and a demo; critical adds written rules and tests before the code. It
+  also adjusts, resumes and undoes.
+- Two modes, `result` and `code`, chosen per person (`mode` in the config). They
+  change how Spekko speaks, what it asks and who merges.
+- `/spekko:init` recognizes a project that already has its own method. When
+  Spekko takes over the workflow, it first shows what it understood of the
+  product, and keeps its goal, spec, code standards and rules.
+- `spekko-lint` warns about active rules and criteria that no test or evaluation
+  cites.
+- The guard hook blocks merging a pull request in `code` mode, and pulling
+  another branch into the main one. In `result` mode it allows merging one
+  branch or pull request, in one exact form. Protected paths accept names with
+  `*`, and the ones in `spekko/config.local.yaml` count.
+
+### Changed
+
+- The review is one deep pass per delivery. The `reviewer` agent reads the code
+  and the decisions behind it, also the ones nobody recorded, confirms each
+  finding, and hands over a verdict, at most three decisions to answer, at most
+  three places worth reading, and what was not checked. The rules are in
+  `reference/review.md`.
+- The state of the work is in Git: the first commit of a branch is its plan, and
+  a merge is a delivery. `spekko/product.md` has one list of deliveries.
+- Specs hold only the rules of critical areas; other behavior is described by
+  its tests.
+- `/spekko:init` asks at most three questions and reports the defaults it chose.
+- `spekko/context.md` is a one-page map.
+- A gate result is reused when nothing it covers changed since.
+- The guard hook starts no process in the common case.
+
+### Removed
+
+- `/spekko:shape`, `build`, `adjust`, `close`, `quick`, `commit`, `spec`,
+  `trace`, `explain` and `sweep`. `/spekko:do`, `spekko-lint` and plain
+  questions cover them.
+- Presets, profiles, control levels, Git autonomy, the simplified and complete
+  experiences and the tutorial.
+- The slice and roadmap files, and the `architect`, `spec-reviewer` and
+  `docs-writer` agents.
+
+### Fixed
+
+- The agent can run every Spekko skill except `/spekko:init` when the request
+  matches it. They were reserved for typed commands.
+- The guard hook blocks forms it let through: a push to the main branch by its
+  full ref, between quotes or followed by another command; `git push --all` and
+  `--mirror`; switching to the main branch and writing to it in one command; a
+  force-push in joined flags; and a protected path after `<` or `@`, or on a
+  line of its own. It reads lists written without indentation.
+- The guard hook no longer blocks a commit or a pull request because its text
+  names a protected path or a blocked command.
+
 ## [0.2.1] - 2026-12-10
 
 ### Added

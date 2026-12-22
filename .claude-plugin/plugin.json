@@ -1,7 +1,7 @@
 {
   "name": "spekko",
   "version": "0.2.1",
-  "description": "Spec-driven development in short vertical slices, for greenfield and brownfield projects: living specs, two human gates per slice, automatic quality gates, adjustable AI autonomy.",
+  "description": "Build software with AI, with as much process as the risk of each change asks for: small fixes stay fast, bigger changes get a short plan, tests, one deep review of code and decisions, and a demo. For new and existing projects.",
   "author": {
     "name": "ytosati"
   },

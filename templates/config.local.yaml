@@ -1,21 +1,7 @@
-# Personal overrides of spekko/config.yaml. Not committed.
-# Any key set here wins over the shared configuration.
+# Your personal values. Not committed; any key set here wins over
+# spekko/config.yaml.
+
+mode: {{MODE}}              # result | code
 
 language:
-  conversation: en
-
-# How Spekko works with you (reference/experience.md in the plugin).
-experience:
-  version: complete         # complete | simplified (short setup, everyday words)
-  keep: []                  # with simplified, parts kept in full: git, code, advanced
-
-# true: every skill explains what it does, where you are in the loop and the
-# next step. For your first slices; turn it off at any time.
-tutorial: false
-
-# control:
-#   level: guided           # guided | recommended | auto
-
-# prove:
-#   extra_checks:
-#     - "a personal review skill or command"
+  conversation: {{CONVERSATION_LANGUAGE}}

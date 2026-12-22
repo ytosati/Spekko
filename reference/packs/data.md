@@ -16,7 +16,7 @@ Enable it with `data` under `packs:`.
 - A migration is reversible, or says why not and is preceded by a backup step.
 - Renaming or dropping something live data uses expand and contract: add the
   new form, backfill, switch reads and writes, and remove the old form in a
-  later slice.
+  later delivery.
 - Stored formats (JSON columns, files, messages) only gain fields; a field is
   removed through expand and contract.
 - Writes that must succeed together run in one transaction.
@@ -24,24 +24,19 @@ Enable it with `data` under `packs:`.
 - A new query pattern on a large table states its index.
 - Seeds and fixtures use fictional data.
 
-## Steps by skill
+## Steps
 
-- **init:** detect the ORM, the migrations folder and the database; propose
+- **init:** detect the ORM, the migrations folder and the database; set
   `commands.migrations`, the rules above in the constitution, and data folders
   under `protected_paths`.
-- **shape:** a change of the data model is an expensive decision: state it,
-  and for live data add a "Data migration" note (expand, backfill, contract,
-  rollback).
+- **plan:** state a change of the data model. Renaming, dropping or rewriting
+  data that people depend on makes the work critical: say how it migrates and
+  how to go back, and stop before running it.
 - **build:** migrations written with the model change; tests of the
   migration's effect on existing rows when it transforms data.
 - **review:** migrations read like code: destructive steps, locks on large
   tables, missing transactions, missing indexes, queries in loops (N+1),
-  personal data stored beyond the spec.
-- **close:** when the product has released data, the upgrade from the last
+  personal data stored beyond the rules.
+- **show:** when the product has released data, the upgrade from the last
   release's database is tested (a fixture database of the previous version
   migrated forward).
-
-## Kinds of decision
-
-`destructive-migration` in `control.ask_on`: dropping or renaming tables or
-columns, or rewriting existing data.

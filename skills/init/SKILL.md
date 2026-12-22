@@ -1,201 +1,188 @@
 ---
 name: init
-description: Set up Spekko in the current project, greenfield or brownfield. Interviews the maintainer briefly, then writes spekko/ (config, constitution, product, roadmap, standards), the CLAUDE.md section, the project permissions and, optionally, one agent per code area. Use when the maintainer asks to start using Spekko in a project.
+description: Set up Spekko in the current project, new or existing. Looks at the repository, asks one short round of questions, and writes spekko/ (config, constitution, product, standards), the CLAUDE.md block and the permissions. With "upgrade", brings a project up to the installed version. Use when the maintainer asks to start using Spekko in a project.
 disable-model-invocation: true
-argument-hint: "[optional: greenfield | brownfield] [optional: personal | product | commercial] [or: upgrade]"
+argument-hint: "[what you want to build, for a new project] [or: upgrade]"
 ---
 
-Set up Spekko in this project. Templates are in `${CLAUDE_PLUGIN_ROOT}/templates/`;
-the method is in `${CLAUDE_PLUGIN_ROOT}/docs/methodology.md` and the rules in
-`${CLAUDE_PLUGIN_ROOT}/reference/`. Arguments: $ARGUMENTS
+Set up Spekko in this project. Arguments: $ARGUMENTS
 
-## 1. Look before asking
+Templates are in `${CLAUDE_PLUGIN_ROOT}/templates/`. Read
+`${CLAUDE_PLUGIN_ROOT}/reference/modes.md` and
+`${CLAUDE_PLUGIN_ROOT}/reference/git.md` first. When `spekko/config.yaml`
+exists, go to "Upgrade" if asked, otherwise offer `/spekko:status` or
+"Upgrade" and stop: never overwrite spekko files.
 
-1. If `spekko/config.yaml` exists, stop: offer `/spekko:status`, or a re-run of
-   a single step (the CLAUDE.md block, permissions, agents, CI) on request. Never overwrite spekko
-   files. With `upgrade` as argument: read `spekko_version` from the config
-   (missing: a project set up before it was recorded), refresh only
-   `spekko/bin/spekko-lint.sh` from the plugin, add config keys the project
-   lacks (as comments with their defaults, never changing existing values),
-   set `spekko_version` to the plugin's version (`version` in
-   `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`), list what changed,
-   with the entries of `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md` after the
-   project's version that affect a project, and commit on
-   `chore/upgrade-spekko`.
-2. `git status`: a repository is required and the working tree must be clean.
-   If there is no repository, offer `git init`. Commits need a name and an
-   email (`git config user.name`, `git config user.email`): when either is
-   missing, ask for them and set them for this repository only. Note whether
-   there is a remote (`git remote`); without one, Spekko works locally (the
-   git reference, "Without a remote").
-   A repository with no commits (new, or `git init` just run) gets an empty
-   first commit on its main branch at the start of step 3, once the artifact
-   language is known and before any file is written, so the main branch
-   exists for the setup to merge into:
-   `git commit --allow-empty -m "chore: <start the repository>"`, the
-   description in `language.artifacts` (for example
-   `chore: iniciar o repositório`). The main
-   branch is the one HEAD names (`git symbolic-ref --short HEAD`). With a
-   remote, push it (`git push -u origin <main>`) at `push` autonomy, since an
-   empty commit has nothing to review; otherwise give the maintainer the
-   command.
-3. Detect the kind: **brownfield** when the repository has source files beyond
-   documentation and configuration, otherwise **greenfield**. An argument wins.
-4. Detect what you can without asking: languages and frameworks (manifest
-   files), test, type-check, lint and run commands (scripts in manifests,
-   Makefile, CI workflows), the main branch, top-level folders that look like
-   areas, existing `CLAUDE.md`, `.claude/settings.json`, secret files (`.env*`,
-   key files) and data folders to protect. Read existing agent instructions
-   and contributing guides: conventions already written there are kept.
-5. Detect the packs that apply, from `${CLAUDE_PLUGIN_ROOT}/reference/packs/`
-   (each pack's "init" step says what to look for). For example, the `ai` pack
-   when the manifests name torch, tensorflow, scikit-learn, transformers, an
-   LLM provider SDK, LangChain, LlamaIndex or a vector store, or when the
-   repository has notebooks or evaluation folders.
+## 1. Look
 
-## 2. Interview (one round of up to four questions, a second only if needed)
+1. The project must be a Git repository with a clean tree. Without a
+   repository, offer `git init -b main`. Files already there become the first commit, on
+   the main branch: write `.gitignore` first, leave out secrets, data and
+   generated files, show the list, and add them by name. When
+   `git config user.name` or `user.email` is missing, ask for it and set it for
+   this repository only.
+2. **Existing** when there are source files beyond documentation and
+   configuration; otherwise **new**.
+3. Detect the languages and frameworks, the test, type-check, lint and run
+   commands, the main branch (`git symbolic-ref --short HEAD`), the areas, the
+   existing agent instructions and contributing guides, the secret files and
+   data folders to protect, and whether there is a remote.
+4. Detect the packs, by the "init" step of each file in
+   `${CLAUDE_PLUGIN_ROOT}/reference/packs/`.
+5. Detect the critical areas, in the code or in the goal: accounts and access,
+   secrets, money, personal data, contracts others depend on.
+6. Detect **a method already in place**: workflow rules in `CLAUDE.md`, a spec
+   or task list for the whole product, and skills, agents or hooks that plan,
+   build, review or commit. Two methods at once contradict each other, so one
+   must lead: see "A method already in place".
 
-The maintainer may be new to Spekko: every choice must be clear without
-looking anything up.
+## 2. Ask once
 
-1. Open with an orientation of at most five lines, in the conversation
-   language: what the setup writes, that it asks one short round of
-   questions, that each question has a recommended answer based on what was
-   detected, and that every answer can be changed later in
-   `spekko/config.yaml`.
-2. Ask only what detection could not settle; combine related items into one
-   question. Use the structured question tool when available.
-3. Explain before asking. Each option says, in one line, what changes in
-   daily work and when to choose it, worded from the "Choosing" tables of
-   the references, not from memory. The recommended option comes first, with
-   the reason from detection (for example "recommended: product, because the
-   repository has tests and CI but no deploy files").
+One round, at most three questions, recommendation first, each answerable
+without looking anything up. Leave out what the arguments or the detection
+settled; past three, the critical areas become a default to report:
 
-The questions:
-- **Version.** First, since it shapes the rest. Show the "Choosing a
-  version" table of `${CLAUDE_PLUGIN_ROOT}/reference/experience.md`, and in
-  the same round, as a multi-select, the parts a simplified version can keep
-  (`git`, `code`, `advanced`), one line each from its "Keeping parts in full"
-  table. Recommend `complete` when the repository already has code or the
-  maintainer writes in technical terms, otherwise `simplified`. Saved under
-  `experience` in `spekko/config.local.yaml`. With `simplified` and without
-  `advanced`, follow that file's setup rules: of the questions below, only
-  the tutorial and the greenfield goal are asked.
-- **Tutorial.** One line on what it is: Spekko explains each step as the
-  maintainer works (where they are in the loop, what happened, what to look
-  at, the next command), following
-  `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`. On is recommended unless
-  the maintainer knows Spekko. Saved in `spekko/config.local.yaml`.
-- **Preset.** Show the "Choosing a preset" table of
-  `${CLAUDE_PLUGIN_ROOT}/reference/presets.md` first, then ask, proposing a
-  preset by the rules in that file. A fourth option, "custom", asks the
-  profile, the control level and the Git autonomy one by one in the second
-  round, each with the "Choosing" table of `profiles.md`, `control.md` and
-  `git.md`.
-- **Critical areas.** Say in one line what marking an area does (tests
-  written before the code, its own review, a security sweep at close), then
-  propose the areas detected (secrets, accounts, payments, personal data,
-  ownership...).
-- **Packs detected.** One line per pack on what it adds (the first paragraph
-  of its file), each with the options its "init" step proposes (for `ai`:
-  the evaluation command and whether it is paid, `demo.kind: model`,
-  protected raw data).
-- **Languages**, only when the maintainer's messages and the existing code
-  do not settle them: the conversation language (replies and reports) and
-  the artifact language (everything written into the repository).
-- **Greenfield:** the goal in two sentences, the users, what is out of
-  scope, and the stack when none was detected.
+- **New project:** what it is, who it is for, and anything it must not do.
+- **Mode:** `result` or `code`, by the first two rows of the modes table and
+  "Choosing".
+- **Method already in place**, when there is one: Spekko takes over the workflow
+  (recommended; say in one line each what it replaces and what it keeps), or
+  stop here and leave the project as it is.
+- **Critical areas** (`code` mode only): the ones detected, saying that they
+  get written rules, tests first, and the closest review. In `result`, decide
+  them.
 
-## 3. Write the files
+Everything else is a default to report in step 5, not a question. The
+conversation language is the maintainer's; the artifact language is that of the
+existing code and documents, or the maintainer's in a new project.
 
-Fill the templates; leave nothing as a `{{placeholder}}`. Where a value is
-unknown, write a short `[DECIDE]` line instead. First, in a repository with
-no commits, make the empty first commit of step 1.2.
+## 3. Write
+
+In a repository with no commits, first make an empty one on the main branch
+(`git commit --allow-empty -m "chore: <start the repository>"`), so there is a
+branch to merge into, and push it when there is a remote. Then create
+`chore/setup-spekko`.
+
+Fill the templates and leave no `{{placeholder}}`:
 
 | Template | Destination |
 |---|---|
-| `config.yaml` | `spekko/config.yaml` (`spekko_version` from the plugin's `.claude-plugin/plugin.json`; `areas` in the shape of the template's commented example) |
-| `config.local.yaml` | `spekko/config.local.yaml` (conversation language, `experience` and `tutorial` set) |
-| `constitution.md` | `spekko/constitution.md` (stack and rules detected or answered; existing project rules moved here, not duplicated) |
-| `product.md` | `spekko/product.md` (greenfield: from the interview; brownfield: goal and a first capability list, status `planned` or `as-is`) |
-| `roadmap.md` | `spekko/roadmap.md` |
-| `decisions.md` | `spekko/decisions.md` (not for the `personal` preset; created at the first decision) |
-| `standards/code.md`, `standards/git.md` | `spekko/standards/` (adapted to the stack and to conventions already in the project) |
+| `config.yaml` | `spekko/config.yaml`, with `spekko_version` from `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`; its `mode` stays `code`, so that merging is never inherited |
+| `config.local.yaml` | `spekko/config.local.yaml`, with the mode and the conversation language |
+| `constitution.md` | `spekko/constitution.md`: the stack and the rules detected or answered |
+| `product.md` | `spekko/product.md` |
+| `standards/code.md` | `spekko/standards/code.md`, adapted to the stack and to the conventions already there |
+| `claude-md-section.md` | a block in `CLAUDE.md`, between its markers |
 
-Also create the empty folders `spekko/specs/` and `spekko/slices/` (with a
-`.gitkeep`), and copy `${CLAUDE_PLUGIN_ROOT}/bin/spekko-lint.sh` to
-`spekko/bin/spekko-lint.sh` unchanged but with LF line endings
-(`tr -d '\r' < <plugin copy> > spekko/bin/spekko-lint.sh`): bash fails on
-CRLF. The project keeps its own copy so CI needs neither the plugin nor the
-network; `spekko_version` in the config tells `upgrade` which plugin version
-the project came from.
+- **Deliveries** in `product.md`. New project: three to six, in order, the
+  first being the thinnest version that runs end to end. Existing project: the
+  first change the maintainer wants, when they named one.
+- **New project without a stack:** choose the simplest common one that fits the
+  goal. In `code` mode, say the alternative.
+- **Lint:** `tr -d '\r' < ${CLAUDE_PLUGIN_ROOT}/bin/spekko-lint.sh >
+  spekko/bin/spekko-lint.sh`, since bash fails on CRLF.
+- **`.gitignore`:** `spekko/config.local.yaml`, `CLAUDE.local.md` and
+  `.claude/settings.local.json`, plus the secret files and data folders
+  detected. **`.gitattributes`:** `*.sh text eol=lf`.
 
-Roadmap seed:
-- greenfield: Milestones = `M1 <first usable version> — active`, with an exit
-  criterion taken from the goal (what a person can do when it is reached),
-  and its route (formats: roadmap): three to six slices drawn from the goal
-  and the capabilities in `product.md`, rough and without tasks, starting
-  with `S1 Walking skeleton`, the thinnest end-to-end path through the real
-  stack, with the gate commands and CI running; Next = the first one or two
-  route items, as `S1 Walking skeleton (M1)`;
-- brownfield: Milestones = `None yet.`; Next = `/spekko:map` and then the
-  first change the maintainer wants.
+`decisions.md`, `specs/` and `context.md` are created when the first one is
+needed.
 
-## 4. Wire Claude Code
+## 4. Connect Claude Code
 
-1. **CLAUDE.md**: add the block from `claude-md-section.md` (between the
-   `spekko:start` and `spekko:end` markers), or replace an existing block. Move
-   rules already in CLAUDE.md that belong in the constitution only with the
-   maintainer's agreement.
-2. **Permissions and plugin**: merge `settings.json` into
-   `.claude/settings.json` (keep existing entries; never remove a deny). Its
-   `enabledPlugins` and `extraKnownMarketplaces` (with `autoUpdate`) turn
-   Spekko on for the project and keep it updated; each collaborator still
-   installs the plugin once on their machine (the README). Run no install
-   command after the commit: `--scope project` rewrites this file and leaves
-   the tree dirty. When Spekko was installed from another marketplace, use
-   that name in both keys. Then add, by `git.autonomy`:
-   - `push`: allow `Bash(git add *)`, `Bash(git commit *)`,
-     `Bash(git push *)`, `Bash(git switch *)`, `Bash(git checkout -b *)`,
-     `Bash(git pull --ff-only*)`;
-   - `commit`: the same, with `Bash(git push *)` under ask;
-   - `ask`: `git add`, `git commit` and `git push` under ask.
-   Add allow entries for the gate commands (for example `Bash(npm run test*)`)
-   and deny `Read` and `Edit` entries for each protected path. When
-   `git.ai_attribution` is true, remove the `attribution` key.
-3. **.gitignore and .gitattributes**: add `spekko/config.local.yaml` and
-   `CLAUDE.local.md` to `.gitignore`, and `*.sh text eol=lf` to
-   `.gitattributes` (create it when missing), so scripts keep LF line endings
-   on Windows checkouts (`core.autocrlf=true`).
-4. **Agents per area** (not for the `personal` preset; offer, default yes when there are two or more areas
-   with different stacks): for each area, write `.claude/agents/<area>-dev.md`
-   from `agent-area.md`, with the stack conventions detected, and set the
-   area's `agent:` in the config.
-5. **CI** (by preset: none for `personal`, offered for `product`, written for
-   `commercial`): fill `${CLAUDE_PLUGIN_ROOT}/templates/ci/github-actions.yml`
-   with the setup steps and the fast and slow gate commands, or write the
-   equivalent for the hosting the remote uses.
-
-The guard hook ships with the plugin; it acts only in projects that have
-`spekko/config.yaml`.
+- Merge `settings.json` into `.claude/settings.json`: keep what is there and
+  never remove a deny. Add allow entries for the gate commands, `commands.run` and `git add`,
+  `git commit`, `git push`, `git switch`, `git pull --ff-only`, `gh pr create`,
+  `gh pr checks`; add deny `Read` and `Edit` entries for each protected path.
+  When Spekko came from another
+  marketplace, use its name in both keys.
+- In `result` mode, allow `Bash(git merge --no-ff --no-edit *)` and
+  `Bash(gh pr merge --merge *)` in `.claude/settings.local.json`, so that
+  accepting a demo saves it without another question.
+- When merging into the main branch deploys (a workflow, or the hosting), say it
+  in the constitution: saving then asks first.
+- With the `delivery` pack, write the CI workflow from
+  `${CLAUDE_PLUGIN_ROOT}/templates/ci/github-actions.yml`, or its equivalent
+  for the hosting in use.
+- In `code` mode, when two or more areas have different stacks, offer one agent
+  per area from `agent-area.md`.
 
 ## 5. Finish
 
-1. Show the files created and changed, the choices made (preset, profile,
-   control level, Git autonomy, packs, critical areas, experience,
-   tutorial) with one line each on what they mean, the open `[DECIDE]`
-   lines, and the next step:
-   `/spekko:shape` (greenfield) or `/spekko:map` (brownfield).
-2. With the tutorial on, add the tour from the "init" entry of
-   `${CLAUDE_PLUGIN_ROOT}/reference/tutorial.md`.
-3. Commit the setup on a branch `chore/setup-spekko` following
-   `${CLAUDE_PLUGIN_ROOT}/reference/git.md` (`chore(spekko): set up the
-   spec-driven workflow`, the description in `language.artifacts`), push it
-   per autonomy, and propose the pull request.
-   Without a remote: the merge hand-off of the git reference, and the note
-   that the work lives only on this computer.
-4. Check that `git status` is clean after the commit, and say that the
-   setup must be merged into the main branch before `/spekko:shape`: the
-   slice branch starts from the main branch, and shape needs a clean tree.
+1. **Existing project:** follow the steps of `${CLAUDE_PLUGIN_ROOT}/skills/map/SKILL.md`
+   for the whole system, on this branch, without its "Finish".
+2. Commit (`chore(spekko): <set up Spekko>`) and save as the mode says. Work
+   may start before the setup is merged.
+3. Report in at most ten lines, as the mode says: what was found, the defaults
+   chosen and that they can be changed by asking, and the first delivery, ready
+   to start with a yes.
 
-Report in the conversation language.
+## A method already in place
+
+When the maintainer agrees that Spekko takes over the workflow, the method
+changes and the product does not.
+
+**Understand first.** Read the workflow rules, the goal and the headings of the
+spec, the state of the plan and the task list, the decisions, and the recent
+history. Before writing anything, show in at most fifteen lines what was
+understood, and correct it with the maintainer:
+
+- what the finished product is meant to be, and for whom;
+- what already works, and what is still missing to get there;
+- the rules that never bend;
+- anything the current method does that Spekko has no place for.
+
+`product.md` and the constitution are written from this. Then:
+
+- **Product rules** (stack, non-negotiable rules, languages) move from
+  `CLAUDE.md` to the constitution, word for word. What describes the product or
+  its commands stays in `CLAUDE.md`.
+- **Workflow rules** (when to plan, commit, review, merge) leave `CLAUDE.md`;
+  the Spekko block takes their place. Show both lists before changing them.
+- **An existing spec** stays where it is, with its IDs. Add to the
+  constitution: "`<path>` describes the behavior; a delivery that changes it
+  updates it on the same branch". Read it by ID or heading, never whole. A rule
+  of a critical area goes to `spekko/specs/` when a delivery first changes it,
+  citing the old ID.
+- **Existing code standards** win: `spekko/standards/code.md` is one line that
+  points to them. Rules about branches, commits and merging are workflow.
+- **Open tasks** become deliveries, one line for each result a person can see,
+  not one for each task. Link the old list for the detail.
+- **Permissions:** `ask` entries for `git add`, `commit`, `push` and `switch`
+  would stop every step. Move them to `allow` only with the maintainer's yes, in
+  the same question. A deny never changes.
+- **Skills, agents and hooks** with the same purpose as Spekko's: list them, and
+  remove them on the setup branch only with the maintainer's yes; Git keeps
+  them. Agents that know the stack of an area are kept, reworded to the brief
+  and report of `agent-area.md`, and named in `areas:`. Other hooks stay; when
+  one blocks what Spekko needs, say which.
+- **Check nothing was lost:** every rule that never bends is in the
+  constitution, and every open milestone leads to a delivery. List what has no
+  place, and ask.
+
+## Upgrade
+
+1. The tree is clean and no Spekko branch is unfinished; otherwise finish it
+   first. Work on `chore/upgrade-spekko`.
+2. Copy the lint again, refresh the `CLAUDE.md` block, add the config keys that
+   are missing, set `spekko_version`, and list the entries of
+   `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md` after the project's version that affect
+   it.
+3. With `spekko: 1`, also bring the project to the single flow, without
+   deleting anything:
+   - `spekko: 2`; `mode: code` in the shared config and, in the local one,
+     `result` when `experience.version` was `simplified`, otherwise `code`, with
+     the permissions of step 4 for `result`;
+   - `limits.slice_max_changed_lines` becomes `limits.max_changed_lines`, and
+     `prove.extra_checks` becomes `demo.extra_checks`;
+   - remove `profile`, `project.preset`, `control`, `experience`, `tutorial`,
+     `prove`, `git.autonomy`, `git.slice_branch` and `limits.slice_max_tasks`.
+     A kind in `control.ask_on` that "When to stop" of the operating rules does
+     not cover becomes a constitution rule;
+   - the open items of `roadmap.md` become the deliveries of `product.md`;
+   - remove `Bash(git merge *)` and `Bash(gh pr merge *)` from `ask` in
+     `.claude/settings.json`: the guard hook covers them.
+4. Specs and closed slices stay as they are. Say which files are no longer read
+   (`spekko/roadmap.md`, `spekko/slices/`, `spekko/standards/git.md`), so that
+   the maintainer decides whether to keep them.
+5. Commit and save as the mode says.

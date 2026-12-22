@@ -1,215 +1,91 @@
-# Formats and identifiers
+# Formats
 
-Every Spekko artifact lives under `spekko/` in the project. Templates are in the
-plugin's `templates/` folder.
-
-## Layout
+What Spekko keeps in a project lives under `spekko/`. Git holds the state of
+the work: an open branch is work in progress, its plan commit is the plan, and
+a merge into the main branch is a finished delivery. No file repeats it.
 
 ```
 spekko/
-  config.yaml          profile, packs, control, commands, areas, git, limits
-  config.local.yaml    personal overrides (not committed)
-  constitution.md      non-negotiable rules and decisions already made
-  product.md           goal, users, scope, out of scope, glossary, capabilities
-  context.md           brownfield only: the system as it is (from /spekko:map)
-  roadmap.md           Milestones / Now / Next / Later / Done
-  decisions.md         why a protection or convention exists
+  config.yaml          mode, critical areas, commands, areas, limits
+  config.local.yaml    personal values (not committed)
+  constitution.md      the stack and the rules every change respects
+  product.md           goal, users, out of scope, and the deliveries
+  context.md           existing projects: a one-page map (/spekko:map)
+  decisions.md         decisions that are costly to change (from the first one)
+  specs/<name>.md      rules of the critical areas (from the first one)
   standards/code.md    code standards
-  standards/git.md     git standards
-  specs/<capability>.md
-  slices/<id>-<name>.md
+  bin/spekko-lint.sh   the structural check of the specs
 ```
 
-A capability spec that outgrows `limits.spec_max_lines` becomes a folder,
-`specs/<capability>/`, with one file per sub-capability and the same prefix.
+## Deliveries
 
-## Identifiers
-
-| Item | Format | Example | Notes |
-|---|---|---|---|
-| Capability prefix | 2 to 5 uppercase letters | `AUTH`, `CARD` | declared in the spec header; unique |
-| Rule | `<PREFIX>-R<n>` | `AUTH-R3` | behavior that must always hold |
-| Acceptance criterion | `<PREFIX>-AC<n>` | `AUTH-AC7` | a concrete example that becomes a test |
-| Slice | `S<n>` | `S4` | numbered in the order slices are shaped |
-| Task | `S<n>-T<m>` | `S4-T2` | numbered inside the slice |
-| Milestone | `M<n>` | `M2` | optional; numbered in the order milestones are planned |
-
-- Identifiers are stable. A new item gets the next free number; a removed item
-  is marked `Removed.` and its number is never reused.
-- A test that protects a rule or criterion cites its ID in its name or
-  docstring (for example `test_auth_ac7_locked_account_cannot_sign_in`).
-  Traceability is derived from these citations.
-- Commits cite the task in a footer: `Refs: S4-T2`. Adjustments after the demo
-  cite the slice: `Refs: S4`.
-
-## Markers
-
-| Marker | Meaning | Who clears it |
-|---|---|---|
-| `[DECIDE]` | an open decision that blocks building the item | the maintainer, at G1 |
-| `[ASSUMED]` | a decision the agent took by the simplest reading | the maintainer, at G2 (kept, or changed) |
-| `[AS-IS]` | behavior observed in existing code, not yet confirmed as intended | the maintainer, when a slice touches it |
-
-## Capability spec
+In `spekko/product.md`, one ordered list. Each is something a person can see
+working. Only the next one or two need detail.
 
 ```markdown
-# <Capability name>
-
-Prefix: AUTH · Status: draft | active | as-is · Owner area: <area>
-
-## Purpose
-One paragraph: what this capability lets a person do.
-
-## Rules
-- AUTH-R1: ...
-
-## Acceptance criteria
-- AUTH-AC1 (AUTH-R1): Given ..., when ..., then ...
-
-## Open questions
-- [DECIDE] ...
+- [x] A long link becomes a short one that redirects
+- [ ] A person picks the short code
+- [ ] A person sees how many times a link was opened
 ```
 
-Specs describe behavior, not solutions: no table names, routes or libraries,
-unless the behavior is itself a public contract.
+The branch that delivers an item ticks it, so on the main branch a tick means
+delivered. Group long lists with `###` headings.
 
-### Metric acceptance criteria (ai pack)
+## Specs: the rules that must not break
 
-When behavior is measured rather than asserted, an acceptance criterion is a
-metric with a threshold and an evaluation set:
+A spec holds the rules of a critical area: who may do what, money, personal
+data, contracts others depend on. Everything else is described by its tests
+and by the code. A rule is written when a delivery first adds or changes it.
+
+```markdown
+# Accounts
+
+Prefix: AUTH · Status: active
+
+## Purpose
+One paragraph: what this lets a person do.
+
+## Rules
+- AUTH-R3: An account is locked after five failed sign-ins.
+
+## Acceptance criteria
+- AUTH-AC7 (AUTH-R3): Given four failures, when the fifth fails, then the account is locked.
+```
+
+- **Status:** `draft` while the plan is not built, `active`, or `as-is`
+  (observed in existing code).
+- **IDs** are stable: the prefix has 2 to 5 uppercase letters and is unique; a
+  new item takes the next free number; a removed one reads `Removed.` and its
+  number is never reused.
+- **Every criterion becomes a test** that cites its ID in the name or
+  docstring (`test_auth_ac7_fifth_failure_locks`).
+- Rules describe behavior, not solutions: no table names, routes or libraries,
+  unless they are a public contract.
+- `[AS-IS]` marks behavior observed and not confirmed as intended; `[DECIDE]`
+  marks an open question. Both are settled in the plan that touches them.
+- A spec over `limits.spec_max_lines` becomes a folder, `specs/<name>/`, with
+  the same prefix.
+
+### Metric criteria (ai pack)
 
 ```
 - IRRIG-AC4 (IRRIG-R2): metric recall >= 0.85 on eval "harvest-2025-val"
 ```
 
 Grammar: `metric <name> <op> <threshold> on eval "<dataset id>"`; `<op>` is
-`>=`, `<=`, `>`, `<` or `==`; the threshold is a number; the dataset ID is
-declared under `tracked.datasets` in the config. An evaluation that cites the
-ID covers the criterion. Details: [`packs/ai.md`](packs/ai.md).
+`>=`, `<=`, `>`, `<` or `==`; the dataset is declared under `tracked.datasets`.
+Details: [`packs/ai.md`](packs/ai.md).
 
-## Slice file
+## Structural check
 
-```markdown
-# S4: <name>
+`spekko-lint` checks what needs no judgment, before saving and in CI.
 
-Status: shaping | approved | building | proving | closed | done
-Branch: slice/s4-<name> · Capabilities: AUTH, CARD · Milestone: M2
-Budget: 1400 lines — the walking skeleton sets up every layer at once
+Errors: an ID defined twice, or with a prefix other than its file's; a prefix
+used by two specs; a citation of an ID that does not exist; a metric criterion
+that breaks the grammar or names an undeclared evaluation set.
 
-## Goal
-## Demo
-## Spec delta
-### ADDED
-- AUTH-R4, AUTH-AC9 (specs/auth.md): one line each
-### MODIFIED
-- AUTH-R2 (specs/auth.md): what changes
-### REMOVED
-- AUTH-AC3 (specs/auth.md): why
-## Constitution check
-## Expensive decisions
-## Risks
-## Tasks
-### Lane: <area>
-- [ ] S4-T1: <what> — Covers: AUTH-AC2 — Done when: <observable result>
-## Decisions taken
-## Review findings
-## Eval results
-| Run | AC | Metric | Value | Threshold | Result | Dataset version | Date |
-## Learnings
-```
+Warnings: a rule or criterion of an `active` spec that no test or evaluation
+cites (work is not saved with one of its own); a citation of a removed ID; a spec over its size.
 
-"Eval results" exists only when the ai pack is enabled; "Tracked artifacts"
-under the spec delta lists the datasets and prompts the slice changes, with
-the old and new version.
-
-- **Spec delta.** The specs themselves are edited on the slice branch; the
-  delta is the summary to review, grouped as ADDED, MODIFIED and REMOVED, with
-  the file of each ID. Empty groups are left out.
-- **Constitution check.** The constitution rules the slice puts at stake, one
-  line each with how the slice keeps them. An exception is allowed only with a
-  reason and the maintainer's approval at G1, and it is recorded in
-  `spekko/decisions.md`.
-- **Milestone.** The milestone the slice serves, or `none`.
-- **Size budget.** The reviewable size of a slice is
-  `git diff --shortstat <main>...HEAD -- . ':(exclude,glob)<pattern>' ...`,
-  one exclude per `limits.size_exclude` pattern, so lockfiles, snapshots and
-  generated code do not count. The budget is `limits.slice_max_changed_lines`.
-  A slice that cannot be made smaller without losing its demo (the walking
-  skeleton, scaffolding, one large screen) gets a `Budget:` line at the
-  shape, with the lines it expects and why; the maintainer approves it at G1.
-  The build measures the size after each lane, never inside one, and asks
-  before moving work out of the slice.
-- **Status.** `closed` means the agent finished: gates passed, pull request
-  open. `done` means merged into the main branch; only the merge makes a slice
-  done, and the next `/spekko:shape` records it.
-
-## Structural checks
-
-`spekko-lint` (`spekko/bin/spekko-lint.sh`, copied by `/spekko:init`) checks
-what can be checked without judgment, and runs at Close and in CI:
-
-- an ID defined twice, or with a prefix other than its file's;
-- a prefix used by two capabilities;
-- a citation, in any file, of an ID the specs do not define (a removed one is
-  a warning);
-- a metric criterion that does not follow the grammar, or names an
-  evaluation set not declared under `tracked.datasets`;
-- an open `[DECIDE]` in a slice whose status is past `shaping`;
-- a slice that names a milestone the roadmap does not list;
-- a spec over `limits.spec_max_lines` (a warning).
-
-Only uppercase IDs with a prefix the specs declare are checked, so unrelated
-tokens are never reported; lowercase citations in test names are left to
-`/spekko:trace`.
-
-Task lines stay one line each. A task needs more text only when the next agent
-could not build it from the cited rules.
-
-## Roadmap
-
-```markdown
-## Milestones
-- M1 First card — done (2026-11-29) — exit: a person creates and saves a card
-- M2 Cards with art — active — exit: every saved card shows art made for it
-  Route (provisional; tasks come from /spekko:shape):
-  - [x] S4 Library and versions — a person sees each version of a card
-  - [ ] S5 Art prompt — a person gets art made from a card's text — building
-  - [ ] S6 Art storage — the art survives a restart — `/spekko:shape art storage`
-  - [ ] S7 Art for older cards — cards saved before M2 show art too — `/spekko:shape art for older cards`
-- M3 Collection — planned
-## Now
-- S5 Art prompt (M2) — building
-## Next
-- S6 Art storage (M2) — demo: the art survives a restart
-- S7 Art for older cards (M2) — demo: a card saved before M2 shows art
-## Later
-- Trading between players
-## Done
-- S4 Library and versions (M2) (2026-12-02)
-- S3 First card (M1) (2026-11-29)
-```
-
-Milestones are optional; a roadmap without them works the same.
-
-- A **milestone** groups the slices that reach one goal. Its exit criterion
-  is something a person can check end to end, written like a demo.
-- Status `planned`, `active`, `exit met`, or `done (<date>)`. One milestone is
-  active at a time, and only its work is planned as slices (rolling wave);
-  later milestones stay one line.
-- The active milestone has a **route**: the ordered, provisional list of
-  slices that lead to its exit criterion, three to six at first. One line
-  each: ID, name, what a person can do when the slice is done, and the
-  suggested command (`/spekko:shape <name>`); `[x]` when closed. A route has
-  no tasks: they are written by `/spekko:shape`, one slice at a time. It is
-  the guide for what to ask next: "Next" is its first one or two open items,
-  and `/spekko:shape` without an idea takes the first.
-- The route changes with what is learned: each close revises the open items
-  (reorder, merge, split, drop). IDs of items not shaped yet are provisional
-  and renumbered in order when the route changes or a slice outside it takes
-  the next ID; a shaped slice keeps its ID.
-- A slice of a milestone carries it in its roadmap line, `(M2)`, and in its
-  file header. Progress is the route's closed items out of all its items.
-- The milestone's exit is met when the slice that completes the exit
-  criterion closes. It is `done` when that slice is merged; the next
-  `/spekko:shape` records it and proposes the next planned milestone as
-  active, with its exit criterion, for the maintainer to confirm.
+Only prefixes the specs declare are checked. In projects that used the earlier
+flow, it still checks the files under `spekko/slices/`.

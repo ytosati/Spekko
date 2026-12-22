@@ -33,32 +33,30 @@ cost per request for any of them.
 
 - `commands.eval` lists the evaluation commands: each entry has `run` (the
   command) and `paid` (true when it calls a paid provider).
-- It is part of the slow gate: it runs at Prove and at Close, never before a
-  commit.
-- A paid evaluation is asked before it runs when `paid-eval` is in
-  `control.ask_on` (`/spekko:init` adds it when it detects an LLM SDK). The
-  question says which command and, when known, the number of cases.
-- Every run is recorded in the slice file under "Eval results": run label,
-  acceptance criterion, metric, value, threshold, pass or fail, dataset
-  version, date.
+- It is part of the slow gate: it runs once, before the result is shown, never
+  before a commit. A paid one is asked first: which command and, when known,
+  the number of cases.
+- Every run is recorded in the body of the commit that follows it, one line per
+  criterion: `Eval: IRRIG-AC4 recall 0.87 (>= 0.85) on harvest-2025-val`. The
+  baseline is the last such line on the main branch
+  (`git log <main> --grep='Eval: IRRIG-AC4'`).
 - A metric below its threshold is a failing gate: at most
   `limits.eval_rounds` attempts to bring it back (prompt, retrieval, model,
   data or code changes, each recorded), then a hard stop with the results.
-  Never lower a threshold or change an evaluation set to pass; that is a spec
-  change the maintainer approves.
+  Never lower a threshold or change an evaluation set to pass; that is a change
+  of the rule, and the maintainer approves it.
 
 ## The demo of a model (`demo.kind: model`)
 
-At Prove:
-
-1. Run the evaluation (asking first when it is paid and `paid-eval` applies).
-2. Show a table of each metric acceptance criterion: before, after,
-   threshold, result. "Before" is the last recorded value on the main branch
-   (the "Eval results" of the last closed slice that measured it); when there
-   is none, say "no baseline".
+1. Run the evaluation, asking first when it is paid.
+2. Show a table of each metric criterion: before, after, threshold, result.
+   "Before" is the baseline; when there is none, say "no baseline".
 3. When `evals.show_examples` is true, show a few examples of hits and of
    misses, taken from `evals.report`, never from the dataset itself.
 4. Name what changed in prompts, retrieval, model or data since the baseline.
+
+In `result` mode, say what the numbers mean: "it now finds 87 of every 100
+fields that need water; before, 81".
 
 ## Tracked datasets and prompts
 
@@ -66,37 +64,32 @@ At Prove:
 model's behavior, each with `id`, `path` and `version` (a label, or
 `sha256:<hash>`).
 
-- A change of a tracked file is a change of behavior. The slice that makes it
-  lists it under "Tracked artifacts" in its spec delta, and the review reads
-  the prompt diff like code.
+- A change of a tracked file is a change of behavior: the plan names it, and
+  the review reads the prompt diff like code.
 - Hashes are computed with a hash-only command (`git hash-object -- <path>`,
   `sha256sum <path>`, `Get-FileHash <path>`); the guard hook allows these on
   protected paths, since they never print content.
-- `/spekko:close` recomputes the hashes. A changed file the slice did not list
-  is a review finding (drift); a listed one gets its new version in the
-  config, in the closing commit.
+- Before saving, the hashes are computed again. A changed file the plan did not
+  name is a finding (drift); a named one gets its new version in the config.
 - Large or sensitive raw datasets belong under `protected_paths`. The agent
   runs the evaluation command, which reads them; the agent itself never reads
   them. The guard hook allows a command that exactly matches a
   `commands.eval` entry even when it names a protected path.
 
-## Steps by skill
+## Steps
 
 - **init:** detect the pack (dependencies such as torch, scikit-learn,
   transformers, LLM provider SDKs, LangChain, LlamaIndex, vector stores; or
-  notebooks); propose `demo.kind: model` when the product is the model,
-  `paid-eval` in `ask_on` when an LLM SDK is present, the evaluation command,
-  the eval paths, and protected paths for raw data.
-- **shape:** metric acceptance criteria for model behavior; "Tracked
-  artifacts" in the delta; for a new evaluation set, its ID, path and origin.
-- **build:** `qa` writes evaluation cases and the evaluation harness for
-  metric criteria, citing their IDs; evaluations are not run per commit.
-- **prove:** the evaluation gate and, for `demo.kind: model`, the model demo.
+  notebooks); set `demo.kind: model` when the product is the model, the
+  evaluation command and whether it is paid, the eval paths, and protected
+  paths for raw data. Keep the `evals` and `tracked` blocks of the config.
+- **plan:** what the model must get right, as metric criteria in a spec, also
+  when the work is not critical; the prompts and datasets that change; for a
+  new evaluation set, its ID, path and origin.
+- **build:** `spekko:qa` writes the evaluation cases and the harness, citing
+  the criterion IDs.
 - **review:** prompts and retrieval settings read like code: injection of
   untrusted text into prompts, secrets in prompts, output trusted without
   validation, evaluation sets that leak into training or few-shot examples.
-- **close:** the evaluation gate, the hash check of tracked files, and the
-  results kept in the slice file.
-- **trace:** an evaluation that cites an acceptance criterion's ID counts as
-  coverage; the view also shows which criteria depend on which dataset, and
-  tracked files no criterion uses.
+- **show:** the evaluation gate and, for `demo.kind: model`, the model demo.
+- **save:** the hash check of the tracked files.
