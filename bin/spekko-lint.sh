@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# spekko-lint: checks the structure of a Spekko project - spec IDs, their
-# citations in code, tests and slices, metric criteria, open decisions in
-# slices that are already approved, and the milestones slices name. Needs bash,
-# git and awk.
+# spekko-lint: checks the rules of a Spekko project - spec IDs, their citations
+# in code and tests, active rules that nothing tests, and metric criteria. In
+# projects that used the earlier flow, also open decisions in approved slices
+# and the milestones slices name. Needs bash, git and awk.
 #
 # Usage: bash spekko-lint.sh [project root]
 # Exit: 0 clean or warnings only, 1 errors, 2 not a Spekko project.
 #
-# spekko-lint-version: 0.3.0
+# spekko-lint-version: 0.4.0
 
 root=${1:-.}
 cd "$root" 2> /dev/null || { echo "spekko-lint: cannot open $root" >&2; exit 2; }
@@ -28,20 +28,27 @@ roadmap=()
 # Every uppercase ID-like token in tracked and new files; awk keeps only the
 # prefixes the specs declare, so unrelated tokens are never reported.
 citations=$(mktemp)
-trap 'rm -f "$citations"' EXIT
+covered=$(mktemp)
+trap 'rm -f "$citations" "$covered"' EXIT
 git grep --untracked -nIoE '[A-Z][A-Z]+-(R|AC)[0-9]+' -- . ':(exclude)spekko/bin' > "$citations" 2> /dev/null
 
-awk -v cfg=spekko/config.yaml -v cites="$citations" '
+# IDs that tests and evaluations cite, also as part of a name (auth_ac7):
+# anything outside spekko/ and the documents.
+git grep --untracked -hIoiE '[a-z][a-z]+[-_](r|ac)[0-9]+' -- . ':(exclude)spekko' ':(exclude,glob)**/*.md' 2> /dev/null |
+  sort -u > "$covered"
+
+awk -v cfg=spekko/config.yaml -v cites="$citations" -v covered="$covered" '
   function err(loc, msg) { print "error: " loc ": " msg; errors++ }
   function warn(loc, msg) { print "warning: " loc ": " msg; warnings++ }
 
   FNR == 1 {
     if (FILENAME == cfg) kind = "config"
     else if (FILENAME == cites) kind = "cites"
+    else if (FILENAME == covered) kind = "covered"
     else if (FILENAME == "spekko/roadmap.md") { kind = "roadmap"; has_roadmap = 1; msect = 0 }
     else if (FILENAME ~ /^spekko\/slices\//) { kind = "slice"; status = "" }
     else {
-      kind = "spec"; fileprefix = ""
+      kind = "spec"; fileprefix = ""; active = 0
       cap = FILENAME; sub(/^spekko\/specs\//, "", cap); sub(/[\/.].*$/, "", cap)
     }
   }
@@ -60,6 +67,7 @@ awk -v cfg=spekko/config.yaml -v cites="$citations" '
 
   kind == "spec" {
     speclines[FILENAME] = FNR
+    if ($0 ~ /Status:[[:space:]]*active/) active = 1
     if ($0 ~ /^Prefix:[[:space:]]*[A-Z]/) {
       p = $0; sub(/^Prefix:[[:space:]]*/, "", p); sub(/[^A-Z].*$/, "", p)
       if ((p in prefix_cap) && prefix_cap[p] != cap)
@@ -75,6 +83,14 @@ awk -v cfg=spekko/config.yaml -v cites="$citations" '
       else defined[id] = loc
       if (fileprefix != "" && pre != fileprefix) err(loc, id " does not use the file prefix " fileprefix)
       if (rest ~ /^[^:]*:[[:space:]]*Removed\./) removed[id] = 1
+      else if (active) must_test[++rules] = id
+      if (id ~ /-AC[0-9]+$/ && !(id in removed)) {
+        about = rest; sub(/:.*/, "", about)
+        while (match(about, /[A-Z][A-Z]+-R[0-9]+/)) {
+          has_criterion[substr(about, RSTART, RLENGTH)] = 1
+          about = substr(about, RSTART + RLENGTH)
+        }
+      }
       if (id ~ /-AC[0-9]+$/ && rest ~ /:[[:space:]]*metric[[:space:]]/) {
         if (rest !~ /:[[:space:]]*metric[[:space:]]+[A-Za-z0-9_@.]+[[:space:]]+(>=|<=|==|>|<)[[:space:]]+-?[0-9]+(\.[0-9]+)?[[:space:]]+on[[:space:]]+eval[[:space:]]+"[^"]+"/)
           err(loc, id ": a metric criterion reads: metric <name> <op> <threshold> on eval \"<dataset id>\"")
@@ -115,7 +131,15 @@ awk -v cfg=spekko/config.yaml -v cites="$citations" '
     next
   }
 
+  kind == "covered" { id = toupper($0); gsub(/_/, "-", id); tested[id] = 1; next }
+
   END {
+    for (i = 1; i <= rules; i++) {
+      id = must_test[i]
+      if (id in tested) continue
+      if (id ~ /-AC[0-9]+$/) warn(defined[id], id ": no test or evaluation cites it")
+      else if (!(id in has_criterion)) warn(defined[id], id ": no criterion, test or evaluation cites it")
+    }
     if (has_roadmap)
       for (loc in named)
         if (!(named[loc] in milestones)) err(loc, "milestone " named[loc] " is not listed under \"Milestones\" in spekko/roadmap.md")
@@ -125,4 +149,4 @@ awk -v cfg=spekko/config.yaml -v cites="$citations" '
     printf "spekko-lint: %d error(s), %d warning(s)\n", errors, warnings
     exit (errors > 0) ? 1 : 0
   }
-' spekko/config.yaml "${roadmap[@]}" "${specs[@]}" "${slices[@]}" "$citations"
+' spekko/config.yaml "${roadmap[@]}" "${specs[@]}" "${slices[@]}" "$citations" "$covered"

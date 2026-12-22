@@ -5,13 +5,11 @@
 lint="$(cd "$(dirname "$0")/.." && pwd)/bin/spekko-lint.sh"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-failures=0
 
 # A small valid project: two capabilities, a slice, a test and an evaluation.
-make_project() {
-  rm -rf "$work/p"
-  mkdir -p "$work/p/spekko/specs" "$work/p/spekko/slices" "$work/p/tests" "$work/p/evals"
-  cd "$work/p" || exit 1
+make_template() {
+  mkdir -p "$work/template/spekko/specs" "$work/template/spekko/slices" "$work/template/tests" "$work/template/evals"
+  cd "$work/template" || exit 1
   git init -q
   cat > spekko/config.yaml <<'EOF'
 packs:
@@ -73,16 +71,33 @@ EOF
 EOF
 }
 
+make_template
+
+# Each case works on its own copy of the project, so the checks run in batches
+# of 8 in the background, since starting processes is slow on Windows, and
+# print in order at the end.
+projects=0
+make_project() {
+  projects=$((projects + 1))
+  project="$work/p$projects"
+  cp -R "$work/template" "$project"
+  cd "$project" || exit 1
+}
+
+cases=0
 expect() {
-  local name=$1 code=$2 message=$3 output status
-  output=$(bash "$lint" "$work/p" 2>&1)
+  cases=$((cases + 1))
+  run_case "$project" "$@" > "$work/result-$(printf '%03d' "$cases")" &
+  if ((cases % 8 == 0)); then wait; fi
+}
+run_case() {
+  local project=$1 name=$2 code=$3 message=$4 output status
+  output=$(bash "$lint" "$project" 2>&1)
   status=$?
   if [[ $status -ne $code ]]; then
     printf 'FAIL  %s (exit %s, expected %s)\n%s\n' "$name" "$status" "$code" "$output"
-    failures=$((failures + 1))
   elif [[ -n $message && $output != *"$message"* ]]; then
     printf 'FAIL  %s (missing "%s")\n%s\n' "$name" "$message" "$output"
-    failures=$((failures + 1))
   else
     printf 'ok    %s\n' "$name"
   fi
@@ -150,12 +165,39 @@ make_project
 sed -i.bak 's/ · Milestone: M1//' spekko/slices/s1-lockout.md && rm spekko/slices/s1-lockout.md.bak
 expect "slice without a milestone passes" 0 "0 error(s), 0 warning(s)"
 
-expect_outside() {
-  bash "$lint" "$work/missing" > /dev/null 2>&1
-  if [[ $? -eq 2 ]]; then printf 'ok    not a Spekko project\n'; else printf 'FAIL  not a Spekko project\n'; failures=$((failures + 1)); fi
-}
-expect_outside
+make_project
+printf -- '- AUTH-AC2 (AUTH-R1): Given x, when y, then z.\n' >> spekko/specs/auth.md
+expect "active criterion with no test is a warning" 0 "AUTH-AC2: no test or evaluation cites it"
 
+make_project
+printf -- '- AUTH-AC2 (AUTH-R1): Given x, when y, then z.\n' >> spekko/specs/auth.md
+printf 'def test_auth_ac2_unlocks():\n    pass\n' >> tests/test_auth.py
+expect "ID in a test name counts" 0 "0 error(s), 0 warning(s)"
+
+make_project
+printf -- '- AUTH-AC2 (AUTH-R1): Given x, when y, then z.\n' >> spekko/specs/auth.md
+printf 'About AUTH-AC2.\n' > notes.md
+expect "ID in a document is not a test" 0 "AUTH-AC2: no test or evaluation cites it"
+
+make_project
+printf -- '- AUTH-R3: A rule nobody checks.\n' >> spekko/specs/auth.md
+expect "active rule with no criterion is a warning" 0 "AUTH-R3: no criterion, test or evaluation cites it"
+
+make_project
+printf -- '- IRRIG-R2: Not built yet.\n' >> spekko/specs/irrigation.md
+expect "rule of a draft spec needs no test yet" 0 "0 error(s), 0 warning(s)"
+
+make_project
+mkdir -p "$work/old" && mv spekko/slices spekko/roadmap.md "$work/old/"
+expect "project without slices or roadmap" 0 "0 error(s), 0 warning(s)"
+
+project="$work/missing"
+expect "not a Spekko project" 2 "cannot open"
+
+wait
+cat "$work"/result-*
+passed=$(cat "$work"/result-* | grep -c '^ok')
+failures=$((cases - passed))
 if [[ $failures -gt 0 ]]; then
   printf '\n%d failing case(s)\n' "$failures"
   exit 1
