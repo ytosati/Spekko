@@ -23,14 +23,15 @@ The rest is detected by `/spekko:init` and rarely changes:
 |---|---|
 | `packs` | optional modules: `ai`, `security`, `data`, `delivery` ([reference](../reference/packs/)) |
 | `language.conversation`, `language.artifacts` | the language of replies, and of what is written into the repository |
-| `commands.test`, `typecheck`, `lint`, `migrations` | the fast gate, before every commit |
-| `commands.e2e`, `eval`, `audit`, `build`, `smoke` | the slow gate, once, before the result is shown |
+| `commands.test`, `typecheck`, `lint`, `migrations` | the fast gate, before every commit: only the tests of what changed, and all of them before the last commit of a delivery |
+| `commands.test_full`, `e2e`, `eval`, `audit`, `build`, `smoke` | the slow gate, after the review; `test_full` is the whole suite, when it does not fit in `test`, and a medium or a critical is only saved after it passed |
 | `commands.run` | how to start the system for the demo |
 | `demo` | `kind` (`ui`, `api`, `cli`, `library`, `service`, `model`), the URL, the screen widths, and `extra_checks`: commands or skills to run as well |
 | `areas` | paths and the agent that changes them, for work in several areas at once |
 | `git.main_branch`, `git.ai_attribution` | the protected branch; whether commits mention AI |
-| `limits` | attempts to fix a gate, rounds of notes, reviewable lines in one delivery and the files left out of that count |
+| `limits` | minutes for the fast gate, attempts to fix a gate, rounds of notes, reviewable lines in one delivery and the files left out of that count |
 | `evals`, `tracked` | `ai` pack: evaluations, and the datasets and prompts whose change is a change of behavior |
+| `existing_spec` | a spec from before Spekko, and its document of manual checks: `spekko-lint` lists the rules that nothing tests |
 | `spekko_version` | the version that set up or last upgraded the project, with `+unreleased` when it came from a copy with changes not released yet |
 
 Keep lists in the `- item` form: the guard hook reads them line by line.

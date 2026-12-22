@@ -191,6 +191,55 @@ make_project
 mkdir -p "$work/old" && mv spekko/slices spekko/roadmap.md "$work/old/"
 expect "project without slices or roadmap" 0 "0 error(s), 0 warning(s)"
 
+# A spec from before Spekko, with the lines given added to it
+old_spec() {
+  mkdir -p docs
+  printf 'existing_spec:   # before Spekko\n  files:\n    - docs/spec.txt   # the rules\n  manual_checks: [docs/checks.md]\n' >> spekko/config.yaml
+  printf '%s\n' '- RN-01: Has a test.' '- RN-02: Has a criterion.' '- **RN-03**: Only the code names it.' \
+    '- RN-04: Removed.' '- RN-05: Checked by hand.' '- CA-01 (RN-02): Given x, then y.' "$@" > docs/spec.txt
+  printf '### RN-05: by hand\n' > docs/checks.md
+  printf '# RN-01, HTTP-404\ndef test_t9_ca01_y():\n    pass\n' > tests/test_old.py
+  printf '# RN-03 lives here\n' > app.py
+}
+make_project
+old_spec
+expect "a rule of an earlier spec that only the code names" 0 "docs/spec.txt: 1 of 5 rules and criteria have no test or manual check: RN-03"
+
+make_project
+old_spec '- CA-02 (RN-02,' '  RN-03): See RN-01.'
+expect "a criterion of an earlier spec that nothing checks" 0 "docs/spec.txt: 1 of 6 rules and criteria have no test or manual check: CA-02"
+
+make_project
+old_spec '- RN-06 (replaces RN-03): Has a test.' '- RN-07: See also (RN-03): has a test.'
+printf '# RN-06 RN-07\n' >> tests/test_old.py
+expect "naming a rule is not checking it" 0 "docs/spec.txt: 1 of 7 rules and criteria have no test or manual check: RN-03"
+
+make_project
+old_spec
+printf '# RN-03\n' >> tests/test_old.py
+expect "an earlier spec with every rule checked" 0 "0 error(s), 0 warning(s)"
+
+make_project
+printf 'existing_spec:\n  files: [docs/rules.md, "docs/the criteria.md"]\n' >> spekko/config.yaml
+mkdir -p docs
+printf -- '- RN-01: a\n- RN-02: b\n' > docs/rules.md
+printf -- '- CA-01 (RN-01): a\n' > "docs/the criteria.md"
+printf '# CA-01\n' > tests/test_old.py
+expect "an earlier spec in two files" 0 "docs/rules.md: 1 of 2 rules and criteria have no test or manual check: RN-02
+spekko-lint: 0 error(s), 1 warning(s)"
+
+make_project
+printf 'existing_spec:\n  files:\n    - docs/none.md\n  manual_checks: []\n' >> spekko/config.yaml
+expect "an earlier spec that does not exist" 1 "docs/none.md is not a file"
+
+make_project
+printf 'existing_spec:\n  - docs/spec.md\n' >> spekko/config.yaml
+expect "an earlier spec outside files" 1 "docs/spec.md goes under files: or manual_checks:"
+
+make_project
+printf 'existing_spec:\n  files: []                 # rules\n  manual_checks: []\n' >> spekko/config.yaml
+expect "no earlier spec" 0 "0 error(s), 0 warning(s)"
+
 project="$work/missing"
 expect "not a Spekko project" 2 "cannot open"
 

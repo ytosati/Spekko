@@ -26,6 +26,14 @@ and deletes nothing.
   suggests `/clear` and says how to go on.
 - `/spekko:init` and `/spekko:status` check whether the guard hook is active and
   say so when it is not, as in organizations that only allow their own hooks.
+- Questions, approvals and acceptances come as interactive cards when the app has
+  them.
+- `commands.test_full` and `limits.fast_gate_minutes`: `/spekko:map` measures the
+  tests and separates the whole suite when it is slow.
+- The map of an existing project lists what already failed before Spekko, and adds
+  each fix to the deliveries.
+- `existing_spec`: `spekko-lint` lists the rules of a spec from before Spekko that
+  no test or manual check cites.
 - `spekko-lint` warns about active rules and criteria that no test or evaluation
   cites.
 - The guard hook blocks merging a pull request in `code` mode, and pulling
@@ -46,6 +54,9 @@ and deletes nothing.
   its tests.
 - `/spekko:init` asks at most three questions and reports the defaults it chose.
 - `spekko/context.md` is a one-page map.
+- Each commit runs the tests of what changed. A medium or a critical is only saved
+  after the whole suite passed on it; a small change leaves it to the CI, when the
+  CI runs it.
 - A gate result is reused when nothing it covers changed since.
 - The guard hook starts no process in the common case.
 
@@ -67,6 +78,9 @@ and deletes nothing.
   paths the command names. It was off, without a warning, when the session was
   opened in another folder, and it blocked work in a worktree while the main
   checkout was on the main branch.
+- `/spekko:init` lists every `ask` permission that would stop a step, keeps an
+  existing decision log, and, when it may not change a file or remove one, leaves
+  it ready with commands that work in any terminal, in a safe order.
 - `/spekko:init` run from a local copy of the plugin no longer turns on the
   published version in the project, and marks `spekko_version` with
   `+unreleased`. `/spekko:init upgrade` then lists only what is missing.

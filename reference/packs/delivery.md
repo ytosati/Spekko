@@ -35,8 +35,10 @@ Enable it with `delivery` under `packs:`.
 - **init:** detect Dockerfiles, compose files, CI workflows and release
   scripts; set the build, smoke and e2e commands; write the CI workflow
   from `${CLAUDE_PLUGIN_ROOT}/templates/ci/github-actions.yml` (or its
-  equivalent for the hosting the remote uses); recommend branch protection on
-  the main branch.
+  equivalent for the hosting the remote uses). A workflow the project already
+  has stays: add only what it does not run. Leave out a command that already
+  fails until its fix, which puts it back. Recommend branch protection on the
+  main branch.
 - **plan:** name changes to configuration, infrastructure or the release
   process; add a rollback note when the release is risky.
 - **build:** infrastructure files are code: same gate, same review.
@@ -46,4 +48,5 @@ Enable it with `delivery` under `packs:`.
 - **review:** Dockerfile and CI rules above; secrets in CI only through the
   hosting's secret store; workflow permissions as narrow as possible.
 - **save:** CI is green on the pull request (`gh pr checks` or the hosting's
-  equivalent) before the work is reported as ready to merge.
+  equivalent), or fails only in what is listed as already failing, before the
+  work is reported as ready to merge.

@@ -20,8 +20,8 @@ constitution.
 ## Brief
 
 The plan, the diff range, the critical areas touched, the checklists of the
-enabled packs, and the gate output. Leave out your own opinion of the change:
-the reviewer is useful because it did not see the work being done.
+enabled packs, and the output of the fast gate. Leave out your own opinion of the
+change: the reviewer is useful because it did not see the work being done.
 
 ## After the report
 

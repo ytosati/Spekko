@@ -48,9 +48,10 @@ na pasta dele:
 ```
 
 O Spekko olha a pasta primeiro e faz no máximo três perguntas: num projeto novo,
-o que ele é e para quem; o modo, `result` ou `code`; e, no modo `code`, se as
-áreas críticas que ele encontrou estão certas. O resto recebe um padrão, que ele
-conta e você muda pedindo.
+o que ele é e para quem; o modo, `result` ou `code`; num projeto existente, o que
+ele pode fazer sem perguntar, como instalar as dependências; e, no modo `code`, se
+as áreas críticas que ele encontrou estão certas. O resto recebe um padrão, que
+ele conta e você muda pedindo.
 
 **3. Peça alguma coisa**
 
@@ -59,8 +60,9 @@ Spekko, deixe as pessoas recuperarem a senha
 ```
 
 ou `/spekko:do deixe as pessoas recuperarem a senha`. Vem um plano de até 15
-linhas. Responda "ok", experimente quando ficar pronto e diga "ficou bom" para
-guardar.
+linhas. Responda no cartão que vem junto, ou com "ok", experimente quando ficar
+pronto e diga "ficou bom" para guardar. As perguntas vêm em cartões para clicar,
+quando o aplicativo tem esse recurso.
 
 ### No dia a dia
 
@@ -98,6 +100,11 @@ Uma pergunta define o processo: **quanto custaria um erro aqui?**
 
 Você pode subir o tamanho, ou baixar um médio para pequeno. Um crítico nunca
 baixa.
+
+Os testes também seguem o tamanho. Cada commit roda os testes do que mudou. Um
+médio ou um crítico só é salvo depois que a suíte completa passou nele. Uma
+mudança pequena deixa a suíte completa para o CI, quando ele a roda, para que uma
+suíte lenta não deixe lenta uma mudança pequena.
 
 ### Os dois momentos que são seus
 
@@ -144,6 +151,11 @@ nem em mudança pequena.
 | **Primeiro passo** | a versão mais fina que já roda, com testes | testes que fixam o comportamento de hoje, só onde a mudança toca |
 | **Regras escritas** | quando surge uma área crítica | para as regras críticas que a mudança toca |
 | **Convenções** | o Spekko propõe | as do projeto prevalecem |
+
+Num projeto existente, o setup também lista o que já falhava antes do Spekko: um
+teste, uma dependência vulnerável. Cada correção entra na lista de entregas,
+pequena quando pode ser, e a primeira entrega não é culpada por ela. O que falhar
+depois não entra nessa lista sem o seu sim.
 
 Não existe fase de "documentar tudo" nem de especificar o produto inteiro. A
 lista de entregas em `spekko/product.md` tem uma linha para cada e é revista
@@ -246,7 +258,9 @@ o que o produto final deve ser, o que já funciona, o que falta e as regras que
 nunca mudam. Você corrige antes de qualquer coisa ser escrita. Depois:
 
 - as regras do produto vão para a constituição, palavra por palavra;
-- a spec e os padrões existentes ficam onde estão e continuam valendo;
+- a spec, os padrões de código e o registro de decisões existentes ficam onde
+  estão e continuam valendo; o `spekko-lint` pode listar as regras dessa spec que
+  nada testa;
 - as tarefas abertas viram uma lista curta de entregas;
 - você recebe a lista de skills, agentes e hooks que ficaram redundantes, e eles
   só são removidos se você disser.

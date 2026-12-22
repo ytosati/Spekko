@@ -1,6 +1,7 @@
 # Examples
 
-What Spekko looks like in practice. The conversations are shortened.
+What Spekko looks like in practice. The conversations are shortened, and the
+questions, shown here as text, come as cards to click when the app has them.
 
 | Example | Project | Mode |
 |---|---|---|

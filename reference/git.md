@@ -96,10 +96,12 @@ is small, authorizes saving.
 - With a remote, open the pull request, wait for its checks
   (`gh pr checks --watch`) and merge it with exactly
   `gh pr merge --merge <number>`, then update the main branch.
+- A small is reported before the wait: done, and saved as soon as the checks pass.
 - "No checks reported" is not a failure. With a workflow that runs on pull
   requests, wait a little and look again; without one, the gate you ran is the
   check.
-- When a check fails, fix it first. When merging is refused, or `gh` is
+- When a check fails, fix it first. When all that fails in it is listed as
+  already failing, say so and go on. When merging is refused, or `gh` is
   missing, say who must act and exactly what to click.
 
 ## Undo

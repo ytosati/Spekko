@@ -14,14 +14,16 @@
 ```
 
 Spekko looks at the folder first and then asks at most three questions: for a
-new project, what it is and for whom; the mode, `result` or `code`; and, in
-`code` mode, whether the critical areas it found are right. Everything else gets
-a default, which it tells you and you can change by asking.
+new project, what it is and for whom; the mode, `result` or `code`; in an existing
+project, what it may do without asking, such as installing the dependencies; and,
+in `code` mode, whether the critical areas it found are right. Everything else
+gets a default, which it tells you and you can change by asking.
 
 - **New project:** you get a list of three to six deliveries, the first being
   the thinnest version that runs.
-- **Existing project:** Spekko tests the commands it found and writes a one-page
-  map of the system. Your own conventions stay.
+- **Existing project:** Spekko tests the commands it found, separates the slow
+  tests, and writes a one-page map of the system, with what already fails. Each
+  fix enters the list of deliveries. Your own conventions stay.
 
 ## 2. Ask
 
@@ -34,7 +36,8 @@ Spekko, let people reset their password
 or `/spekko:do let people reset their password`. Spekko says how much process it
 needs and why, and either does it or shows you a short plan first.
 
-- **Answer the plan** with "ok", or say what to change.
+- **Answer the plan** in the card that comes with it, or with "ok", or say what to
+  change. Questions come as cards to click, when the app has them.
 - **"Just do it"**, or `--direct`, skips the stop at the plan, except when the
   change is critical.
 - **Ask for nothing** (`/spekko:do`) to continue what is open, or to start the
@@ -79,7 +82,8 @@ what the finished product is meant to be, what works, what is missing, and the
 rules that never bend. You correct it before anything is written. Then:
 
 - the rules of the product move to the constitution, word for word;
-- the existing spec and standards stay where they are and keep being used;
+- the existing spec, code standards and decision log stay where they are and keep
+  being used; `spekko-lint` can list the rules of that spec that nothing tests;
 - open tasks become a short list of deliveries;
 - you get the list of skills, agents and hooks that became redundant, and they
   are removed only if you say so.

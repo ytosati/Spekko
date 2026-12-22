@@ -37,8 +37,8 @@ language:
 
 # Leave a list empty when it does not apply.
 commands:
-  # Fast gate: before every commit.
-  test:
+  # Fast gate: before every commit, first only the tests of what changed.
+  test:                     # all together, within limits.fast_gate_minutes
   {{TEST_COMMANDS}}
   typecheck:
   {{TYPECHECK_COMMANDS}}
@@ -46,7 +46,8 @@ commands:
   {{LINT_COMMANDS}}
   migrations:               # data pack: models and migrations agree
   {{MIGRATIONS_COMMANDS}}
-  # Slow gate: once, before the result is shown.
+  # Slow gate: after the review, before the result is saved.
+  test_full: []             # the whole suite, when it does not fit in test
   e2e:
   {{E2E_COMMANDS}}
   eval:                     # ai pack; each entry: - run: "<command>" and paid: true|false
@@ -83,6 +84,7 @@ git:
   ai_attribution: false
 
 limits:
+  fast_gate_minutes: 2      # what does not fit goes to commands.test_full
   fix_rounds: 3             # attempts to make a failing gate pass
   eval_rounds: 2            # attempts to bring a metric back over its threshold
   adjust_rounds: 2          # rounds of notes after a demo
@@ -101,6 +103,12 @@ limits:
     - "**/*.min.js"
     - "**/generated/**"
   spec_max_lines: 300
+
+# Only in a project that had its own spec before Spekko; remove it otherwise.
+# spekko-lint lists the rules in it that no test or manual check cites.
+existing_spec:
+  files: []                 # rules written as "- ABC-12: text"
+  manual_checks: []         # documents that check rules by hand
 
 # ai pack only; remove both blocks when it is not listed under packs.
 evals:

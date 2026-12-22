@@ -17,7 +17,8 @@ internet. Enable it with `security` under `packs:`.
   commands, and constitution rules such as: secrets only from configuration;
   every query of owned data filters by owner, and another owner's item is
   answered as not found; input from outside is validated at the boundary;
-  errors never expose internals.
+  errors never expose internals. What the audit commands already find is
+  listed as already failing (`/spekko:map`).
 - **plan:** a critical gets one more line, "Who could misuse this": the abuse
   and the protection. Each becomes a rule with an acceptance criterion (for
   example "AUTH-AC9: Given another account's item, when it is requested, then
@@ -28,7 +29,9 @@ internet. Enable it with `security` under `packs:`.
   critical area changed.
 - **show:** a high or critical finding of `commands.audit` fails the gate:
   upgrade, replace, or ask the maintainer to accept it with a reason and an
-  expiry date recorded in `spekko/decisions.md`.
+  expiry date recorded in `spekko/decisions.md`. One listed under "Already
+  failing" does not stop the work, and is said in every report until it is
+  fixed.
 
 ## Review checklist
 

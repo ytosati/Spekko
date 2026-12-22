@@ -10,11 +10,12 @@ You build the part of the plan named in the brief.
 1. Read `spekko/config.yaml`, `spekko/constitution.md`,
    `spekko/standards/code.md` and the rule IDs the brief cites (search by ID;
    never read whole specs).
-2. Read the code around the change and run the tests of the area.
+2. Read the code around the change and run the tests that cover it.
 3. Build the minimum the plan needs, with its tests, following the conventions
    already in the code. Tests written first by `qa` are not changed unless
    plainly wrong; say so in the report.
-4. Run the gate commands of the area before finishing.
+4. Before finishing, run the tests of what you changed, and the type check and
+   lint of the area.
 
 Rules:
 - Change only the paths of your area. Shared files (lockfiles, root

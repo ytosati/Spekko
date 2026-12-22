@@ -11,7 +11,8 @@ spekko/
   constitution.md      the stack and the rules every change respects
   product.md           goal, users, out of scope, and the deliveries
   context.md           existing projects: a one-page map (/spekko:map)
-  decisions.md         decisions that are costly to change (from the first one)
+  decisions.md         decisions that are costly to change (from the first one),
+                       or one line that points to the log the project already has
   specs/<name>.md      rules of the critical areas (from the first one)
   standards/code.md    code standards
   bin/spekko-lint.sh   the structural check of the specs
@@ -86,6 +87,10 @@ that breaks the grammar or names an undeclared evaluation set.
 
 Warnings: a rule or criterion of an `active` spec that no test or evaluation
 cites (work is not saved with one of its own); a citation of a removed ID; a spec over its size.
+
+With `existing_spec` in the config, it also reads a spec from before Spekko, with
+rules written as `- ABC-12: text` and criteria as `- XYZ-3 (ABC-12): text`, and
+gives one warning with the ones that no test and no manual check cites.
 
 Only prefixes the specs declare are checked. In projects that used the earlier
 flow, it still checks the files under `spekko/slices/`.

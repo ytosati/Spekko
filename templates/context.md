@@ -13,7 +13,17 @@ Stack, external systems, and how data flows from input to storage and output.
 
 ## Commands
 
-| Purpose | Command | Verified |
+| Purpose | Command | Works | Time |
+|---|---|---|---|
+
+The whole suite runs in CI on pull requests: (yes, in which workflow, or no)
+
+## Already failing
+
+What failed before any work with Spekko, one test or finding on each line. A line
+leaves when it is fixed; a new one needs the maintainer's yes.
+
+| What | Why | Where |
 |---|---|---|
 
 ## Conventions to follow

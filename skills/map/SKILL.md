@@ -10,14 +10,31 @@ Write only under `spekko/`.
 
 ## Whole system (no argument)
 
-1. Run each test, type-check, lint and run command once. Record which work and
-   how long they take, and correct `commands:` in the config.
-2. Read the code: yourself in a small project, or with one `spekko:mapper` per
+1. **Try the commands.** When the dependencies of the project are not installed,
+   ask before installing them, naming the commands, unless that was answered in
+   the setup. Run each test, type-check, lint, audit and run command once, the
+   slow ones in the background, and stop one that passes ten minutes. Correct
+   `commands:` in the config, and record in the map which work and how long they
+   take.
+2. **Keep the fast gate fast.** When `commands.test` takes longer than
+   `limits.fast_gate_minutes`, find what is slow (an end-to-end folder, a marker,
+   the slowest tests). Leave in `commands.test` what fits, and put the whole
+   suite in `commands.test_full`. Record in the map whether a CI workflow runs the
+   whole suite on pull requests, and say in the report how it was divided.
+3. **List what already fails** under "Already failing" in the map, each test and
+   each finding of the audit by name, never a whole command: the reason, and
+   whether it fails everywhere or only on this computer. Do not fix it here. Add
+   each fix to the deliveries of `spekko/product.md`, small when it can be, and
+   before the first one when it is a security finding or hides other failures.
+   Say it in the report, so that the maintainer can take one out. The list is
+   made once: when it exists, take out what passes now, and treat a new failure as
+   the operating rules say.
+4. Read the code: yourself in a small project, or with one `spekko:mapper` per
    top-level area, in parallel, in a large one.
-3. Write `spekko/context.md` from `${CLAUDE_PLUGIN_ROOT}/templates/context.md`:
+5. Write `spekko/context.md` from `${CLAUDE_PLUGIN_ROOT}/templates/context.md`:
    one page, at most 80 lines. It tells where things are and what is risky, not
    what the code already says.
-4. Fill the goal and the users in `spekko/product.md` when they are empty and
+6. Fill the goal and the users in `spekko/product.md` when they are empty and
    the code or the documents show them.
 
 ## One area

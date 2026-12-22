@@ -49,10 +49,10 @@ merges) and `${CLAUDE_PLUGIN_ROOT}/reference/git.md`.
 **Small** must not feel slower than the same request without Spekko: no plan,
 no question, no extra file, no review agent. Create the branch, make the
 change, with a test that fails before it when it is a fix or a behavior, run
-the gate, and read the diff once before saving (step 7): when it touches a
-critical area, how data is stored, permissions, a dependency or CI, it was not
-small, so move it up. Report in two lines: what changed, and the size with its
-reason.
+the tests of what changed (operating rules, "The gates"), and read the diff once
+before saving (step 7): when it touches a critical area, how data is stored,
+permissions, CI, or a dependency beyond a compatible update, it was not small,
+so move it up. Report in two lines: what changed, and the size with its reason.
 
 ## 3. Plan (medium and critical)
 
@@ -71,9 +71,9 @@ In the conversation, at most 15 lines, no file:
 The first delivery of a new project is the thinnest version that runs end to
 end, with the gate commands working.
 
-Wait for the approval (operating rules, "What counts as a yes"). When the
-request says to go straight ahead (`--direct`, "just do it"), show the plan of a
-medium and go on. A critical always waits.
+Ask the questions and the approval in one round (operating rules, "How to ask"),
+and wait for the yes. When the request says to go straight ahead (`--direct`,
+"just do it"), show the plan of a medium and go on. A critical always waits.
 
 ## 4. Build
 
@@ -101,33 +101,37 @@ Follow `${CLAUDE_PLUGIN_ROOT}/reference/review.md`.
 
 ## 6. Show
 
-1. Run the slow gate.
+1. Run the slow gate (operating rules, "The gates").
 2. Start the system with `commands.run` and walk every step yourself, by
    `demo.kind`: `ui` in the browser pane, at each width of `demo.viewports`,
    with screenshots; `api` and `service` by calling the endpoints; `cli` and
    `library` by running the commands; `model` as the ai pack says. Then run
-   `demo.extra_checks`. Fix what is broken before showing.
+   `demo.extra_checks`. Fix what is broken before showing, and run again the part
+   of the gate it touches.
 3. Record the review commit (Git reference), so that another session knows this
    was reviewed and shown.
 4. Hand over, in this order: the review summary, how to open it, the steps with
    what to see in each, what was left out, and how it was done (modes, "At the
    end of a piece of work").
-5. Wait for the acceptance (operating rules, "What counts as a yes"). Apply
-   notes as one batch on the same branch, run the gate, walk the steps they
-   touch and show those again. A new idea becomes a delivery in
-   `spekko/product.md`. After `limits.adjust_rounds` batches, offer to save what
-   works and go on in the next delivery.
+5. Ask the decisions of the review and the acceptance in one round (operating
+   rules, "How to ask"), and wait for the yes. Apply notes as one batch on the
+   same branch, run the fast gate, walk the steps they touch and show those
+   again. A new idea becomes a delivery in `spekko/product.md`. After
+   `limits.adjust_rounds` batches, offer to save what works and go on in the next
+   delivery.
 
 ## 7. Save
 
 1. Bring the main branch in when it moved (Git reference). Set the specs this
-   work built to `active`. The fast gate passes on the last commit and
-   `spekko-lint`, when the project has specs, reports no error and no rule of
-   this work without a test.
+   work built to `active`. The fast gate passes on the last commit, the whole
+   suite passed on this code (operating rules, "The gates"), and `spekko-lint`,
+   when the project has specs, reports no error and no rule of this work without
+   a test.
 2. Keep only what will matter later: a decision that is costly to change, in
    `spekko/decisions.md`; a rule that changed while building, in its spec; the
-   delivery ticked in `spekko/product.md` (added, when it was not on the list), and
-   the ones after it revised with what was learned.
+   delivery ticked in `spekko/product.md` (added, when it was not on the list),
+   and the ones after it revised with what was learned. Take out of "Already
+   failing" what this work fixed.
 3. Save as the mode says (git reference): `result` merges, `code` opens the
    pull request.
 4. Report what is possible now, how to undo it, and the next delivery in one

@@ -54,6 +54,11 @@ it, says the size and the reason in one line, and follows that path:
 You may raise the size, or lower a medium to small. A critical is never
 lowered. "Just do it" skips the stop at the plan of a medium.
 
+Tests follow the size too. Each commit runs the tests of what it changed. A
+medium or a critical is only saved after the whole suite passed on it. A small
+change leaves the whole suite to the CI, when the CI runs it, so a slow suite does
+not make a small change slow.
+
 ## The two moments that are yours
 
 **The plan.** It says what a person will be able to do, how you will see it,
@@ -114,6 +119,11 @@ They start differently and then follow the same path.
 | **First step** | the thinnest version that already runs, with tests | tests that pin today's behavior, only where the change touches |
 | **Written rules** | when a critical area appears | for the critical rules the change touches |
 | **Conventions** | Spekko proposes them | the project's own win |
+
+In an existing project, setup also lists what already failed before Spekko: a
+test, a vulnerable dependency. Each fix enters the list of deliveries, small when
+it can be, and is not held against the first one. What fails later is not added
+to that list without your yes.
 
 There is no phase to "document everything" and none to specify the whole
 product. The list of deliveries in `spekko/product.md` is one line each, and is

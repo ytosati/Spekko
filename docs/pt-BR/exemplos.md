@@ -1,6 +1,8 @@
 # Exemplos
 
-Como o Spekko fica na prática. As conversas são resumidas.
+Como o Spekko fica na prática. As conversas são resumidas, e as perguntas, que
+aqui aparecem como texto, vêm em cartões para clicar quando o aplicativo tem esse
+recurso.
 
 | Exemplo | Projeto | Modo |
 |---|---|---|

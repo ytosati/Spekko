@@ -8,6 +8,7 @@ argument-hint: "[what you want to build, for a new project] [or: upgrade]"
 Set up Spekko in this project. Arguments: $ARGUMENTS
 
 Templates are in `${CLAUDE_PLUGIN_ROOT}/templates/`. Read
+`${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md`,
 `${CLAUDE_PLUGIN_ROOT}/reference/modes.md` and
 `${CLAUDE_PLUGIN_ROOT}/reference/git.md` first. When `spekko/config.yaml`
 exists, go to "Upgrade" if asked, otherwise offer `/spekko:status` or
@@ -35,12 +36,16 @@ exists, go to "Upgrade" if asked, otherwise offer `/spekko:status` or
    or task list for the whole product, and skills, agents or hooks that plan,
    build, review or commit. Two methods at once contradict each other, so one
    must lead: see "A method already in place".
+7. Detect what would stop the work: dependencies that are not installed, `ask`
+   permissions that cover what Spekko runs (step 4), and whether the guard and
+   the permissions of the project have any effect (operating rules, "The
+   guard").
 
 ## 2. Ask once
 
-One round, at most three questions, recommendation first, each answerable
-without looking anything up. Leave out what the arguments or the detection
-settled; past three, the critical areas become a default to report:
+One round, at most three questions, in cards (operating rules, "How to ask"),
+each answerable without looking anything up. Leave out what the arguments or the
+detection settled; past three, the critical areas become a default to report:
 
 - **New project:** what it is, who it is for, and anything it must not do.
 - **Mode:** `result` or `code`, by the first two rows of the modes table and
@@ -48,6 +53,9 @@ settled; past three, the critical areas become a default to report:
 - **Method already in place**, when there is one: Spekko takes over the workflow
   (recommended; say in one line each what it replaces and what it keeps), or
   stop here and leave the project as it is.
+- **What Spekko may do**, when step 1 found something, in one card where more than
+  one option can be chosen: install the dependencies, naming the commands; run
+  without asking the commands the project asks about, naming them.
 - **Critical areas** (`code` mode only): the ones detected, saying that they
   get written rules, tests first, and the closest review. In `result`, decide
   them.
@@ -94,10 +102,20 @@ needed.
 ## 4. Connect Claude Code
 
 - Merge `settings.json` into `.claude/settings.json`: keep what is there and
-  never remove a deny. Add allow entries for the gate commands, `commands.run`
-  and `git add`, `git commit`, `git push`, `git switch`, `git pull --ff-only`,
-  `gh pr create`, `gh pr checks`; add deny `Read` and `Edit` entries for each
-  protected path.
+  never remove a deny. Add allow entries for `git add`, `git commit`,
+  `git push`, `git switch`, `git pull --ff-only`, `gh pr create`,
+  `gh pr checks`; add deny `Read` and `Edit` entries for each protected path.
+- **An `ask` wins over an `allow`.** List every `ask` entry of
+  `.claude/settings.json` and `.claude/settings.local.json` that covers a command
+  allowed here: not only `git add`, `commit`, `push` and `switch`, but also a
+  broad one such as `git branch *`, `git merge *` or `gh pr create *`. Each would
+  stop a step. With the maintainer's yes, take them out of `ask`, and add nothing
+  broader than the entries above. The others stay, such as `git checkout *`, which
+  Spekko does not use and which can discard work. One in `~/.claude/settings.json`
+  is only mentioned. A deny never changes. Where the permissions of the project
+  have no effect, say so and do not ask.
+- When you may not change this file, or remove another one, follow "What you may
+  not do yourself" in the operating rules.
 - **Where Spekko comes from.** See the source of its marketplace with
   `claude plugin marketplace list`, or in `plugins/known_marketplaces.json` of
   the Claude folder (`~/.claude`). It is a local copy when that source is a
@@ -109,13 +127,9 @@ needed.
 - In `result` mode, allow `Bash(git merge --no-ff --no-edit *)` and
   `Bash(gh pr merge --merge *)` in `.claude/settings.local.json`, so that
   accepting a demo saves it without another question.
-- Check whether the guard is active (`${CLAUDE_PLUGIN_ROOT}/reference/operating-rules.md`,
-  "The guard"), and say it in the report when it is not.
+- When the guard is not active, say it in the report, with the reason.
 - When merging into the main branch deploys (a workflow, or the hosting), say it
   in the constitution: saving then asks first.
-- With the `delivery` pack, write the CI workflow from
-  `${CLAUDE_PLUGIN_ROOT}/templates/ci/github-actions.yml`, or its equivalent
-  for the hosting in use.
 - In `code` mode, when two or more areas have different stacks, offer one agent
   per area from `agent-area.md`.
 
@@ -123,11 +137,15 @@ needed.
 
 1. **Existing project:** follow the steps of `${CLAUDE_PLUGIN_ROOT}/skills/map/SKILL.md`
    for the whole system, on this branch, without its "Finish".
-2. Commit (`chore(spekko): <set up Spekko>`) and save as the mode says. Work
+2. **With the commands settled,** add allow entries for the gate commands and
+   `commands.run`, ending in `*` so that they also cover a part of the tests, and,
+   with the `delivery` pack, write the CI workflow as the pack says.
+3. Commit (`chore(spekko): <set up Spekko>`) and save as the mode says. Work
    may start before the setup is merged.
-3. Report in at most ten lines, as the mode says: what was found, the defaults
-   chosen and that they can be changed by asking, and the first delivery. End
-   with the fresh start (modes): `/clear`, then `/spekko:do` begins it.
+4. Report in at most ten lines, as the mode says: what was found, what already
+   fails and the fix proposed, how the tests were divided, the defaults chosen
+   and that they can be changed by asking, and the first delivery. End with the
+   fresh start (modes): `/clear`, then `/spekko:do` begins it.
 
 ## A method already in place
 
@@ -155,19 +173,22 @@ understood, and correct it with the maintainer:
   constitution: "`<path>` describes the behavior; a delivery that changes it
   updates it on the same branch". Read it by ID or heading, never whole. A rule
   of a critical area goes to `spekko/specs/` when a delivery first changes it,
-  citing the old ID.
+  citing the old ID. When its rules have IDs, name it under `existing_spec` in
+  the config, with the document of manual checks if there is one: `spekko-lint`
+  then lists the rules that nothing tests, those not built yet included.
 - **Existing code standards** win: `spekko/standards/code.md` is one line that
-  points to them. Rules about branches, commits and merging are workflow.
+  points to them. Rules about branches, commits and merging are workflow; those
+  about versions, releases and compatibility move to the constitution.
+- **An existing decision log** stays and keeps being used:
+  `spekko/decisions.md` is one line that points to it.
 - **Open tasks** become deliveries, one line for each result a person can see,
   not one for each task. Link the old list for the detail.
-- **Permissions:** `ask` entries for `git add`, `commit`, `push` and `switch`
-  would stop every step. Move them to `allow` only with the maintainer's yes, in
-  the same question. A deny never changes.
 - **Skills, agents and hooks** with the same purpose as Spekko's: list them, and
   remove them on the setup branch only with the maintainer's yes; Git keeps
-  them. Agents that know the stack of an area are kept, reworded to the brief
-  and report of `agent-area.md`, and named in `areas:`. Other hooks stay; when
-  one blocks what Spekko needs, say which.
+  them. The settings that name a hook change before its file goes. Agents that
+  know the stack of an area are kept, reworded to the brief and report of
+  `agent-area.md`, and named in `areas:`. Other hooks stay; when one blocks what
+  Spekko needs, say which.
 - **Check nothing was lost:** every rule that never bends is in the
   constitution, and every open milestone leads to a delivery. List what has no
   place, and ask.
